@@ -21,4 +21,9 @@ public interface ApCommentMapper {
      * 评论点赞数 +1
      */
     int addLike(@Param("id") Integer id);
+
+    /**
+     * 回复数刷新（APP-F13）
+     */
+    int updateReplyCount(@Param("commentId") Integer commentId);
 }

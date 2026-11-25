@@ -22,6 +22,7 @@
             <div class="tools">
                 <Button text="点赞" @onClick="like" :icon='icon.like' :active="relation.islike" active-text="取消赞"/>
                 <Button text="不喜欢" @onClick="unlike" :icon='icon.unlike' :active="relation.isunlike" />
+                <Button text="评论" @onClick="openComment" :icon='icon.comment'/>
 <!--                <Button text="微信" :icon='icon.wechat' @onClick="share(0)"/>-->
 <!--                <Button text="朋友圈" :icon='icon.friend' @onClick="share(1)"/>-->
             </div>
@@ -64,7 +65,8 @@
                     like : '\uf164',
                     unlike : '\uf1f6',
                     wechat : '\uf086',
-                    friend : '\uf268'
+                    friend : '\uf268',
+                    comment : '\uf075'
                 },
                 imageHeight : {},
                 config:{},//文章配置
@@ -231,6 +233,13 @@
                     }
                 }).catch((e)=>{
                     console.log(e)
+                })
+            },
+            // 评论页（APP-F13）
+            openComment : function(){
+                this.$router.push({
+                    name:'comment',
+                    params:{id:this.id}
                 })
             },
             // 阅读行为

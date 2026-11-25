@@ -10,7 +10,7 @@
             <text class="loading-text">{{load_new_text}}</text>
           </refresh>
           <!-- 列表项，并绑定显示事件 -->
-          <cell v-for="(item,key) in v" class="cell" @appear="show(item.id)" :key="key">
+          <cell v-for="(item,key) in v" class="cell" @appear="show(item.id)" @longpress="dislike(item)" :key="key">
             <wxc-pan-item :ext-id="'1-' + (v) + '-' + (key)" @wxcPanItemClicked="wxcPanItemClicked(item)" @wxcPanItemPan="wxcPanItemPan">
               <Item0 v-if="item.type==0" :data="item"/>
               <Item1 v-if="item.type==1" :data="item"/>
@@ -183,7 +183,31 @@
           this.$refs['wxc-tab-page'].bindExp(e.element);
         }
       },
-      // 列表项点击事件
+      // 长按列表项：不感兴趣（APP-F18），上报不喜欢行为并把卡片从信息流移除
+      dislike : function(item){
+        modal.confirm({
+          message: '减少此类内容？',
+          okTitle: '不感兴趣',
+          cancelTitle: '取消'
+        }, (result) => {
+          if (!result || result.result !== '不感兴趣') { return }
+          Api.unlike({articleId:item.id,type:0}).then((d)=>{
+            if(d.code==0){
+              let list = this.tabList[this.params.index]
+              let idx = -1
+              for(let i=0;i<list.length;i++){
+                if(list[i].id === item.id){ idx = i; break }
+              }
+              if(idx > -1){ list.splice(idx,1) }
+              modal.toast({message:'已减少此类推荐',duration:3})
+            }else{
+              modal.toast({message:d.error_message||'操作失败',duration:3})
+            }
+          }).catch((e)=>{
+            console.log(e)
+          })
+        })
+      },
       wxcPanItemClicked(item){
 
         this.$router.push({

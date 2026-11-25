@@ -132,6 +132,9 @@
         }),
         created () {
             this.isIPhoneX = Utils.env.isIPhoneX();
+            if (this.$route && this.$route.name === 'My') {
+                this.currentPage = 3;
+            }
         },
         methods: {
             getFillColor (index){
@@ -143,7 +146,12 @@
             },
             setPage(page, url = null, animated = true) {
                 this.currentPage = page;
-                if(page>0){
+                if (page === 0) {
+                    this.$router.push({ name: 'Home' })
+                } else if (page === 3) {
+                    // “我的”需要登录态，未登录由页面内守卫跳转登录
+                    this.$router.push({ name: 'My' })
+                } else {
                     this.$config.noAction();
                 }
             }

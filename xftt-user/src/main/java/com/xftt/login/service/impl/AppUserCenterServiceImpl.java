@@ -111,6 +111,13 @@ public class AppUserCenterServiceImpl implements AppUserCenterService {
                 item.put("title", article.getTitle());
                 item.put("images", article.getImages());
                 item.put("authorName", article.getAuthorName());
+                //作者 ID 同样按契约加密，供详情页关注按钮使用
+                try {
+                    item.put("authorId", IdsUtils.encryptNumber(article.getAuthorId()));
+                } catch (Exception e) {
+                    item.put("authorId", article.getAuthorId());
+                }
+                item.put("publishTime", article.getPublishTime());
             }
             data.add(item);
         }
@@ -174,7 +181,11 @@ public class AppUserCenterServiceImpl implements AppUserCenterService {
         data.put("collections", apCollectionMapper.countCollectionsByEntry(burst, user.getId().intValue(), ApCollection.Type.ARTICLE.getCode()));
         // APP-F12：当前用户资料（头像/昵称/认证状态），供“我的”页头部与资料编辑回显
         Map<String, Object> profile = new HashMap<>();
-        profile.put("id", IdsUtils.encryptNumber(user.getId()));
+        try {
+            profile.put("id", IdsUtils.encryptNumber(user.getId()));
+        } catch (Exception e) {
+            profile.put("id", user.getId());
+        }
         profile.put("name", user.getName());
         profile.put("image", user.getImage());
         profile.put("phone", user.getPhone());
@@ -192,7 +203,7 @@ public class AppUserCenterServiceImpl implements AppUserCenterService {
             return ResponseResult.errorResult(AppHttpCodeEnum.NEED_LOGIN);
         }
         ApUser update = new ApUser();
-        update.setId(user.getId().intValue());
+        update.setId(user.getId());
         update.setName(dto.getName());
         update.setImage(dto.getImage());
         update.setSex(dto.getSex());

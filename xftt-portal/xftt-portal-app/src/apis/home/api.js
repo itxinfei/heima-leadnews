@@ -52,6 +52,23 @@ Api.prototype = {
             })
         }
     },
+    // APP-F18：不喜欢（上报行为，type=0 不喜欢 / type=1 取消）
+    unlike : function(data){
+        let url = this.vue.$config.urls.get('unlike_behavior')
+        return this.vue.$store.getEquipmentId().then(equipmentId=>{
+            return new Promise((resolve, reject) => {
+                this.vue.$request.post(url,{equipment_id:equipmentId,article_id:data.articleId,type:data.type}).then((d)=>{
+                    resolve(d);
+                }).catch((e)=>{
+                    reject(e);
+                })
+            })
+        }).catch(e=>{
+            return new Promise((resolve, reject) => {
+                reject(e);
+            })
+        })
+    },
     // 区别请求那个URL
     getLoadUrl : function(dir){
         let url = this.vue.$config.urls.get('load')

@@ -1,5 +1,6 @@
 package com.xftt.model.article.pojos;
 
+import com.xftt.model.annotation.IdEncrypt;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -10,6 +11,8 @@ public class ApCommentRepay {
     private Integer id;
     private Integer authorId;
     private String authorName;
+    /** 所属评论 ID（入参为加密串，按全局契约解密） */
+    @IdEncrypt
     private Integer commentId;
     private String content;
     private Integer likes;

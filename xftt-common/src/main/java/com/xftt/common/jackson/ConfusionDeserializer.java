@@ -8,7 +8,7 @@ import tools.jackson.databind.JavaType;
 import tools.jackson.databind.ValueDeserializer;
 
 /**
- * 用于反序列化自增数字的混淆解�?
+ * 用于反序列化自增数字的混淆解密
  */
 public class ConfusionDeserializer extends ValueDeserializer<Object> {
 
@@ -22,22 +22,45 @@ public class ConfusionDeserializer extends ValueDeserializer<Object> {
 
     @Override
     public Object deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
-        try {
-            if (type != null) {
-                if (type.getTypeName().contains("Long")) {
-                    return IdsUtils.decryptLong(p.getValueAsString());
-                }
-                if (type.getTypeName().contains("Integer")) {
-                    return IdsUtils.decryptInt(p.getValueAsString());
+        String text = p.getValueAsString();
+        if (isInteger()) {
+            // 优先按密文解密，失败时回退明文数字（Jackson 3 中 updateBuilder 阶段属性 deserializer 均为 null，不能依赖委托）
+            try {
+                return IdsUtils.decryptInt(text);
+            } catch (Exception e) {
+                try {
+                    return Integer.valueOf(text.trim());
+                } catch (Exception ignore) {
+                    return null;
                 }
             }
-            return IdsUtils.decryptLong(p.getValueAsString());
+        }
+        if (isLong()) {
+            try {
+                return IdsUtils.decryptLong(text);
+            } catch (Exception e) {
+                try {
+                    return Long.valueOf(text.trim());
+                } catch (Exception ignore) {
+                    return null;
+                }
+            }
+        }
+        try {
+            return IdsUtils.decryptLong(text);
         } catch (Exception e) {
             if (deserializer != null) {
                 return deserializer.deserialize(p, ctxt);
-            } else {
-                return p.currentValue();
             }
+            return null;
         }
+    }
+
+    private boolean isInteger() {
+        return type != null && type.getTypeName().contains("Integer");
+    }
+
+    private boolean isLong() {
+        return type != null && type.getTypeName().contains("Long");
     }
 }

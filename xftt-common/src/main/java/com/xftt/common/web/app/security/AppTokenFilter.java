@@ -6,10 +6,12 @@ import com.xftt.common.common.contants.Contants;
 import com.xftt.model.common.dtos.ResponseResult;
 import com.xftt.model.common.enums.AppHttpCodeEnum;
 import com.xftt.model.user.pojos.ApUser;
+import com.xftt.model.mappers.app.ApUserMapper;
 import com.xftt.utils.jwt.AppJwtUtil;
 import com.xftt.utils.threadlocal.AppThreadLocalUtils;
 import io.jsonwebtoken.Claims;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
 import org.springframework.web.filter.GenericFilterBean;
 
@@ -22,7 +24,10 @@ import java.io.IOException;
 @WebFilter(filterName = "appTokenFilter" ,urlPatterns = "/*")
 public class AppTokenFilter extends GenericFilterBean {
 
-    public  void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException{
+    @Autowired
+    private ApUserMapper apUserMapper;
+
+    public  void doFilter(ServletRequest req,ServletResponse res, FilterChain chain) throws IOException, ServletException{
         HttpServletRequest request = (HttpServletRequest)req;
         ResponseResult<?> result = checkToken(request);
         // 测试和开发环境不过滤
@@ -81,8 +86,9 @@ public class AppTokenFilter extends GenericFilterBean {
     }
 
     public ApUser findUser(ApUser user){
-        user.setName("test");
-        return user;
+        // 从数据库读取真实资料（原实现为占位 stub，导致资料编辑后仍显示旧数据）
+        ApUser dbUser = apUserMapper.selectById(user.getId().intValue());
+        return dbUser == null ? user : dbUser;
     }
 
 }

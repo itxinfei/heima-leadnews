@@ -6,6 +6,8 @@ import Search from '@/pages/search/index'
 import Login from '@/pages/login/index'
 import Screen from '@/pages/load_screen/index'
 import SearchResult from '@/pages/search_result/index'
+import My from '@/pages/my/index'
+import Comment from '@/pages/comment/index'
 
 let routes = [
     {
@@ -16,6 +18,11 @@ let routes = [
                 path:'/home',
                 name:'Home',
                 component: Home
+            },
+            {
+                path:'/my',
+                name:'My',
+                component: My
             }
         ]
     },{
@@ -28,8 +35,13 @@ let routes = [
         component:Login
     },{
         path:'/article',
-        name: 'article-info',
+        name:'article-info',
         component:Article,
+        props:true
+    },{
+        path:'/comment',
+        name:'comment',
+        component:Comment,
         props:true
     },{
         path:'/search',

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xftt.model.mappers.app.ApCommentRepayMapper">
+
+    <resultMap id="BaseResultMap" type="com.xftt.model.article.pojos.ApCommentRepay">
+        <id column="id" property="id"/>
+        <result column="author_id" property="authorId"/>
+        <result column="author_name" property="authorName"/>
+        <result column="comment_id" property="commentId"/>
+        <result column="content" property="content"/>
+        <result column="likes" property="likes"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, author_id, author_name, comment_id, content, likes, created_time, updated_time
+    </sql>
+
+    <insert id="insert" parameterType="com.xftt.model.article.pojos.ApCommentRepay"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into ap_comment_repay (author_id, author_name, comment_id, content, likes, created_time)
+        values (#{authorId}, #{authorName}, #{commentId}, #{content}, 0, now())
+    </insert>
+
+    <select id="selectByCommentId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ap_comment_repay
+        where comment_id = #{commentId}
+        order by created_time asc, id asc
+        limit 50
+    </select>
+
+    <select id="countByCommentId" resultType="int">
+        select count(1) from ap_comment_repay where comment_id = #{commentId}
+    </select>
+
+</mapper>

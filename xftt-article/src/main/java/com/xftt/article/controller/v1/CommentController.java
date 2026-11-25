@@ -1,6 +1,11 @@
 package com.xftt.article.controller.v1;
 
 import com.xftt.model.article.pojos.ApComment;
+import com.xftt.model.article.pojos.ApCommentRepay;
+import com.xftt.model.mappers.app.ApCommentRepayMapper;
+import com.xftt.model.user.pojos.ApUser;
+import com.xftt.utils.common.IdsUtils;
+import com.xftt.utils.threadlocal.AppThreadLocalUtils;
 import com.xftt.common.kafka.KafkaSender;
 import com.xftt.common.kafka.messages.UpdateArticleMessage;
 import com.xftt.model.mess.app.UpdateArticle;
@@ -27,11 +32,18 @@ public class CommentController {
     private ApCommentMapper apCommentMapper;
 
     @Autowired
+    private ApCommentRepayMapper apCommentRepayMapper;
+
+    @Autowired
     private KafkaSender kafkaSender;
 
     @GetMapping("/list")
-    public ResponseResult list(@RequestParam("articleId") Integer articleId) {
-        List<ApComment> comments = apCommentMapper.selectByEntryId(articleId);
+    public ResponseResult list(@RequestParam("articleId") String articleId) {
+        Integer id = decryptId(articleId);
+        if (id == null) {
+            return ResponseResult.errorResult(500, "文章ID不能为空");
+        }
+        List<ApComment> comments = apCommentMapper.selectByEntryId(id);
         return ResponseResult.okResult(comments);
     }
 
@@ -39,6 +51,12 @@ public class CommentController {
     public ResponseResult create(@RequestBody ApComment comment) {
         if (comment.getEntryId() == null || comment.getContent() == null || comment.getContent().isEmpty()) {
             return ResponseResult.errorResult(500, "评论内容不能为空");
+        }
+        //已登录时以服务端用户资料为准，避免客户端伪造昵称/作者ID
+        ApUser user = AppThreadLocalUtils.getUser();
+        if (user != null) {
+            comment.setAuthorId(user.getId().intValue());
+            comment.setAuthorName(user.getName());
         }
         apCommentMapper.insert(comment);
         // 评论热度上报：发 COMMENT 增量到 articleUpdateBus，参与热文章计算（HotArticleStreamHandler 已支持 COMMENT 累加）
@@ -59,5 +77,50 @@ public class CommentController {
         }
         apCommentMapper.addLike(comment.getId());
         return ResponseResult.okResult(null);
+    }
+
+    /**
+     * 发表回复（APP-F13）：commentId 为加密串，按全局契约解密；作者取登录用户
+     */
+    @PostMapping("/reply")
+    public ResponseResult reply(@RequestBody ApCommentRepay reply) {
+        if (reply.getCommentId() == null || reply.getContent() == null || reply.getContent().isEmpty()) {
+            return ResponseResult.errorResult(500, "回复内容不能为空");
+        }
+        ApUser user = AppThreadLocalUtils.getUser();
+        if (user != null) {
+            reply.setAuthorId(user.getId().intValue());
+            reply.setAuthorName(user.getName());
+        }
+        apCommentRepayMapper.insert(reply);
+        // 刷新主评论回复数
+        apCommentMapper.updateReplyCount(reply.getCommentId());
+        return ResponseResult.okResult(null);
+    }
+
+    /** 查询某条评论的回复列表（APP-F13），commentId 支持加密串或明文数字 */
+    @GetMapping("/reply/list")
+    public ResponseResult replyList(@RequestParam("commentId") String commentId) {
+        Integer id = decryptId(commentId);
+        if (id == null) {
+            return ResponseResult.errorResult(500, "评论ID不能为空");
+        }
+        return ResponseResult.okResult(apCommentRepayMapper.selectByCommentId(id));
+    }
+
+    /** query 参数按 IdEncrypt 契约解析：优先解密，失败回退明文数字 */
+    private Integer decryptId(String value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        try {
+            return IdsUtils.decryptInt(value);
+        } catch (Exception e) {
+            try {
+                return Integer.valueOf(value);
+            } catch (NumberFormatException ex) {
+                return null;
+            }
+        }
     }
 }

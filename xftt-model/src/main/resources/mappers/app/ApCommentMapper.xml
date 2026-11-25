@@ -40,4 +40,10 @@
         update ap_comment set likes = likes + 1 where id = #{id}
     </update>
 
+    <!-- APP-F13：回复数维护 -->
+    <update id="updateReplyCount">
+        update ap_comment set reply = (select count(1) from ap_comment_repay where comment_id = #{commentId})
+        where id = #{commentId}
+    </update>
+
 </mapper>

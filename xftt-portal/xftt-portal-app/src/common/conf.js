@@ -18,6 +18,11 @@ const  config = {
         loadnew:{url:'api/v1/article/loadnew/',sv:'article'},
         load_article_info:{url:'api/v1/article/load_article_info/',sv:'article'},
         load_article_behavior:{url:'api/v1/article/load_article_behavior/',sv:'article'},
+        comment_list:{url:'api/v1/comment/list/',sv:'article'},
+        comment_create:{url:'api/v1/comment/create/',sv:'article'},
+        comment_like:{url:'api/v1/comment/like/',sv:'article'},
+        comment_reply:{url:'api/v1/comment/reply/',sv:'article'},
+        comment_reply_list:{url:'api/v1/comment/reply/list/',sv:'article'},
         load_search_history:{url:'api/v1/article/search/load_search_history/',sv:'article'},
         del_search:{url:'api/v1/article/search/del_search/',sv:'article'},
         clear_search:{url:'api/v1/article/search/clear_search/',sv:'article'},
@@ -34,6 +39,11 @@ const  config = {
         collection_behavior:{url:'api/v1/behavior/collection_behavior/',sv:'behavior'},
         // ==========  user
         user_follow:{url:'api/v1/user/user_follow/',sv:'user'},
+        user_center:{url:'api/v1/user/user_center/',sv:'user'},
+        user_follows:{url:'api/v1/user/follows/',sv:'user'},
+        user_fans:{url:'api/v1/user/fans/',sv:'user'},
+        user_collections:{url:'api/v1/user/collections/',sv:'user'},
+        user_profile:{url:'api/v1/user/profile/',sv:'user'},
         // ==========  login
         user_login:{url:'api/v1/login/login_auth/',sv:'login'},
         // 解决多访问地址的问题
