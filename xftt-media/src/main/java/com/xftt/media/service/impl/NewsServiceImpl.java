@@ -311,4 +311,32 @@ public class NewsServiceImpl implements NewsService {
         wmNewsMapper.deleteByPrimaryKey(wmNews.getId());
         return ResponseResult.okResult(AppHttpCodeEnum.SUCCESS);
     }
+
+    @Override
+    public ResponseResult downOrUp(WmNewsDto dto) {
+        if (dto == null || dto.getId() == null) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_INVALID);
+        }
+        WmNews wmNews = wmNewsMapper.selectNewsDetailByPrimaryKey(dto.getId());
+        if (wmNews == null) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.DATA_NOT_EXIST, "文章不存在");
+        }
+        Short current = wmNews.getStatus();
+        Short target;
+        if (WmMediaConstans.WM_NEWS_AUTHED_STATUS.equals(current)) {
+            // 上架：审核通过 -> 已发布，记录发布时间
+            target = WmMediaConstans.WM_NEWS_PUBLISH_STATUS;
+        } else if (WmMediaConstans.WM_NEWS_PUBLISH_STATUS.equals(current)) {
+            // 下架：已发布 -> 审核通过
+            target = WmMediaConstans.WM_NEWS_AUTHED_STATUS;
+        } else {
+            return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_INVALID, "仅支持在「审核通过」与「已发布」之间上下架");
+        }
+        WmNews update = new WmNews();
+        update.setId(wmNews.getId());
+        update.setStatus(target);
+        update.setPublishTime(new Date());
+        wmNewsMapper.updateByPrimaryKeySelective(update);
+        return ResponseResult.okResult(AppHttpCodeEnum.SUCCESS);
+    }
 }

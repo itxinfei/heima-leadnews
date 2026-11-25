@@ -45,4 +45,30 @@
         where id = #{id}
     </update>
 
+    <!-- AD-F09：实名认证审核列表项（不暴露 password/salt） -->
+    <select id="selectAuthList" resultType="com.xftt.model.admin.dtos.AuthUserItem">
+        select id, name, phone, is_certification as isCertification
+        from ap_user
+        <where>
+            <if test="status != null">
+                is_certification = #{status}
+            </if>
+        </where>
+        order by id desc
+        limit #{offset}, #{size}
+    </select>
+
+    <select id="countAuth" resultType="java.lang.Integer">
+        select count(*) from ap_user
+        <where>
+            <if test="status != null">
+                is_certification = #{status}
+            </if>
+        </where>
+    </select>
+
+    <update id="updateCertification">
+        update ap_user set is_certification = #{status} where id = #{id}
+    </update>
+
 </mapper>

@@ -21,6 +21,10 @@
       "style": { "navigationBarTitleText": "搜索" }
     },
     {
+      "path": "pages/profile/index",
+      "style": { "navigationBarTitleText": "编辑资料" }
+    },
+    {
       "path": "pages/user-list/index",
       "style": { "navigationBarTitleText": "列表", "enablePullDownRefresh": true }
     }

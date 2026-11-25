@@ -1,4 +1,5 @@
 import { request } from '../utils/request'
+import { getEquipmentId } from '../utils/device'
 import type { ArticleItem } from '../types/api'
 
 /** 搜索历史记录（对应 ApUserSearch） */
@@ -32,23 +33,23 @@ export interface UserSearchQuery {
 export function loadSearchHistory(): Promise<UserSearchItem[]> {
   return request<UserSearchItem[]>('/article/search/load_search_history', {
     method: 'POST',
-    data: { pageNum: 1, pageSize: 20 } as unknown,
+    data: { pageNum: 1, pageSize: 20, equipmentId: getEquipmentId() } as unknown,
     silent: true,
   })
 }
 
 export function clearSearchHistory(): Promise<number> {
-  return request<number>('/article/search/clear_search', { method: 'POST', data: {}, silent: true })
+  return request<number>('/article/search/clear_search', { method: 'POST', data: { equipmentId: getEquipmentId() }, silent: true })
 }
 
 export function loadHotKeywords(): Promise<HotWord[]> {
-  return request<HotWord[]>('/article/search/load_hot_keywords', { method: 'POST', data: {}, silent: true })
+  return request<HotWord[]>('/article/search/load_hot_keywords', { method: 'POST', data: { equipmentId: getEquipmentId() }, silent: true })
 }
 
 export function loadAssociateWords(keyword: string): Promise<AssociateWord[]> {
   return request<AssociateWord[]>('/article/search/associate_search', {
     method: 'POST',
-    data: { searchWords: keyword, pageSize: 10 } as unknown,
+    data: { searchWords: keyword, pageSize: 10, equipmentId: getEquipmentId() } as unknown,
     silent: true,
   })
 }
@@ -57,6 +58,6 @@ export function loadAssociateWords(keyword: string): Promise<AssociateWord[]> {
 export function searchArticles(keyword: string, pageNum = 1, pageSize = 10): Promise<ArticleItem[]> {
   return request<ArticleItem[]>('/article/search/article_search', {
     method: 'POST',
-    data: { searchWords: keyword, pageNum, pageSize } as unknown,
+    data: { searchWords: keyword, pageNum, pageSize, equipmentId: getEquipmentId() } as unknown,
   })
 }

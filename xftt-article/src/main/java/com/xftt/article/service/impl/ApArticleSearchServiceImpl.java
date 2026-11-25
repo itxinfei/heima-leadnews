@@ -232,14 +232,14 @@ public class ApArticleSearchServiceImpl implements ApArticleSearchService {
         int total = 0;
         int skipped = 0;
         try {
-            // 索引缺失时自动创建，title 与 content 均用 ik 分词以支持标题与正文检索
+            // 索引缺失时自动创建；使用 ES 内置 standard 分词（共享栈未安装 IK 插件，避免依赖外部插件）
             boolean exists = elasticsearchClient.indices().exists(e -> e.index(ESIndexConstants.ARTICLE_INDEX)).value();
             if (!exists) {
                 elasticsearchClient.indices().create(c -> c
                         .index(ESIndexConstants.ARTICLE_INDEX)
                         .mappings(m -> m
-                                .properties("title", p -> p.text(t -> t.analyzer("ik_max_word")))
-                                .properties("content", p -> p.text(t -> t.analyzer("ik_max_word")))));
+                                .properties("title", p -> p.text(t -> t.analyzer("standard")))
+                                .properties("content", p -> p.text(t -> t.analyzer("standard")))));
             }
             while (true) {
                 List<ApArticle> batch = apArticleMapper.selectBackfillBatch(cursor, 500);

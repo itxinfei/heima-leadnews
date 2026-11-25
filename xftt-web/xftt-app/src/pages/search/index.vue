@@ -163,7 +163,7 @@ loadHot()
       </view>
       <view v-for="item in results" :key="item.id" class="result-item" @tap="openDetail(item.id)">
         <text class="result-title">{{ item.title }}</text>
-        <text class="result-meta">{{ item.authorName || '心飞头条' }}</text>
+        <text class="result-meta">{{ item.author_name || '心飞头条' }}</text>
       </view>
     </view>
 

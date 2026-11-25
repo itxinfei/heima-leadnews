@@ -4,6 +4,7 @@ import com.xftt.article.apis.ArticleInfoControllerApi;
 import com.xftt.article.service.AppArticleInfoService;
 import com.xftt.model.article.dtos.ArticleInfoDto;
 import com.xftt.model.common.dtos.ResponseResult;
+import com.xftt.utils.common.IdsUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,11 +28,25 @@ public class ArticleInfoController implements ArticleInfoControllerApi {
     }
 
     /**
-     * 详情扁平聚合端点：前端 GET /api/v1/article/{id}，返回 ArticleDetail 形状
+     * 详情扁平聚合端点：前端 GET /api/v1/article/{id}，返回 ArticleDetail 形状（含作者行与相关推荐）
+     * @param id 前端持有的加密ID（兼容明文数字）
      */
     @GetMapping("/{id}")
-    public ResponseResult getArticleDetail(@PathVariable("id") Integer id) {
-        return appArticleInfoService.getArticleDetail(id);
+    public ResponseResult getArticleDetail(@PathVariable("id") String id) {
+        return appArticleInfoService.getArticleDetail(decryptId(id));
+    }
+
+    /** 详情页 ID 入参为加密串：优先解密，失败按明文数字处理 */
+    private Integer decryptId(String value) {
+        try {
+            return IdsUtils.decryptInt(value);
+        } catch (Exception e) {
+            try {
+                return Integer.valueOf(value);
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("非法的文章ID");
+            }
+        }
     }
 
     @Override

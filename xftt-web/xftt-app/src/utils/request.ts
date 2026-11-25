@@ -1,7 +1,37 @@
 import type { ApiResponse } from '../types/api'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
+/** 网关统一入口：dev 走 vite proxy（/xftt-*），生产由 VITE_API_BASE_URL 指定网关地址 */
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 const TOKEN_KEY = 'xftt-token'
+
+/**
+ * 服务名 → 网关注解前缀。
+ * 说明：SCG5 经 Nacos discovery locator 转发，真实路径为 /{service}/api/...
+ */
+const SERVICE_PREFIX: Record<string, string> = {
+  article: 'xftt-article',
+  comment: 'xftt-article',
+  channel: 'xftt-article',
+  behavior: 'xftt-behavior',
+  user: 'xftt-user',
+  media: 'xftt-media',
+  admin: 'xftt-admin',
+  login: 'xftt-login',
+}
+
+/** 将业务路径解析为网关可路由的完整路径（自动补 /v1 与 /xftt-* 前缀） */
+function resolveUrl(url: string): string {
+  const matched = url.match(/^\/?(?:v\d+\/)?(article|comment|channel|behavior|user|media|admin|login)(\/.*)$/)
+  if (!matched) {
+    return BASE_URL + url
+  }
+  const service = matched[1]
+  let rest = matched[2]
+  if (!/^\/v\d+\//.test(rest)) {
+    rest = '/v1' + rest
+  }
+  return `${BASE_URL}/${SERVICE_PREFIX[service]}/api${rest}`
+}
 
 export function getToken(): string {
   return uni.getStorageSync(TOKEN_KEY) || ''
@@ -15,18 +45,39 @@ export function clearToken(): void {
   uni.removeStorageSync(TOKEN_KEY)
 }
 
+/** 后端全局契约为 SNAKE_CASE：请求体字段名统一 camelCase → snake_case */
+function toSnakeKey(key: string): string {
+  return key.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())
+}
+
+function snakeCaseData(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(snakeCaseData)
+  }
+  if (value && typeof value === 'object') {
+    const result: Record<string, unknown> = {}
+    Object.keys(value as Record<string, unknown>).forEach((key) => {
+      result[toSnakeKey(key)] = snakeCaseData((value as Record<string, unknown>)[key])
+    })
+    return result
+  }
+  return value
+}
+
 /** 统一请求封装：解包 ApiResponse，业务失败时提示并 reject；silent 时不弹提示（用于可降级的接口） */
 export function request<T>(
   url: string,
   options: { method?: 'GET' | 'POST'; data?: unknown; silent?: boolean } = {},
 ): Promise<T> {
   const token = getToken()
+  const fullUrl = resolveUrl(url)
   return new Promise<T>((resolve, reject) => {
     uni.request({
-      url: BASE_URL + url,
+      url: fullUrl,
       method: options.method || 'GET',
-      data: options.data as Record<string, unknown> | undefined,
-      header: token ? { Authorization: token } : undefined,
+      data: options.data !== undefined ? (snakeCaseData(options.data) as Record<string, unknown>) : undefined,
+      // 后端 AppTokenFilter 读取的鉴权头为 token
+      header: token ? { token } : undefined,
       success: (res) => {
         const body = res.data as ApiResponse<T>
         if (body && body.code === 0) {

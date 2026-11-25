@@ -13,6 +13,7 @@ const router = createRouter({
         { path: 'channels', component: () => import('../views/channels/index.vue') },
         { path: 'sensitive', component: () => import('../views/sensitive/index.vue') },
         { path: 'review', component: () => import('../views/review/index.vue') },
+        { path: 'auth', component: () => import('../views/auth/index.vue') },
       ],
     },
   ],

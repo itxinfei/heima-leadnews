@@ -47,4 +47,10 @@ public class NewsController implements NewsControllerApi {
     public ResponseResult delNews(@RequestBody WmNewsDto dto) {
         return newsService.delNews(dto);
     }
+
+    @Override
+    @PostMapping("/down_or_up")
+    public ResponseResult downOrUp(@RequestBody WmNewsDto dto) {
+        return newsService.downOrUp(dto);
+    }
 }

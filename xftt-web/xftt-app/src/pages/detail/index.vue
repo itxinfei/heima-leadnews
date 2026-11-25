@@ -1,340 +1,199 @@
-<script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-import { getDetail } from '../../api/article'
-import { createComment, getCommentList } from '../../api/comment'
-import { uploadLikesBehavior, uploadReadBehavior, loadArticleBehavior } from '../../api/behavior'
-import { saveCollection } from '../../api/user'
-import { getToken } from '../../utils/request'
-import type { ArticleDetail } from '../../types/api'
-import type { CommentItem } from '../../api/comment'
-
-const article = ref<ArticleDetail | null>(null)
-const articleId = ref(0)
-const comments = ref<CommentItem[]>([])
-const isLiked = ref(false)
-const isFavorited = ref(false)
-const commentInputVisible = ref(false)
-const draft = reactive({ content: '' })
-
-/** 载入评论列表；接口不可用时不打断详情页 */
-async function loadComments(): Promise<void> {
-  try {
-    const list = await getCommentList(articleId.value)
-    comments.value = list || []
-  } catch {
-    comments.value = []
-  }
-}
-
-function openCommentInput(): void {
-  if (!getToken()) {
-    uni.navigateTo({ url: '/pages/login/index' })
-    return
-  }
-  commentInputVisible.value = true
-}
-
-async function submitComment(): Promise<void> {
-  const content = draft.content.trim()
-  if (!content) {
-    uni.showToast({ title: '请输入评论内容', icon: 'none' })
-    return
-  }
-  await createComment({ articleId: articleId.value, content })
-  draft.content = ''
-  commentInputVisible.value = false
-  uni.showToast({ title: '评论成功', icon: 'success' })
-  loadComments()
-}
-
-function handleLike(): void {
-  if (!getToken()) {
-    uni.navigateTo({ url: '/pages/login/index' })
-    return
-  }
-  isLiked.value = !isLiked.value
-  // 点赞/取消点赞行为上报：失败静默
-  uploadLikesBehavior(articleId.value, isLiked.value ? 0 : 1).catch(() => {})
-}
-
-function handleFavorite(): void {
-  if (!getToken()) {
-    uni.navigateTo({ url: '/pages/login/index' })
-    return
-  }
-  const next = !isFavorited.value
-  isFavorited.value = next
-  // 收藏/取消收藏上报（APP-F10）：失败回滚本地状态
-  saveCollection(articleId.value, next ? 0 : 1).catch(() => {
-    isFavorited.value = !next
-  })
-}
-
-function handleShare(): void {
-  // H5 端复制链接分享；App 端可替换为 uni.share 调起系统分享
-  uni.setClipboardData({
-    data: `${location.origin}/#/pages/detail/index?id=${articleId.value}`,
-    success: () => {
-      uni.showToast({ title: '链接已复制', icon: 'none' })
-    },
-  })
-}
-
-function formatTime(time?: string): string {
-  return time || ''
-}
-
-onLoad(async (query) => {
-  const id = Number(query?.id)
-  if (!id) return
-  articleId.value = id
-  article.value = await getDetail(id)
-  if (article.value?.title) {
-    uni.setNavigationBarTitle({ title: article.value.title })
-  }
-  loadComments()
-  // 互动状态回显（点赞/收藏）：失败静默，不打断详情页
-  loadArticleBehavior(id, article.value?.authorId)
-    .then((state) => {
-      isLiked.value = !!state.islike
-      isFavorited.value = !!state.iscollection
-    })
-    .catch(() => {})
-  // 阅读行为上报：失败静默
-  uploadReadBehavior(id)
-})
-</script>
-
 <template>
-  <view class="detail">
-    <template v-if="article">
-      <text class="detail-title">{{ article.title }}</text>
-      <text class="detail-meta">{{ article.authorName || '心飞头条' }}</text>
-      <view class="detail-content">
-        <rich-text :nodes="article.content" />
+  <page-wrap title="详情" show-back>
+    <view v-if="article" class="detail-body">
+      <!-- APP-F19：作者行（头像优先取详情接口 author.avatar） -->
+      <view class="author-row">
+        <image class="avatar" :src="authorAvatar" />
+        <view class="meta">
+          <text class="name">{{ source }}</text>
+          <text class="sub">{{ article.channelName || '' }} · {{ formatTime(article.publishTime) }}</text>
+        </view>
       </view>
 
-      <!-- 评论区 -->
-      <view class="comments">
-        <view class="comments-title">
-          <text>热门评论</text>
-          <text class="comments-count">{{ comments.length }}</text>
-        </view>
-        <view v-if="comments.length === 0" class="comments-empty"><text>抢首评</text></view>
-        <view v-for="item in comments" :key="item.id" class="comment-item">
-          <view class="comment-avatar">{{ (item.authorName || '评').slice(0, 1) }}</view>
-          <view class="comment-body">
-            <text class="comment-author">{{ item.authorName || '头条用户' }}</text>
-            <text class="comment-content">{{ item.content }}</text>
-            <view class="comment-meta">
-              <text>{{ formatTime(item.createTime) }}</text>
-              <text class="comment-likes" v-if="item.likes">👍 {{ item.likes }}</text>
-            </view>
+      <text class="title">{{ article.title }}</text>
+      <rich-text v-if="htmlContent" class="content" :nodes="htmlContent" />
+      <text v-else class="content">{{ article.content }}</text>
+
+      <!-- APP-F19：相关推荐 -->
+      <view v-if="related.length" class="related">
+        <text class="related-title">相关推荐</text>
+        <view
+          v-for="item in related"
+          :key="item.id"
+          class="related-item"
+          @click="openRelated(item)"
+        >
+          <view class="related-info">
+            <text class="related-name">{{ item.title }}</text>
+            <text class="related-sub">{{ item.authorName }} · {{ item.comment }}评论 · {{ item.views }}阅读</text>
           </view>
+          <image v-if="firstImage(item.images)" class="related-cover" :src="firstImage(item.images)" />
         </view>
       </view>
-    </template>
-    <view v-else class="detail-empty"><text>加载中...</text></view>
-
-    <!-- 底部互动栏：评论 / 点赞 / 收藏 / 分享 -->
-    <view class="detail-toolbar">
-      <view class="toolbar-comment" @tap="openCommentInput">
-        <text class="toolbar-comment-placeholder">写评论...</text>
-      </view>
-      <view class="toolbar-action" :class="{ 'toolbar-action--active': isLiked }" @tap="handleLike">
-        <text class="toolbar-icon">👍</text>
-        <text class="toolbar-label">点赞</text>
-      </view>
-      <view class="toolbar-action" :class="{ 'toolbar-action--active': isFavorited }" @tap="handleFavorite">
-        <text class="toolbar-icon">⭐</text>
-        <text class="toolbar-label">收藏</text>
-      </view>
-      <view class="toolbar-action" @tap="handleShare">
-        <text class="toolbar-icon">↗</text>
-        <text class="toolbar-label">分享</text>
-      </view>
     </view>
 
-    <!-- 评论输入弹层 -->
-    <view v-if="commentInputVisible" class="comment-editor-mask" @tap="commentInputVisible = false">
-      <view class="comment-editor" @tap.stop>
-        <textarea v-model="draft.content" class="comment-editor-input" :maxlength="500" placeholder="友善评论，理性发言" />
-        <button class="comment-editor-send" :disabled="!draft.content.trim()" @tap="submitComment">发送</button>
+    <view v-if="loading" class="empty">加载中…</view>
+    <view v-else-if="errorMsg" class="empty">{{ errorMsg }}</view>
+    <view v-else-if="!article" class="empty">文章不存在或已下架</view>
+
+    <!-- 互动栏：点击写操作按钮时先登录校验（APP-F06/F07） -->
+    <view class="bar">
+      <view
+        v-for="btn in actions"
+        :key="btn.key"
+        class="action"
+        :class="{ active: btn.active }"
+        @click="onAction(btn.key)"
+      >
+        <text class="icon">{{ btn.icon }}</text>
+        <text class="label">{{ btn.label }}</text>
+        <text class="count">{{ btn.count }}</text>
       </view>
     </view>
-  </view>
+  </page-wrap>
 </template>
 
-<style lang="scss" scoped>
-.detail {
-  padding: 32rpx 32rpx 140rpx;
-  background-color: #ffffff;
-  min-height: 100vh;
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import type { ArticleDetail, RelatedArticle } from '../../types/api'
+import { getDetail } from '../../api/article'
+import { uploadLikesBehavior, uploadReadBehavior } from '../../api/behavior'
+
+interface Props {
+  id: number | string
 }
-.detail-title {
-  display: block;
-  font-size: 44rpx;
-  font-weight: bold;
-  color: #222222;
-  line-height: 1.45;
-}
-.detail-meta {
-  display: block;
-  margin: 24rpx 0;
-  font-size: 24rpx;
-  color: #999999;
-}
-.detail-content {
-  font-size: 30rpx;
-  line-height: 1.8;
-}
-.detail-empty {
-  padding: 80rpx 0;
-  text-align: center;
-  color: #999999;
+const props = defineProps<Props>()
+
+const article = ref<ArticleDetail | null>(null)
+const loading = ref(true)
+const errorMsg = ref('')
+/** 是否登录（以本地 token 判断，未登录点击互动需跳登录页） */
+const logged = ref(!!uni.getStorageSync('xftt-token'))
+
+const source = computed(() => article.value?.author?.name || article.value?.authorName || '匿名')
+const authorAvatar = computed(() => article.value?.author?.avatar || '')
+const related = computed<RelatedArticle[]>(() => article.value?.relatedArticles || [])
+
+const coverList = computed<string[]>(() => {
+  const raw = (article.value as Record<string, unknown> | null)?.images
+  return parseImages(typeof raw === 'string' ? raw : '')
+})
+
+const htmlContent = computed(() => {
+  // content 为富文本 JSON 字符串时交由 rich-text 渲染
+  const c = article.value?.content || ''
+  if (!c.startsWith('{')) return ''
+  try {
+    const parsed = JSON.parse(c)
+    return Array.isArray(parsed) ? c : parsed.html || ''
+  } catch {
+    return ''
+  }
+})
+
+const actions = computed(() => [
+  {
+    key: 'like',
+    icon: (article.value?.islike ? '★' : '☆'),
+    label: '点赞',
+    count: article.value?.likes ?? 0,
+    active: !!article.value?.islike,
+  },
+  {
+    key: 'collect',
+    icon: (article.value?.iscollection ? '■' : '□'),
+    label: '收藏',
+    count: article.value?.collection ?? 0,
+    active: !!article.value?.iscollection,
+  },
+  { key: 'comment', icon: '💬', label: '评论', count: article.value?.comment ?? 0, active: false },
+])
+
+function parseImages(images: string): string[] {
+  if (!images) return []
+  try {
+    const list = JSON.parse(images)
+    return Array.isArray(list) ? list.filter((i) => i && typeof i === 'string') : []
+  } catch {
+    return images.split(',').map((i) => i.trim()).filter(Boolean)
+  }
 }
 
-.comments {
-  margin-top: 64rpx;
-  border-top: 1rpx solid #f2f2f2;
-  padding-top: 32rpx;
-}
-.comments-title {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #222222;
-  margin-bottom: 24rpx;
-}
-.comments-count {
-  font-size: 24rpx;
-  font-weight: normal;
-  color: #999999;
-}
-.comments-empty {
-  padding: 48rpx 0;
-  text-align: center;
-  color: #bbbbbb;
-}
-.comment-item {
-  display: flex;
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #f7f7f7;
-}
-.comment-avatar {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 50%;
-  background-color: #f0f0f0;
-  color: #ED4040;
-  font-size: 28rpx;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.comment-body {
-  flex: 1;
-  margin-left: 20rpx;
-}
-.comment-author {
-  display: block;
-  font-size: 24rpx;
-  color: #999999;
-}
-.comment-content {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 28rpx;
-  color: #222222;
-  line-height: 1.6;
-}
-.comment-meta {
-  display: flex;
-  gap: 24rpx;
-  margin-top: 12rpx;
-  font-size: 22rpx;
-  color: #bbbbbb;
+function firstImage(images?: string | null): string {
+  return parseImages(images || '')[0] || ''
 }
 
-.detail-toolbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #ffffff;
-  border-top: 1rpx solid #f2f2f2;
-}
-.toolbar-comment {
-  flex: 1;
-  height: 64rpx;
-  line-height: 64rpx;
-  padding: 0 24rpx;
-  background-color: #f5f5f5;
-  border-radius: 32rpx;
-}
-.toolbar-comment-placeholder {
-  font-size: 26rpx;
-  color: #bbbbbb;
-}
-.toolbar-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-left: 40rpx;
-  color: #666666;
-}
-.toolbar-action--active {
-  color: #ED4040;
-}
-.toolbar-icon {
-  font-size: 36rpx;
-  line-height: 1;
-}
-.toolbar-label {
-  margin-top: 6rpx;
-  font-size: 20rpx;
+function formatTime(value?: string): string {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
 }
 
-.comment-editor-mask {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 30;
-  background-color: rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: flex-end;
+async function load(): Promise<void> {
+  loading.value = true
+  errorMsg.value = ''
+  try {
+    article.value = await getDetail(props.id)
+  } catch (e) {
+    errorMsg.value = e instanceof Error ? e.message : '加载失败'
+  } finally {
+    loading.value = false
+  }
 }
-.comment-editor {
-  width: 100%;
-  background-color: #ffffff;
-  padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  border-radius: 24rpx 24rpx 0 0;
+
+function onAction(key: string): void {
+  if (key !== 'comment' && !logged.value) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return
+  }
+  if (key === 'comment') {
+    uni.showToast({ title: '评论区联调中', icon: 'none' })
+    return
+  }
+  if (!article.value) return
+  // 互动上报仅作行为埋点：真实交互态以下游返回为准，失败不阻塞页面
+  if (key === 'like') {
+    uploadLikesBehavior(article.value.id, article.value.islike ? 1 : 0).catch(() => undefined)
+    article.value.likes = (article.value.likes ?? 0) + (article.value.islike ? -1 : 1)
+    article.value.islike = !article.value.islike
+  } else if (key === 'collect') {
+    article.value.collection = (article.value.collection ?? 0) + (article.value.iscollection ? -1 : 1)
+    article.value.iscollection = !article.value.iscollection
+  }
 }
-.comment-editor-input {
-  width: 100%;
-  height: 160rpx;
-  font-size: 28rpx;
+
+function openRelated(item: RelatedArticle): void {
+  uni.navigateTo({ url: `/pages/detail/index?id=${item.id}` })
 }
-.comment-editor-send {
-  margin-top: 16rpx;
-  background-color: #ED4040;
-  color: #ffffff;
-  font-size: 28rpx;
-  border-radius: 40rpx;
-}
-.comment-editor-send[disabled] {
-  background-color: #f4cbc9;
-  color: #ffffff;
-}
+
+// 进入详情即上报阅读行为（用于 BE-F02/APP-F01 行为数据），失败静默；id 为加密串，后端支持解密
+uploadReadBehavior(props.id).catch(() => undefined)
+load()
+</script>
+
+<style scoped>
+.author-row { display: flex; align-items: center; padding: 8px 0 14px; }
+.avatar { width: 36px; height: 36px; border-radius: 18px; background: #f2f3f5; margin-right: 10px; }
+.meta { display: flex; flex-direction: column; }
+.name { font-size: 14px; color: #222; font-weight: 600; }
+.sub { font-size: 11px; color: #999; margin-top: 2px; }
+
+.title { display: block; font-size: 20px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
+.content { display: block; font-size: 15px; color: #333; line-height: 1.7; white-space: pre-wrap; }
+.empty { text-align: center; color: #999; padding: 80px 0; font-size: 14px; }
+
+.related { margin-top: 24px; border-top: 1px solid #eee; padding-top: 12px; }
+.related-title { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 8px; }
+.related-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+.related-info { display: flex; flex-direction: column; flex: 1; margin-right: 10px; }
+.related-name { font-size: 14px; color: #222; lines: 2; text-overflow: ellipsis; }
+.related-sub { font-size: 11px; color: #999; margin-top: 4px; }
+.related-cover { width: 92px; height: 62px; border-radius: 4px; background: #f2f3f5; }
+
+.bar { display: flex; border-top: 1px solid #eee; padding-top: 8px; margin-top: 18px; }
+.action { flex: 1; text-align: center; }
+.action .icon { font-size: 20px; }
+.action .label { display: block; font-size: 12px; color: #666; margin-top: 2px; }
+.action .count { display: block; font-size: 11px; color: #999; }
+.action.active .icon { color: #ff6b35; }
 </style>

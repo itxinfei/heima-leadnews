@@ -1,5 +1,5 @@
 import request from '../utils/request'
-import type { ChannelItem, PageResult, SensitiveItem, UserItem } from '../types/api'
+import type { AuthUserItem, ChannelItem, PageResult, SensitiveItem, UserItem } from '../types/api'
 
 // 管理端通用 CRUD 统一走 /api/v1/admin/common（CommonDto）
 // 关键字段（见后端 CommonDto / CommonServiceImpl）：
@@ -83,4 +83,41 @@ export async function deleteSensitive(id: number): Promise<void> {
     name: 'AD_SENSITIVE',
     where: [{ filed: 'id', value: String(id), type: 'eq' }],
   })
+}
+
+// ---------- 实名认证审核（AD-F09） ----------
+
+export interface AuthListQuery {
+  page: number
+  size: number
+  /** undefined/null = 全部；0 未认证 / 1 待审核 / 2 已通过 / 3 已驳回 */
+  status?: number | null
+}
+
+/**
+ * 认证列表：后端 PageResponseResult 输出 { current_page,size,total,data }
+ * 这里映射为前端 PageResult({ rows,total })
+ */
+export async function getAuthList(query: AuthListQuery): Promise<PageResult<AuthUserItem>> {
+  const payload: Record<string, unknown> = { page: query.page, size: query.size }
+  if (query.status !== undefined && query.status !== null) payload.status = query.status
+  const data = (await request.post('/api/v1/admin/user/auth/list', payload)) as unknown as {
+    current_page?: number
+    size?: number
+    total?: number
+    data?: AuthUserItem[]
+  }
+  return {
+    rows: data.data ?? [],
+    total: data.total ?? 0,
+    currentPage: data.current_page ?? query.page,
+    pageSize: data.size ?? query.size,
+  }
+}
+
+/** 审核：status 2 通过 / 3 驳回；msg 仅后端记日志，用于追溯 */
+export async function reviewAuth(id: number, status: 2 | 3, msg?: string): Promise<void> {
+  const body: Record<string, unknown> = { id, status }
+  if (msg) body.msg = msg
+  await request.post('/api/v1/admin/user/auth/review', body)
 }

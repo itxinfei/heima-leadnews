@@ -16,7 +16,6 @@
 		<result column="reason" property="reason"/>
 		<result column="article_id" property="articleId"/>
 		<result column="content" property="content" jdbcType="LONGVARCHAR" javaType="java.lang.String" />
-		<result column="enable" property="enable" />
 	</resultMap>
 	<resultMap id="ResultMapWithBLOBs" type="com.xftt.model.media.pojos.WmNews" >
 		<id column="id"  property="id"/>
@@ -32,12 +31,11 @@
 		<result column="reason" property="reason"/>
 		<result column="article_id" property="articleId"/>
 		<result column="content" property="content" jdbcType="LONGVARCHAR" javaType="java.lang.String" />
-		<result column="enable" property="enable" />
 	</resultMap>
 
 	<sql id="Base_Column_List" >
 
-    id, user_id,content, title, type, channel_id, labels, created_time, submited_time, status,enable,
+    id, user_id,content, title, type, channel_id, labels, created_time, submited_time, status,
     publish_time, reason, article_id, images
   </sql>
 	<update id="updateByPrimaryKey" parameterType="com.xftt.model.media.pojos.WmNews" >

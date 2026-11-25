@@ -1,16 +1,16 @@
-/** 后端统一响应结构 */
+/** 后端统一响应结构（SNAKE_CASE 契约） */
 export interface ApiResponse<T> {
   code: number
-  errorMessage: string | null
+  error_message: string | null
   data: T
 }
 
 export interface PageResult<T> {
+  /** 后端分页协议：current_page / size / total / data */
   currentPage: number
-  pageSize: number
+  size: number
   total: number
-  /** 后端分页协议实际返回的行数据 */
-  rows: T[]
+  data: T[]
 }
 
 export interface LoginParams {

@@ -39,4 +39,14 @@ public interface NewsControllerApi {
      * @return
      */
     public ResponseResult delNews(WmNewsDto dto);
+
+    /**
+     * 文章上架/下架（WM-F07）
+     * 仅允许「审核通过(8)」与「已发布(9)」之间切换：
+     * status=8 -> 上架为 9；status=9 -> 下架为 8。
+     *
+     * @param dto id + 目标状态
+     * @return
+     */
+    public ResponseResult downOrUp(WmNewsDto dto);
 }

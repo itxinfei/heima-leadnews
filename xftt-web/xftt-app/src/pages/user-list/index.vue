@@ -64,15 +64,15 @@ async function loadRows(reset: boolean): Promise<void> {
   try {
     if (type.value === 'follows') {
       const result = await getFollows(targetPage, size)
-      followRows.value = reset ? result.rows : [...followRows.value, ...result.rows]
+      followRows.value = reset ? result.data : [...followRows.value, ...result.data]
       total.value = result.total
     } else if (type.value === 'fans') {
       const result = await getFans(targetPage, size)
-      fanRows.value = reset ? result.rows : [...fanRows.value, ...result.rows]
+      fanRows.value = reset ? result.data : [...fanRows.value, ...result.data]
       total.value = result.total
     } else {
       const result = await getCollections(targetPage, size)
-      collectionRows.value = reset ? result.rows : [...collectionRows.value, ...result.rows]
+      collectionRows.value = reset ? result.data : [...collectionRows.value, ...result.data]
       total.value = result.total
     }
     page.value = targetPage + 1

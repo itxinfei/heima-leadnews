@@ -1,160 +1,136 @@
+<template>
+  <page-wrap title="我的">
+    <view class="header" @click="goProfile">
+      <view class="avatar">
+        <image v-if="user?.image" :src="user.image" />
+        <text v-else>{{ avatarText }}</text>
+      </view>
+      <view class="info">
+        <view class="nick">{{ user?.name || '未登录' }}</view>
+        <text class="phone">{{ user?.phone || '' }}</text>
+        <text v-if="user?.isCertification === 1" class="badge">已认证</text>
+      </view>
+      <text class="edit">编辑资料 ›</text>
+    </view>
+
+    <view class="stats">
+      <view class="stat" @click="openList('follows')">
+        <text class="num">{{ stats.follows }}</text>
+        <text class="label">关注</text>
+      </view>
+      <view class="stat" @click="openList('fans')">
+        <text class="num">{{ stats.fans }}</text>
+        <text class="label">粉丝</text>
+      </view>
+      <view class="stat" @click="openList('collections')">
+        <text class="num">{{ stats.collections }}</text>
+        <text class="label">收藏</text>
+      </view>
+    </view>
+
+    <view class="menu">
+      <view class="item" @click="goSearch"><text>搜索历史</text><text class="arrow">›</text></view>
+      <view class="item" @click="clearHistory"><text>清除缓存</text><text class="arrow">›</text></view>
+      <view class="item" @click="logout"><text>退出登录</text><text class="arrow">›</text></view>
+    </view>
+  </page-wrap>
+</template>
+
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '../../store/user'
-import { getUserCenter, type UserCenterStats } from '../../api/user'
+import { getUserCenter } from '../../api/user'
+import type { UserCenter } from '../../types/api'
 
 const userStore = useUserStore()
-const stats = ref<UserCenterStats>({ follows: 0, fans: 0, collections: 0 })
 
-/** 拉取用户中心统计（APP-F09）；未登录时保持 0 */
-async function loadStats(): Promise<void> {
-  if (!userStore.isAuthenticated) {
-    stats.value = { follows: 0, fans: 0, collections: 0 }
-    return
-  }
+interface Profile {
+  id?: string
+  name?: string
+  image?: string | null
+  phone?: string
+  sex?: number
+  isCertification?: number
+}
+
+const user = ref<Profile | null>(null)
+const stats = ref({ follows: 0, fans: 0, collections: 0 })
+
+const avatarText = computed(() => (user.value?.name ? user.value.name.slice(0, 1) : '用'))
+
+async function load(): Promise<void> {
+  if (!userStore.isAuthenticated) return
   try {
-    stats.value = await getUserCenter()
+    const center: UserCenter = await getUserCenter()
+    user.value = center.user || null
+    stats.value = {
+      follows: center.follows ?? 0,
+      fans: center.fans ?? 0,
+      collections: center.collections ?? 0,
+    }
+    // 同步本地用户信息，保证头部昵称/头像实时
+    if (center.user) {
+      userStore.updateProfile(center.user.name, center.user.image || '')
+    }
   } catch {
-    // 统计失败静默，不打断页面
+    user.value = null
   }
 }
 
-function goLogin(): void {
-  uni.navigateTo({ url: '/pages/login/index' })
-}
-
-/** 进入关注/粉丝/收藏列表 */
-function goList(type: 'follows' | 'fans' | 'collections'): void {
+function goProfile(): void {
   if (!userStore.isAuthenticated) {
-    goLogin()
+    uni.navigateTo({ url: '/pages/login/index' })
     return
   }
+  uni.navigateTo({ url: '/pages/profile/index' })
+}
+
+function openList(type: 'follows' | 'fans' | 'collections'): void {
   uni.navigateTo({ url: `/pages/user-list/index?type=${type}` })
 }
 
-function handleLogout(): void {
+function goSearch(): void {
+  uni.navigateTo({ url: '/pages/search/index' })
+}
+
+function clearHistory(): void {
+  uni.removeStorageSync('search-history')
+  uni.showToast({ title: '已清除', icon: 'none' })
+}
+
+function logout(): void {
   userStore.logout()
+  uni.reLaunch({ url: '/pages/login/index' })
 }
 
-/** 浏览历史尚未开放 */
-function handleHistory(): void {
-  uni.showToast({ title: '功能开发中', icon: 'none' })
-}
-
+// 页面每次显示时刷新（从资料编辑返回后立即生效）
 onShow(() => {
-  loadStats()
+  if (!userStore.isAuthenticated) {
+    user.value = null
+    return
+  }
+  load()
 })
 </script>
 
-<template>
-  <view class="my">
-    <!-- 今日头条式红色头部：昵称 + 数据统计 -->
-    <view class="my-header">
-      <view class="my-user">
-        <view class="my-avatar">{{ userStore.isAuthenticated ? (userStore.nickName || '用户').slice(0, 1) : '客' }}</view>
-        <text class="my-name">{{ userStore.isAuthenticated ? (userStore.nickName || '用户') : '未登录' }}</text>
-      </view>
-      <view class="my-stats">
-        <view class="my-stat" @tap="goList('follows')">
-          <text class="my-stat-num">{{ stats.follows }}</text><text class="my-stat-label">关注</text>
-        </view>
-        <view class="my-stat" @tap="goList('fans')">
-          <text class="my-stat-num">{{ stats.fans }}</text><text class="my-stat-label">粉丝</text>
-        </view>
-        <view class="my-stat" @tap="goList('collections')">
-          <text class="my-stat-num">{{ stats.collections }}</text><text class="my-stat-label">收藏</text>
-        </view>
-      </view>
-    </view>
+<style scoped>
+.header { display: flex; align-items: center; background: #ED4040; padding: 28px 16px 22px; }
+.avatar { width: 56px; height: 56px; border-radius: 28px; overflow: hidden; background: rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; margin-right: 14px; }
+.avatar image { width: 100%; height: 100%; }
+.avatar text { color: #fff; font-size: 16px; }
+.info { flex: 1; display: flex; flex-direction: column; }
+.nick { color: #fff; font-size: 18px; font-weight: 600; }
+.phone { color: rgba(255, 255, 255, 0.85); font-size: 12px; margin-top: 4px; }
+.badge { color: #fff; font-size: 10px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 1px 6px; margin-top: 6px; align-self: flex-start; }
+.edit { color: #fff; font-size: 12px; }
 
-    <view class="my-menu">
-      <view class="my-menu-item" @tap="goList('collections')">
-        <text>我的收藏</text><text class="my-menu-arrow">›</text>
-      </view>
-      <view class="my-menu-item" @tap="goList('follows')">
-        <text>我的关注</text><text class="my-menu-arrow">›</text>
-      </view>
-      <view class="my-menu-item" @tap="goList('fans')">
-        <text>我的粉丝</text><text class="my-menu-arrow">›</text>
-      </view>
-      <view class="my-menu-item" @tap="handleHistory">
-        <text>浏览历史</text><text class="my-menu-arrow">›</text>
-      </view>
-      <view v-if="userStore.isAuthenticated" class="my-menu-item" @tap="handleLogout">
-        <text>退出登录</text><text class="my-menu-arrow">›</text>
-      </view>
-      <view v-else class="my-menu-item" @tap="goLogin">
-        <text>去登录</text><text class="my-menu-arrow">›</text>
-      </view>
-    </view>
-  </view>
-</template>
+.stats { display: flex; background: #fff; margin: 12px; border-radius: 8px; padding: 14px 0; }
+.stat { flex: 1; text-align: center; }
+.num { display: block; font-size: 18px; font-weight: 600; color: #222; }
+.label { display: block; font-size: 12px; color: #999; margin-top: 4px; }
 
-<style lang="scss" scoped>
-.my {
-  min-height: 100vh;
-  background-color: #f5f5f5;
-}
-.my-header {
-  padding: 64rpx 40rpx 48rpx;
-  background: linear-gradient(135deg, #ED4040, #C6342F);
-  color: #ffffff;
-}
-.my-user {
-  display: flex;
-  align-items: center;
-}
-.my-avatar {
-  width: 110rpx;
-  height: 110rpx;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 48rpx;
-  font-weight: bold;
-}
-.my-name {
-  margin-left: 28rpx;
-  font-size: 40rpx;
-  font-weight: bold;
-}
-.my-stats {
-  display: flex;
-  margin-top: 48rpx;
-}
-.my-stat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.my-stat-num {
-  font-size: 36rpx;
-  font-weight: bold;
-}
-.my-stat-label {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  opacity: 0.85;
-}
-.my-menu {
-  margin-top: 16rpx;
-  background-color: #ffffff;
-}
-.my-menu-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 32rpx 40rpx;
-  border-bottom: 1rpx solid #f2f2f2;
-  color: #222222;
-  font-size: 30rpx;
-}
-.my-menu-arrow {
-  color: #cccccc;
-  font-size: 34rpx;
-}
+.menu { background: #fff; margin: 0 12px; border-radius: 8px; }
+.item { display: flex; justify-content: space-between; padding: 14px; font-size: 14px; color: #222; border-bottom: 1px solid #f5f5f5; }
+.arrow { color: #bbb; }
 </style>

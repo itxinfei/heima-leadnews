@@ -17,8 +17,8 @@ async function handleSubmit(): Promise<void> {
   }
   isLoading.value = true
   try {
-    const result = await login({ mobile: form.mobile, password: form.password })
-    userStore.applyLogin(result.token, result.userId, result.nickName)
+    const result = await login({ phone: form.mobile, password: form.password })
+    userStore.applyLogin(result.token, result.user?.id, result.user?.name)
     uni.switchTab({ url: '/pages/index/index' })
   } finally {
     isLoading.value = false

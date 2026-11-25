@@ -123,6 +123,9 @@ public class AppArticleInfoServiceImpl implements AppArticleInfoService {
         data.put("isDown",apArticleConfig.getIsDown());
         ApArticleContent apArticleContent = apArticleContentMapper.selectByArticleId(articleId);
         data.put("content",apArticleContent != null ? ZipUtils.gunzip(apArticleContent.getContent()) : "");
+        //APP-F19：Vue3 主线详情页同样复用作者行与相关推荐，避免前端再调一次 load_article_info
+        data.put("author", buildAuthorInfo(apArticle.getAuthorId()));
+        data.put("relatedArticles", buildRelatedArticles(apArticle));
 
         return ResponseResult.okResult(data);
     }

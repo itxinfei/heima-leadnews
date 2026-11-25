@@ -13,6 +13,15 @@ export function deleteNews(id: number): Promise<void> {
   return request.post('/api/v1/media/news/del_news', { id })
 }
 
+/**
+ * 文章上架/下架（WM-F07）
+ * @param id 文章 id
+ * @param targetStatus 目标状态：8 审核通过（下架）、9 已发布（上架）
+ */
+export function downOrUp(id: number, targetStatus: number): Promise<void> {
+  return request.post('/api/v1/media/news/down_or_up', { id, status: targetStatus })
+}
+
 export interface MaterialPage { curPage: number; size: number; list: MaterialItem[]; total: number }
 
 export async function getMaterialPage(page: number, size: number): Promise<MaterialPage> {

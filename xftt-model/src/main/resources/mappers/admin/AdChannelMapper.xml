@@ -46,4 +46,58 @@
 		from ad_channel
 		where id = #{id}
 	</select>
+
+	<select id="selectByName" resultMap="BaseResultMap" parameterType="java.lang.String">
+		select
+		<include refid="Base_Column_List"/>
+		from ad_channel
+		where name = #{name}
+		limit 1
+	</select>
+
+	<select id="selectMaxId" resultType="java.lang.Integer">
+		select max(id) from ad_channel
+	</select>
+
+	<select id="countArticleRef" resultType="java.lang.Integer" parameterType="java.lang.Integer">
+		select count(*) from ap_article where channel_id = #{id}
+	</select>
+
+	<insert id="insertSelective" parameterType="com.xftt.model.admin.pojos.AdChannel">
+		insert into ad_channel
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="id != null">id,</if>
+			<if test="name != null">name,</if>
+			<if test="description != null">description,</if>
+			<if test="isDefault != null">is_default,</if>
+			<if test="status != null">status,</if>
+			<if test="ord != null">ord,</if>
+			<if test="createdTime != null">created_time,</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="id != null">#{id},</if>
+			<if test="name != null">#{name},</if>
+			<if test="description != null">#{description},</if>
+			<if test="isDefault != null">#{isDefault},</if>
+			<if test="status != null">#{status},</if>
+			<if test="ord != null">#{ord},</if>
+			<if test="createdTime != null">#{createdTime},</if>
+		</trim>
+	</insert>
+
+	<update id="updateByPrimaryKeySelective" parameterType="com.xftt.model.admin.pojos.AdChannel">
+		update ad_channel
+		<set>
+			<if test="name != null">name = #{name},</if>
+			<if test="description != null">description = #{description},</if>
+			<if test="isDefault != null">is_default = #{isDefault},</if>
+			<if test="status != null">status = #{status},</if>
+			<if test="ord != null">ord = #{ord},</if>
+		</set>
+		where id = #{id}
+	</update>
+
+	<delete id="deleteById" parameterType="java.lang.Integer">
+		delete from ad_channel where id = #{id}
+	</delete>
 </mapper>

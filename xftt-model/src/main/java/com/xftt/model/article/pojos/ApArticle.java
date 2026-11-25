@@ -1,13 +1,19 @@
 package com.xftt.model.article.pojos;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.xftt.model.annotation.DateConvert;
 import com.xftt.model.annotation.IdEncrypt;
 import lombok.Data;
 
 import java.util.Date;
 
+/**
+ * ES 索引文档是 ap_article + ap_article_content 的宽表，字段多于本 POJO，
+ * 反序列化搜索命中结果时忽略多余字段。
+ */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ApArticle {
     private Integer id;
     private String title;

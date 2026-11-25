@@ -1,15 +1,28 @@
 import { request } from '../utils/request'
-import type { LoginParams, LoginResult, PageResult } from '../types/api'
+import type {
+  LoginParams,
+  LoginResult,
+  PageResult,
+  UserCenter,
+  ProfilePayload,
+} from '../types/api'
 
+/**
+ * APP-F06：登录（与 xftt-login v2 端点一致）
+ * 注：v1 的 /api/v1/user/login 在服务端不存在，避免 404 统一走 v2 login_auth
+ */
 export function login(params: LoginParams): Promise<LoginResult> {
-  return request<LoginResult>('/v1/user/login', { method: 'POST', data: params })
+  return request<LoginResult>('/v2/login/login_auth', { method: 'POST', data: params })
 }
 
-/** 用户中心统计（APP-F09）：关注数 / 粉丝数 / 收藏数 */
-export interface UserCenterStats {
-  follows: number
-  fans: number
-  collections: number
+/** 用户中心聚合（APP-F09）：关注数 / 粉丝数 / 收藏数 + 资料 */
+export function getUserCenter(): Promise<UserCenter> {
+  return request<UserCenter>('/v1/user/user_center')
+}
+
+/** APP-F12：资料编辑（昵称/头像/性别） */
+export function updateProfile(payload: ProfilePayload): Promise<void> {
+  return request<void>('/v1/user/profile', { method: 'POST', data: payload })
 }
 
 /** 关注记录（我的关注） */
@@ -35,11 +48,9 @@ export interface CollectionItem {
   title?: string
   images?: string
   authorName?: string
+  authorId?: number
+  publishTime?: string
   collectionTime?: string
-}
-
-export function getUserCenter(): Promise<UserCenterStats> {
-  return request<UserCenterStats>('/v1/user/user_center')
 }
 
 export function getFollows(page = 1, size = 10): Promise<PageResult<UserFollowItem>> {

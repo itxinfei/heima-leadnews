@@ -10,6 +10,7 @@ const router = createRouter({
       redirect: '/news',
       children: [
         { path: 'news', component: () => import('../views/news/index.vue') },
+        { path: 'channel', component: () => import('../views/channel/index.vue') },
         { path: 'publish', component: () => import('../views/publish/index.vue') },
         { path: 'material', component: () => import('../views/material/index.vue') },
       ],

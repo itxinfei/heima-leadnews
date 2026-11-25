@@ -35,4 +35,11 @@ public interface NewsService {
      * @return
      */
     public ResponseResult delNews(WmNewsDto dto);
+
+    /**
+     * 文章上架/下架（WM-F07）：仅在「审核通过(8)」与「已发布(9)」之间切换
+     * @param dto
+     * @return
+     */
+    public ResponseResult downOrUp(WmNewsDto dto);
 }

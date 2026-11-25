@@ -1,7 +1,7 @@
 /** 后端统一响应结构 */
 export interface ApiResponse<T> {
   code: number
-  errorMessage: string | null
+  error_message: string | null
   data: T
 }
 
@@ -43,6 +43,15 @@ export interface SensitiveItem {
   id: number
   sensitives: string
   createdTime: string
+}
+
+/** 实名认证用户（ap_user 子集，后端只返回必要字段，不含 password/salt） */
+export interface AuthUserItem {
+  id: number
+  name: string
+  phone: string
+  /** 0 未认证 / 1 待审核 / 2 已通过 / 3 已驳回 */
+  isCertification: number
 }
 
 /** 自媒体文章状态（wm_news.status，对应后端 WmMediaConstans） */

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
-import { getPage } from '../../api/news'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { deleteNews, downOrUp, getPage } from '../../api/news'
 import type { NewsItem } from '../../types/api'
 
 const isLoading = ref(false)
@@ -9,18 +9,21 @@ const total = ref(0)
 const query = reactive({ page: 1, size: 10, title: '' })
 const rows = ref<NewsItem[]>([])
 
+// 状态映射与后端 WmMediaConstans 对齐
 const STATUS_TEXT: Record<number, string> = {
   0: '草稿',
   1: '待审核',
   2: '审核失败',
-  3: '已发布',
+  3: '需人工审核',
+  8: '审核通过',
+  9: '已发布',
 }
 
 async function loadNews(): Promise<void> {
   isLoading.value = true
   try {
     const result = await getPage({ ...query })
-    rows.value = result.rows || []
+    rows.value = result.data || []
     total.value = result.total || 0
   } finally {
     isLoading.value = false
@@ -32,8 +35,37 @@ function handleSearch(): void {
   loadNews()
 }
 
-function handleDelete(id: number): void {
-  ElMessage.info(`删除功能需对接网关后启用（id=${id}）`)
+async function handleDelete(id: number): Promise<void> {
+  try {
+    await ElMessageBox.confirm('确认删除该文章？已发布/审核通过的文章不可删除', '删除确认', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    return
+  }
+  await deleteNews(id)
+  ElMessage.success('删除成功')
+  await loadNews()
+}
+
+async function handleDownOrUp(row: NewsItem): Promise<void> {
+  // 8 审核通过 -> 上架为 9；9 已发布 -> 下架为 8
+  const target = row.status === 8 ? 9 : 8
+  const actionText = target === 9 ? '上架' : '下架'
+  try {
+    await ElMessageBox.confirm(`确认${actionText}该文章？`, `${actionText}确认`, {
+      confirmButtonText: actionText,
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    return
+  }
+  await downOrUp(row.id, target)
+  ElMessage.success(`${actionText}成功`)
+  await loadNews()
 }
 
 onMounted(() => {
@@ -57,9 +89,11 @@ onMounted(() => {
         <template #default="{ row }">{{ STATUS_TEXT[row.status] ?? row.status }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="180" />
-      <el-table-column label="操作" width="120">
+      <el-table-column label="操作" width="200">
         <template #default="{ row }">
           <el-button link type="danger" @click="handleDelete(row.id)">删除</el-button>
+          <el-button v-if="row.status === 8" link type="primary" @click="handleDownOrUp(row)">上架</el-button>
+          <el-button v-else-if="row.status === 9" link type="warning" @click="handleDownOrUp(row)">下架</el-button>
         </template>
       </el-table-column>
     </el-table>

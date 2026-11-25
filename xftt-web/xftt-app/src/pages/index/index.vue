@@ -1,219 +1,187 @@
+<template>
+  <page-wrap title="资讯">
+    <view class="channel-row">
+      <scroll-view scroll-x class="channels">
+        <text
+          v-for="ch in channelList"
+          :key="ch.id"
+          class="channel"
+          :class="{ active: activeChannel === ch.id }"
+          @click="switchChannel(ch.id)"
+        >{{ ch.name }}</text>
+      </scroll-view>
+    </view>
+
+    <view v-if="loading" class="empty">加载中…</view>
+    <view v-else-if="errorMsg" class="empty">{{ errorMsg }}</view>
+
+    <view v-for="item in list" :key="item.id" class="card" @click="openDetail(item)">
+      <!-- 三图形态 -->
+      <block v-if="cardType(item) === 'three'">
+        <text class="title">{{ item.title }}</text>
+        <view class="thumbs">
+          <image
+            v-for="(img, idx) in itemImages(item).slice(0, 3)"
+            :key="idx"
+            class="thumb"
+            :src="img"
+            mode="aspectFill"
+          />
+        </view>
+        <view class="meta">
+          <text>{{ item.author_name || '' }}</text>
+          <text>{{ item.comment || 0 }}评论</text>
+          <text>{{ formatTime(item.publish_time || item.created_time) }}</text>
+        </view>
+      </block>
+
+      <!-- 大图形态 -->
+      <block v-else-if="cardType(item) === 'big'">
+        <text class="title">{{ item.title }}</text>
+        <image v-if="itemImages(item)[0]" class="cover" :src="itemImages(item)[0]" mode="aspectFill" />
+        <view class="meta">
+          <text>{{ item.author_name || '' }}</text>
+          <text>{{ item.comment || 0 }}评论</text>
+          <text>{{ formatTime(item.publish_time || item.created_time) }}</text>
+        </view>
+      </block>
+
+      <!-- 右图形态（默认） -->
+      <block v-else>
+        <view class="row">
+          <view class="info">
+            <text class="title">{{ item.title }}</text>
+            <view class="meta">
+              <text>{{ item.author_name || '' }}</text>
+              <text>{{ item.comment || 0 }}评论</text>
+              <text>{{ item.views || 0 }}阅读</text>
+            </view>
+          </view>
+          <image v-if="itemImages(item)[0]" class="cover-sm" :src="itemImages(item)[0]" mode="aspectFill" />
+        </view>
+      </block>
+
+      <!-- APP-F18：长按「不感兴趣」 -->
+      <view class="dislike" @longpress.stop="dislike(item)" @click.stop>
+        <text class="dislike-icon">×</text>
+      </view>
+    </view>
+
+    <view v-if="!loading && !list.length && !errorMsg" class="empty">暂无内容</view>
+  </page-wrap>
+</template>
+
 <script setup lang="ts">
 import { ref } from 'vue'
-import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import type { ArticleItem, ChannelItem } from '../../types/api'
+import { getChannelList } from '../../api/channel'
 import { getPage } from '../../api/article'
-import { DEFAULT_CHANNELS, getChannelList } from '../../api/channel'
-import type { ArticleItem } from '../../types/api'
-import type { ChannelOption } from '../../api/channel'
+import { uploadUnlikesBehavior } from '../../api/behavior'
 
-/** 频道栏：从后端动态加载，失败时降级为默认频道；首个固定为"推荐" */
-const channels = ref<ChannelOption[]>([{ id: 0, name: '推荐' }, ...DEFAULT_CHANNELS.slice(1)])
-const activeChannelId = ref(0)
+const channelList = ref<ChannelItem[]>([])
+const activeChannel = ref<number>(0)
+const list = ref<ArticleItem[]>([])
+const loading = ref(false)
+const errorMsg = ref('')
+
+function itemImages(item: ArticleItem): string[] {
+  return parseImages(item.images)
+}
+
+/** 卡片形态：right 右图 / three 三图 / big 大图 */
+function cardType(item: ArticleItem): 'right' | 'three' | 'big' {
+  const imgs = itemImages(item)
+  if (item.layout === 1 || imgs.length >= 3) return 'three'
+  if (item.layout === 2 || item.layout === 3) return 'big'
+  if (imgs.length === 1) return 'right'
+  return 'big'
+}
+
+function parseImages(images?: string): string[] {
+  if (!images) return []
+  try {
+    const parsed = JSON.parse(images)
+    return Array.isArray(parsed) ? parsed.filter((i) => i && typeof i === 'string') : []
+  } catch {
+    return images.split(',').map((i) => i.trim()).filter(Boolean)
+  }
+}
+
+function formatTime(value?: string): string {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString()
+}
 
 async function loadChannels(): Promise<void> {
   try {
-    const remoteChannels = await getChannelList()
-    if (remoteChannels && remoteChannels.length > 0) {
-      channels.value = [{ id: 0, name: '推荐' }, ...remoteChannels.filter((channel) => channel.id !== 0)]
+    channelList.value = await getChannelList()
+    if (channelList.value.length) {
+      activeChannel.value = channelList.value[0].id
     }
-  } catch {
-    // 保留兜底频道，不打断首页
+  } catch (e) {
+    errorMsg.value = e instanceof Error ? e.message : '频道加载失败'
   }
 }
 
-const articles = ref<ArticleItem[]>([])
-const page = ref(1)
-const hasMore = ref(true)
-const isLoading = ref(false)
-
-function selectChannel(id: number): void {
-  activeChannelId.value = id
-  page.value = 1
-  articles.value = []
-  hasMore.value = true
-  loadArticles()
-}
-
-async function loadArticles(): Promise<void> {
-  if (isLoading.value || !hasMore.value) return
-  isLoading.value = true
+async function loadList(): Promise<void> {
+  loading.value = true
+  errorMsg.value = ''
   try {
-    const result = await getPage({ page: page.value, size: 20, channelId: activeChannelId.value || undefined })
-    articles.value.push(...(result.rows || []))
-    hasMore.value = articles.value.length < (result.total || 0)
-    page.value += 1
+    // page/size/channelId 为后端 ArticleHomeDto 约定入参；load 直接返回数组
+    list.value = await getPage({ page: 1, size: 10, channelId: activeChannel.value })
+  } catch (e) {
+    errorMsg.value = e instanceof Error ? e.message : '加载失败'
   } finally {
-    isLoading.value = false
+    loading.value = false
   }
 }
 
-function openDetail(id: number): void {
-  uni.navigateTo({ url: `/pages/detail/index?id=${id}` })
+function switchChannel(id: number): void {
+  activeChannel.value = id
+  loadList()
 }
 
-function goSearch(): void {
-  uni.navigateTo({ url: '/pages/search/index' })
+function openDetail(item: ArticleItem): void {
+  uni.navigateTo({ url: `/pages/detail/index?id=${item.id}` })
 }
 
-onPullDownRefresh(async () => {
-  page.value = 1
-  articles.value = []
-  hasMore.value = true
-  await loadArticles()
-  uni.stopPullDownRefresh()
-})
+/** APP-F18：不感兴趣——上报行为并从当前信息流移除该卡片 */
+function dislike(item: ArticleItem): void {
+  uni.showModal({
+    title: '减少此类内容？',
+    confirmText: '不感兴趣',
+    cancelText: '取消',
+    success: (res) => {
+      if (!res.confirm) return
+      uploadUnlikesBehavior(item.id).catch(() => undefined)
+      list.value = list.value.filter((it) => it.id !== item.id)
+      uni.showToast({ title: '已减少此类推荐', icon: 'none' })
+    },
+  })
+}
 
-onReachBottom(() => {
-  loadArticles()
-})
-
-loadChannels()
-loadArticles()
+loadChannels().then(loadList)
 </script>
 
-<template>
-  <view class="feed">
-    <!-- 顶栏：今日头条式搜索胶囊（APP-F17），点击进入搜索页 -->
-    <view class="top-bar">
-      <view class="search-capsule" @tap="goSearch">
-        <text class="search-icon">🔍</text>
-        <text class="search-placeholder">搜你想看的</text>
-      </view>
-    </view>
-    <!-- 顶部频道栏（今日头条式：横向滚动，选中红色加粗） -->
-    <scroll-view class="channel-bar" scroll-x :show-scrollbar="false">
-      <view
-        v-for="channel in channels"
-        :key="channel.id"
-        class="channel-item"
-        :class="{ 'channel-item--active': channel.id === activeChannelId }"
-        @tap="selectChannel(channel.id)"
-      >
-        <text>{{ channel.name }}</text>
-        <view v-if="channel.id === activeChannelId" class="channel-indicator" />
-      </view>
-    </scroll-view>
+<style scoped>
+.channel-row { border-bottom: 1px solid #eee; }
+.channels { white-space: nowrap; padding: 8px 12px; }
+.channel { display: inline-block; margin-right: 16px; font-size: 14px; color: #666; }
+.channel.active { color: #ff6b35; font-weight: 600; }
 
-    <!-- 信息流 -->
-    <view v-if="articles.length === 0 && !isLoading" class="feed-empty">
-      <text>暂无文章</text>
-    </view>
-    <view v-for="item in articles" :key="item.id" class="feed-card" @tap="openDetail(item.id)">
-      <view class="feed-card-body">
-        <text class="feed-card-title">{{ item.title }}</text>
-        <view class="feed-card-meta">
-          <text class="feed-card-author">{{ item.authorName || '心飞头条' }}</text>
-          <text class="feed-card-dot">·</text>
-          <text>{{ item.views ?? 0 }}阅读</text>
-          <text class="feed-card-dot">·</text>
-          <text>{{ item.publishTime || '' }}</text>
-        </view>
-      </view>
-      <image v-if="item.cover" class="feed-card-cover" :src="item.cover" mode="aspectFill" />
-    </view>
-    <view v-if="isLoading" class="feed-loading"><text>加载中...</text></view>
-    <view v-else-if="!hasMore && articles.length > 0" class="feed-loading"><text>— 没有更多了 —</text></view>
-  </view>
-</template>
-
-<style lang="scss" scoped>
-.feed {
-  background-color: #ffffff;
-  min-height: 100vh;
-}
-.channel-bar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  white-space: nowrap;
-  background-color: #ffffff;
-  border-bottom: 1rpx solid #f2f2f2;
-  padding: 0 12rpx;
-}
-.top-bar {
-  display: flex;
-  align-items: center;
-  padding: 16rpx 24rpx;
-  background-color: #ffffff;
-}
-.search-capsule {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  height: 64rpx;
-  padding: 0 24rpx;
-  background-color: #f5f5f5;
-  border-radius: 32rpx;
-}
-.search-icon {
-  font-size: 28rpx;
-  margin-right: 12rpx;
-}
-.search-placeholder {
-  font-size: 26rpx;
-  color: #bbbbbb;
-}
-.channel-item {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 22rpx 20rpx 0;
-  font-size: 30rpx;
-  color: #222222;
-}
-.channel-item--active {
-  font-weight: bold;
-  color: #ED4040;
-}
-.channel-indicator {
-  width: 40rpx;
-  height: 6rpx;
-  margin-top: 10rpx;
-  border-radius: 6rpx;
-  background-color: #ED4040;
-}
-.feed-card {
-  display: flex;
-  justify-content: space-between;
-  padding: 28rpx 32rpx;
-  border-bottom: 1rpx solid #f2f2f2;
-}
-.feed-card-body {
-  flex: 1;
-  margin-right: 24rpx;
-}
-.feed-card-title {
-  display: block;
-  font-size: 34rpx;
-  font-weight: bold;
-  color: #222222;
-  line-height: 1.45;
-}
-.feed-card-meta {
-  display: flex;
-  align-items: center;
-  margin-top: 16rpx;
-  font-size: 24rpx;
-  color: #999999;
-}
-.feed-card-author {
-  color: #666666;
-}
-.feed-card-dot {
-  margin: 0 10rpx;
-}
-.feed-card-cover {
-  width: 220rpx;
-  height: 150rpx;
-  border-radius: 8rpx;
-  flex-shrink: 0;
-}
-.feed-empty,
-.feed-loading {
-  padding: 48rpx 0;
-  text-align: center;
-  color: #bbbbbb;
-  background-color: #ffffff;
-}
+.card { position: relative; padding: 12px; border-bottom: 1px solid #f5f5f5; }
+.row { display: flex; justify-content: space-between; }
+.info { flex: 1; margin-right: 10px; }
+.title { display: block; font-size: 16px; font-weight: 600; color: #222; line-height: 1.4; }
+.cover-sm { width: 108px; height: 72px; border-radius: 4px; background: #f2f3f5; }
+.cover { width: 100%; height: 170px; border-radius: 6px; margin-top: 8px; background: #f2f3f5; }
+.thumbs { display: flex; margin-top: 8px; }
+.thumb { flex: 1; height: 70px; margin-right: 6px; border-radius: 4px; background: #f2f3f5; }
+.thumb:last-child { margin-right: 0; }
+.meta { display: flex; margin-top: 8px; font-size: 11px; color: #999; }
+.meta text { margin-right: 12px; }
+.dislike { position: absolute; right: 12px; top: 10px; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 11px; background: rgba(0, 0, 0, 0.05); }
+.dislike-icon { font-size: 14px; color: #999; }
+.empty { text-align: center; color: #999; padding: 60px 0; font-size: 14px; }
 </style>
