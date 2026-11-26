@@ -439,8 +439,8 @@ loadHot()
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: var(--space-20);
-  padding-bottom: var(--space-20);
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
 }
 .state-spinner {
   width: 64rpx;

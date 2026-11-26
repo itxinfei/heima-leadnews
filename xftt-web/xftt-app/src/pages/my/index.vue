@@ -1,6 +1,6 @@
 <template>
   <page-wrap title="我的" :show-back="false">
-    <view class="header" @click="goProfile">
+    <view class="header" hover-class="header--hover" @click="goProfile">
       <view class="avatar">
         <image v-if="user?.image" :src="user.image" />
         <text v-else>{{ avatarText }}</text>
@@ -10,29 +10,44 @@
         <text class="phone">{{ user?.phone || '' }}</text>
         <text v-if="certText" class="badge" :class="certClass">{{ certText }}</text>
       </view>
-      <text class="edit">编辑资料 ›</text>
+      <view class="edit">
+        <text class="edit-text">编辑资料</text>
+        <app-icon class="edit-arrow" name="chevron" />
+      </view>
     </view>
 
     <view class="stats">
-      <view class="stat" @click="openList('follows')">
+      <view class="stat" hover-class="cell--hover" @click="openList('follows')">
         <text class="num">{{ stats.follows }}</text>
         <text class="label">关注</text>
       </view>
-      <view class="stat" @click="openList('fans')">
+      <view class="stat" hover-class="cell--hover" @click="openList('fans')">
         <text class="num">{{ stats.fans }}</text>
         <text class="label">粉丝</text>
       </view>
-      <view class="stat" @click="openList('collections')">
+      <view class="stat" hover-class="cell--hover" @click="openList('collections')">
         <text class="num">{{ stats.collections }}</text>
         <text class="label">收藏</text>
       </view>
     </view>
 
     <view class="menu">
-      <view class="item" @click="goCertification"><text>实名认证</text><text class="arrow">›</text></view>
-      <view class="item" @click="goSearch"><text>搜索历史</text><text class="arrow">›</text></view>
-      <view class="item" @click="clearHistory"><text>清除缓存</text><text class="arrow">›</text></view>
-      <view class="item" @click="logout"><text>退出登录</text><text class="arrow">›</text></view>
+      <view class="item" hover-class="cell--hover" @click="goCertification">
+        <text class="item-text">实名认证</text>
+        <app-icon class="item-arrow" name="chevron" />
+      </view>
+      <view class="item" hover-class="cell--hover" @click="goSearch">
+        <text class="item-text">搜索历史</text>
+        <app-icon class="item-arrow" name="chevron" />
+      </view>
+      <view class="item" hover-class="cell--hover" @click="clearHistory">
+        <text class="item-text">清除缓存</text>
+        <app-icon class="item-arrow" name="chevron" />
+      </view>
+      <view class="item item--last" hover-class="cell--hover" @click="logout">
+        <text class="item-text">退出登录</text>
+        <app-icon class="item-arrow" name="chevron" />
+      </view>
     </view>
   </page-wrap>
 </template>
@@ -74,7 +89,7 @@ const certText = computed(() => {
   }
 })
 const certClass = computed(() => {
-  if (user.value?.isCertification === 3) return 'badge-danger'
+  if (user.value?.isCertification === 3) return 'badge--danger'
   return ''
 })
 
@@ -144,23 +159,120 @@ onShow(() => {
 </script>
 
 <style scoped>
-.header { display: flex; align-items: center; background: #ED4040; padding: 28px 16px 22px; }
-.avatar { width: 56px; height: 56px; border-radius: 28px; overflow: hidden; background: rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; margin-right: 14px; }
-.avatar image { width: 100%; height: 100%; }
-.avatar text { color: #fff; font-size: 16px; }
-.info { flex: 1; display: flex; flex-direction: column; }
-.nick { color: #fff; font-size: 18px; font-weight: 600; }
-.phone { color: rgba(255, 255, 255, 0.85); font-size: 12px; margin-top: 4px; }
-.badge { color: #fff; font-size: 10px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 1px 6px; margin-top: 6px; align-self: flex-start; }
-.badge-danger { color: #fff; border-color: #f56c6c; background: #f56c6c; }
-.edit { color: #fff; font-size: 12px; }
+.header {
+  display: flex;
+  align-items: center;
+  padding: var(--space-6) var(--space-4);
+  background: var(--brand);
+}
+.header--hover {
+  opacity: 0.9;
+}
+.avatar {
+  width: 112rpx;
+  height: 112rpx;
+  margin-right: var(--space-3);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--white-30);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar image {
+  width: 100%;
+  height: 100%;
+}
+.avatar text {
+  font-size: var(--font-body);
+  color: var(--surface-card);
+}
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.nick {
+  font-size: var(--font-title);
+  font-weight: 600;
+  color: var(--surface-card);
+}
+.phone {
+  margin-top: var(--space-1);
+  font-size: var(--font-caption);
+  color: var(--white-85);
+}
+.badge {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--white-70);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-caption);
+  color: var(--surface-card);
+}
+.badge--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+.edit {
+  display: flex;
+  align-items: center;
+}
+.edit-text {
+  font-size: var(--font-caption);
+  color: var(--surface-card);
+}
+.edit-arrow {
+  margin-left: var(--space-1);
+}
 
-.stats { display: flex; background: #fff; margin: 12px; border-radius: 8px; padding: 14px 0; }
-.stat { flex: 1; text-align: center; }
-.num { display: block; font-size: 18px; font-weight: 600; color: #222; }
-.label { display: block; font-size: 12px; color: #999; margin-top: 4px; }
+.stats {
+  display: flex;
+  margin: var(--space-3) var(--space-4);
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.stat {
+  flex: 1;
+  text-align: center;
+}
+.num {
+  display: block;
+  font-size: var(--font-strong);
+  font-weight: 600;
+  color: var(--text-title);
+}
+.label {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-caption);
+  color: var(--text-caption);
+}
 
-.menu { background: #fff; margin: 0 12px; border-radius: 8px; }
-.item { display: flex; justify-content: space-between; padding: 14px; font-size: 14px; color: #222; border-bottom: 1px solid #f5f5f5; }
-.arrow { color: #bbb; }
+.menu {
+  margin: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 96rpx;
+  padding: 0 var(--space-4);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+}
+.item--last {
+  border-bottom-width: 0;
+}
+.item-text {
+  font-size: var(--font-body);
+  color: var(--text-title);
+}
 </style>

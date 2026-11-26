@@ -12,8 +12,9 @@ import commentOff from '../../styles/icons/comment-off.svg'
 import shareOff from '../../styles/icons/share-off.svg'
 import searchIcon from '../../styles/icons/search.svg'
 import closeIcon from '../../styles/icons/close.svg'
+import chevronIcon from '../../styles/icons/chevron.svg'
 
-type IconName = 'like' | 'star' | 'comment' | 'share' | 'search' | 'close'
+type IconName = 'like' | 'star' | 'comment' | 'share' | 'search' | 'close' | 'chevron'
 type IconSize = 'md' | 'lg'
 
 interface Props {
@@ -38,6 +39,7 @@ const SOURCES: Record<IconName, [string, string]> = {
   share: [shareOff, shareOff],
   search: [searchIcon, searchIcon],
   close: [closeIcon, closeIcon],
+  chevron: [chevronIcon, chevronIcon],
 }
 
 const src = computed<string>(() => SOURCES[props.name][props.active ? 1 : 0])

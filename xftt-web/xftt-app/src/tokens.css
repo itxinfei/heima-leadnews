@@ -20,6 +20,10 @@
   --surface-card: #ffffff;     /* 卡片底 */
   --surface-muted: #f2f3f5;    /* 输入框/缩略图占位底 */
   --surface-brand: #fff1f0;
+  /* 品牌色头部上的白色层级（半透明白无对应实色 token，单独登记） */
+  --white-30: rgba(255, 255, 255, 0.3);
+  --white-70: rgba(255, 255, 255, 0.7);
+  --white-85: rgba(255, 255, 255, 0.85);
 
   /* ===== 线 ===== */
   --line: #e5e6eb;

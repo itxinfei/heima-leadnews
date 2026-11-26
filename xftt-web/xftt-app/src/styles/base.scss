@@ -57,3 +57,8 @@ button::after {
   font-size: var(--font-caption);
   color: var(--text-secondary);
 }
+
+/* 点击反馈：列表行 / 单元格通用（配合 hover-class="cell--hover"） */
+.cell--hover {
+  opacity: 0.6;
+}
