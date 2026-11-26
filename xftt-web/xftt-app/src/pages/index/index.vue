@@ -18,7 +18,7 @@
     <view v-for="item in list" :key="item.id" class="card" @click="openDetail(item)">
       <!-- 三图形态 -->
       <block v-if="cardType(item) === 'three'">
-        <text class="title">{{ item.title }}</text>
+        <text class="title" :class="{ read: isRead(item.id) }">{{ item.title }}</text>
         <view class="thumbs">
           <image
             v-for="(img, idx) in itemImages(item).slice(0, 3)"
@@ -37,7 +37,7 @@
 
       <!-- 大图形态 -->
       <block v-else-if="cardType(item) === 'big'">
-        <text class="title">{{ item.title }}</text>
+        <text class="title" :class="{ read: isRead(item.id) }">{{ item.title }}</text>
         <image v-if="itemImages(item)[0]" class="cover" :src="itemImages(item)[0]" mode="aspectFill" />
         <view class="meta">
           <text>{{ item.author_name || '' }}</text>
@@ -50,7 +50,7 @@
       <block v-else>
         <view class="row">
           <view class="info">
-            <text class="title">{{ item.title }}</text>
+            <text class="title" :class="{ read: isRead(item.id) }">{{ item.title }}</text>
             <view class="meta">
               <text>{{ item.author_name || '' }}</text>
               <text>{{ item.comment || 0 }}评论</text>
@@ -73,16 +73,21 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import type { ArticleItem, ChannelItem } from '../../types/api'
 import { getChannelList } from '../../api/channel'
 import { getPage } from '../../api/article'
 import { uploadUnlikesBehavior } from '../../api/behavior'
+import { formatRelativeTime } from '../../utils/time'
+import { getReadIds } from '../../utils/read'
 
 const channelList = ref<ChannelItem[]>([])
 const activeChannel = ref<number>(0)
 const list = ref<ArticleItem[]>([])
 const loading = ref(false)
 const errorMsg = ref('')
+/** APP-F22：已读 id 集合，用于标题置灰 */
+const readIds = ref<Set<string>>(new Set())
 
 function itemImages(item: ArticleItem): string[] {
   return parseImages(item.images)
@@ -107,10 +112,13 @@ function parseImages(images?: string): string[] {
   }
 }
 
+/** APP-F22：列表时间相对化 */
 function formatTime(value?: string): string {
-  if (!value) return ''
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString()
+  return formatRelativeTime(value)
+}
+
+function isRead(id: number | string): boolean {
+  return readIds.value.has(String(id))
 }
 
 async function loadChannels(): Promise<void> {
@@ -161,6 +169,11 @@ function dislike(item: ArticleItem): void {
   })
 }
 
+// 从详情返回时刷新已读标记（onShow 每次页面显示都执行）
+onShow(() => {
+  readIds.value = getReadIds()
+})
+
 loadChannels().then(loadList)
 </script>
 
@@ -174,6 +187,8 @@ loadChannels().then(loadList)
 .row { display: flex; justify-content: space-between; }
 .info { flex: 1; margin-right: 10px; }
 .title { display: block; font-size: 16px; font-weight: 600; color: #222; line-height: 1.4; }
+/* APP-F22：已读标题置灰 */
+.title.read { color: #999; font-weight: 400; }
 .cover-sm { width: 108px; height: 72px; border-radius: 4px; background: #f2f3f5; }
 .cover { width: 100%; height: 170px; border-radius: 6px; margin-top: 8px; background: #f2f3f5; }
 .thumbs { display: flex; margin-top: 8px; }

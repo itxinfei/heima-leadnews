@@ -58,6 +58,8 @@ import { ref, computed } from 'vue'
 import type { ArticleDetail, RelatedArticle } from '../../types/api'
 import { getDetail } from '../../api/article'
 import { uploadLikesBehavior, uploadReadBehavior } from '../../api/behavior'
+import { formatRelativeTime } from '../../utils/time'
+import { markRead } from '../../utils/read'
 
 interface Props {
   id: number | string
@@ -123,10 +125,9 @@ function firstImage(images?: string | null): string {
   return parseImages(images || '')[0] || ''
 }
 
+/** APP-F22：详情发布时间相对化 */
 function formatTime(value?: string): string {
-  if (!value) return ''
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+  return formatRelativeTime(value)
 }
 
 async function load(): Promise<void> {
@@ -134,6 +135,8 @@ async function load(): Promise<void> {
   errorMsg.value = ''
   try {
     article.value = await getDetail(props.id)
+    // APP-F22：阅读成功后写入本地已读标记，首页标题置灰
+    markRead(article.value.id)
   } catch (e) {
     errorMsg.value = e instanceof Error ? e.message : '加载失败'
   } finally {

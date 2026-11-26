@@ -56,6 +56,7 @@ import {
   type ReplyItem,
 } from '../../api/comment'
 import { getToken } from '../../utils/request'
+import { formatRelativeTime } from '../../utils/time'
 
 const articleId = ref<number | string>('')
 const errorMsg = ref('')
@@ -75,8 +76,9 @@ function avatarText(name?: string): string {
   return name ? name.slice(0, 1) : '匿'
 }
 
+/** APP-F22：评论时间相对化 */
 function formatTime(value?: string): string {
-  return value ? String(value).slice(0, 16) : ''
+  return formatRelativeTime(value)
 }
 
 async function ensureLogin(): Promise<boolean> {
