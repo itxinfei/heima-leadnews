@@ -4,6 +4,7 @@ import com.xftt.admin.dao.CommonDao;
 import com.xftt.admin.service.CommonService;
 import com.xftt.admin.service.impl.commfilter.BaseCommonFilter;
 import com.xftt.model.admin.dtos.CommonDto;
+import com.xftt.model.admin.enums.CommonTableEnum;
 import com.xftt.model.admin.pojos.AdUser;
 import com.xftt.model.common.dtos.ResponseResult;
 import com.xftt.model.common.enums.AppHttpCodeEnum;
@@ -289,6 +290,10 @@ public class CommonServiceImpl implements CommonService {
      */
     @Override
     public ResponseResult delete(CommonDto dto) {
+        // 账户类数据禁止通用删除：admin 为超级管理员，删号属高危操作；即使 AP_USER 的 delete 权限被误开，也在此硬拦截
+        if (dto.getName() == CommonTableEnum.AP_USER) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.NO_OPERATOR_AUTH, "账号数据不允许删除");
+        }
         String where = getWhere(dto);
         String tableName = dto.getName().name().toLowerCase();
         if (!dto.getName().isDelete()) {

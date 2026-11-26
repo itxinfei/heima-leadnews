@@ -2,7 +2,7 @@ import request from '../utils/request'
 import type { ReviewItem, ReviewPageQuery } from '../types/api'
 
 // 人工审核工作台（后端 /api/v1/admin/review，ArticleReviewController）
-// statusList：待审核=[3 需人工]、已通过=[8 审核通过待发布, 9 已发布]、已驳回=[2 审核失败]
+// statusList：待审核=[1 已提交, 3 需人工]、已通过=[8 审核通过, 9 已发布]、已驳回=[2 审核失败]
 
 interface ReviewPageData {
   list: ReviewItem[]

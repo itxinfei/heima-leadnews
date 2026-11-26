@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { createChannel, deleteChannel, getChannelPage, updateChannel } from '../../api/admin'
 import type { ChannelItem } from '../../types/api'
 
@@ -52,6 +52,11 @@ async function handleSave(): Promise<void> {
 }
 
 async function handleDelete(id: number): Promise<void> {
+  try {
+    await ElMessageBox.confirm('删除后不可恢复，确认删除该频道？', '提示', { type: 'warning' })
+  } catch {
+    return // 用户取消
+  }
   await deleteChannel(id)
   ElMessage.success('删除成功')
   loadChannels()

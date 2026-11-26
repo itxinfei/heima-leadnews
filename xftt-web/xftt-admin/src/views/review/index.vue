@@ -3,13 +3,14 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getReviewDetail, getReviewPage, passReview, rejectReview } from '../../api/review'
 import { FILE_SERVER_URL } from '../../config'
-import { WmNewsStatusEnum } from '../../types/api'
+import { NEWS_STATUS_TEXT, WmNewsStatusEnum } from '../../types/api'
 import type { ReviewItem } from '../../types/api'
 
 type TabKey = 'pending' | 'passed' | 'rejected'
 
+// 待审核 = 1 已提交 + 3 需人工；已通过 = 8 待发布 + 9 已发布；已驳回 = 2
 const tabStatusMap: Record<TabKey, WmNewsStatusEnum[]> = {
-  pending: [WmNewsStatusEnum.ManualReview],
+  pending: [WmNewsStatusEnum.Submitted, WmNewsStatusEnum.ManualReview],
   passed: [WmNewsStatusEnum.Authed, WmNewsStatusEnum.Published],
   rejected: [WmNewsStatusEnum.Rejected],
 }
@@ -131,19 +132,18 @@ async function submitReject(): Promise<void> {
 
 // —— 展示辅助 ——
 function statusTag(status: WmNewsStatusEnum): { type: 'info' | 'success' | 'warning' | 'danger'; text: string } {
+  const text = NEWS_STATUS_TEXT[status] ?? String(status)
   switch (status) {
-    case WmNewsStatusEnum.ManualReview:
-      return { type: 'warning', text: '待审核' }
-    case WmNewsStatusEnum.Authed:
-      return { type: 'success', text: '审核通过(待发布)' }
-    case WmNewsStatusEnum.Published:
-      return { type: 'success', text: '已发布' }
-    case WmNewsStatusEnum.Rejected:
-      return { type: 'danger', text: '已驳回' }
     case WmNewsStatusEnum.Submitted:
-      return { type: 'info', text: '已提交' }
+    case WmNewsStatusEnum.ManualReview:
+      return { type: 'warning', text }
+    case WmNewsStatusEnum.Authed:
+    case WmNewsStatusEnum.Published:
+      return { type: 'success', text }
+    case WmNewsStatusEnum.Rejected:
+      return { type: 'danger', text }
     default:
-      return { type: 'info', text: '草稿' }
+      return { type: 'info', text }
   }
 }
 

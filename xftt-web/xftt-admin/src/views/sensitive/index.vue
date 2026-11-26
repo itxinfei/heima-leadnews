@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { createSensitive, deleteSensitive, getSensitivePage } from '../../api/admin'
 import type { SensitiveItem } from '../../types/api'
 
@@ -32,6 +32,11 @@ async function handleCreate(): Promise<void> {
 }
 
 async function handleDelete(id: number): Promise<void> {
+  try {
+    await ElMessageBox.confirm('删除后不可恢复，确认删除该敏感词？', '提示', { type: 'warning' })
+  } catch {
+    return // 用户取消
+  }
   await deleteSensitive(id)
   ElMessage.success('删除成功')
   loadSensitive()

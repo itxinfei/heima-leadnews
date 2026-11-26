@@ -64,6 +64,20 @@ export enum WmNewsStatusEnum {
   Published = 9,
 }
 
+/**
+ * 文章状态文案唯一口径，对齐后端 WmMediaConstans：
+ * 0 草稿 / 1 待审核 / 2 审核失败 / 3 需人工审核 / 8 审核通过 / 9 已发布
+ * 注意：xftt-wemedia 端有一份同名常量，改动需两端同步
+ */
+export const NEWS_STATUS_TEXT: Record<number, string> = {
+  0: '草稿',
+  1: '待审核',
+  2: '审核失败',
+  3: '需人工审核',
+  8: '审核通过',
+  9: '已发布',
+}
+
 /** 审核工作台列表项（wm_news 子集） */
 export interface ReviewItem {
   id: number
