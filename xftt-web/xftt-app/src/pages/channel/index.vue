@@ -1,6 +1,19 @@
 <template>
   <page-wrap title="频道管理" :show-back="true">
-    <view v-if="loginRequired" class="state">
+    <!-- 加载态 -->
+    <view v-if="loading" class="state">
+      <view class="state-spinner"></view>
+    </view>
+
+    <!-- 错误态 -->
+    <view v-else-if="loadFailed" class="state">
+      <text class="state-title">加载失败，请稍后重试</text>
+      <text class="state-sub">网络异常，点击下方按钮重试</text>
+      <view class="state-retry" hover-class="state-retry--hover" @click="retry">重试</view>
+    </view>
+
+    <!-- 未登录引导 -->
+    <view v-else-if="loginRequired" class="state">
       <view class="state-icon state-icon--empty"></view>
       <text class="state-text">登录后可自定义频道</text>
       <view class="state-retry" hover-class="state-retry--hover" @click="goLogin">去登录</view>
@@ -8,7 +21,7 @@
 
     <block v-else>
       <view class="section-title">我的频道</view>
-      <view class="hint">拖动右侧手柄排序，或点箭头微调</view>
+      <view class="hint">点箭头调整顺序，或拖动手柄排序</view>
       <view class="list">
         <view
           v-for="(item, index) in myChannels"
@@ -20,12 +33,18 @@
           @dragover.prevent
           @drop="onDrop(index)"
         >
-          <text class="name">{{ item.name }}</text>
+          <text class="name ellipsis">{{ item.name }}</text>
           <view class="ops">
-            <text class="op" hover-class="op--hover" @click="move(index, -1)">↑</text>
-            <text class="op" hover-class="op--hover" @click="move(index, 1)">↓</text>
-            <text class="op op--danger" hover-class="op--hover" @click="remove(index)">删除</text>
-            <text class="handle">≡</text>
+            <view class="op" hover-class="op--hover" @click="move(index, -1)">
+              <app-icon name="arrow-up" />
+            </view>
+            <view class="op" hover-class="op--hover" @click="move(index, 1)">
+              <app-icon name="arrow-down" />
+            </view>
+            <view class="op op--danger" hover-class="op--hover" @click="remove(index)">删除</view>
+            <view class="handle">
+              <app-icon name="drag" />
+            </view>
           </view>
         </view>
         <view v-if="!myChannels.length" class="row row--empty">
@@ -42,11 +61,21 @@
           hover-class="chip--hover"
           @click="add(item)"
         >{{ item.name }}</text>
-        <text v-if="!candidateChannels.length" class="chip chip--empty">已全部添加</text>
+        <text
+          v-if="!candidateChannels.length"
+          class="chip chip--empty"
+          :class="{ 'chip--failed': allFailed }"
+          @click="allFailed && retry()"
+        >{{ allFailed ? '加载失败，点击重试' : '已全部添加' }}</text>
       </view>
 
       <view class="footer">
-        <view class="btn btn--primary" hover-class="btn--primary-hover" @click="save">保存</view>
+        <view
+          class="btn btn--primary"
+          :class="{ 'btn--disabled': saving }"
+          hover-class="btn--primary-hover"
+          @click="save"
+        >保存</view>
       </view>
     </block>
   </page-wrap>
@@ -57,6 +86,7 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 // easycom 未自动注册自建组件（与 share-panel 同因），显式引入否则导航栏不渲染
 import PageWrap from '../../components/page-wrap/page-wrap.vue'
+import AppIcon from '../../components/app-icon/app-icon.vue'
 import {
   type ChannelOption,
   type UserChannelItem,
@@ -75,6 +105,10 @@ interface ChannelRow {
 const myChannels = ref<ChannelRow[]>([])
 const allChannels = ref<ChannelOption[]>([])
 const loginRequired = ref(false)
+const loading = ref(false)
+const loadFailed = ref(false)
+/** 可选频道接口单独失败：候选区显示重试文案，不影响已选列表 */
+const allFailed = ref(false)
 const saving = ref(false)
 const dragIndex = ref<number>(-1)
 
@@ -153,20 +187,38 @@ function goLogin(): void {
   uni.navigateTo({ url: '/pages/login/index' })
 }
 
-onLoad(async () => {
+async function load(): Promise<void> {
+  if (loading.value) return
+  loading.value = true
+  loadFailed.value = false
+  allFailed.value = false
   const [all, mine] = await Promise.all([
     getChannelList().catch(() => null),
     getUserChannelList().catch(() => null),
   ])
-  // 用户偏好接口未登录时返回 code=52，此时引导登录
+  loading.value = false
+  // 两个接口都拿不到时给错误态；仅用户偏好失败按未登录处理（后端未登录返回 code=52）
+  if (mine === null && all === null) {
+    loadFailed.value = true
+    return
+  }
   if (mine === null) {
     loginRequired.value = true
     return
   }
+  if (all === null) allFailed.value = true
   allChannels.value = all ?? []
   myChannels.value = mine.length
     ? toRows(mine)
     : (all ?? []).map((item) => ({ key: String(item.id), channelId: item.id, name: item.name }))
+}
+
+function retry(): void {
+  load()
+}
+
+onLoad(() => {
+  load()
 })
 </script>
 
@@ -187,13 +239,14 @@ onLoad(async () => {
 }
 
 .list { margin-top: var(--space-4); background: var(--surface-card); }
+/* 行高对齐 DESIGN 列表规范 112rpx */
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 112rpx;
   padding-left: var(--space-8);
   padding-right: var(--space-8);
-  height: 96rpx;
   border-bottom-width: 1px;
   border-bottom-style: solid;
   border-bottom-color: var(--line);
@@ -201,23 +254,43 @@ onLoad(async () => {
 .row:last-child { border-bottom-width: 0; }
 .row--dragging { opacity: 0.5; background: var(--surface-muted); }
 .row--empty { justify-content: center; }
-.name { font-size: var(--font-body); color: var(--text-title); }
-.name--empty { color: var(--text-placeholder); }
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-body);
+  color: var(--text-title);
+}
+.name--empty { flex: none; color: var(--text-placeholder); }
 
-.ops { display: flex; align-items: center; }
+.ops { display: flex; align-items: center; flex-shrink: 0; }
+/* 视觉 56rpx 宽的小操作，热区用 ::before 外扩到 88rpx */
 .op {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 56rpx;
+  height: 56rpx;
   text-align: center;
   font-size: var(--font-body);
   color: var(--text-body);
 }
+.op::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 88rpx;
+  height: 88rpx;
+  transform: translate(-50%, -50%);
+}
 .op--danger { color: var(--danger); margin-left: var(--space-2); }
 .op--hover { opacity: 0.6; }
 .handle {
+  display: flex;
+  align-items: center;
   margin-left: var(--space-4);
   padding-left: var(--space-4);
-  color: var(--text-placeholder);
-  font-size: var(--font-body);
 }
 
 .chips {
@@ -236,6 +309,7 @@ onLoad(async () => {
 }
 .chip--hover { background: var(--surface-muted); }
 .chip--empty { background: transparent; color: var(--text-placeholder); }
+.chip--failed { color: var(--danger); }
 
 .footer { padding: var(--space-10) var(--space-8) var(--space-10); }
 .btn {
@@ -247,6 +321,7 @@ onLoad(async () => {
 }
 .btn--primary { background: var(--brand); color: var(--text-inverse); }
 .btn--primary-hover { background: var(--brand-dark); }
+.btn--disabled { opacity: 0.4; }
 
 .state {
   display: flex;
@@ -255,27 +330,54 @@ onLoad(async () => {
   padding-top: var(--space-10);
   padding-bottom: var(--space-10);
 }
-.state-text {
-  margin-top: var(--space-4);
-  font-size: var(--font-body);
-  color: var(--text-secondary);
-}
 .state-icon {
   width: 96rpx;
   height: 96rpx;
   border-radius: 50%;
   background: var(--surface-muted);
 }
+.state-title {
+  font-size: var(--font-title);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.state-sub {
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-6);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.state-text {
+  margin-top: var(--space-4);
+  font-size: var(--font-body);
+  color: var(--text-secondary);
+}
+.state-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border-width: 6rpx;
+  border-style: solid;
+  border-color: var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
 .state-retry {
-  margin-top: var(--space-5);
-  padding-left: var(--space-8);
-  padding-right: var(--space-8);
   height: 72rpx;
   line-height: 72rpx;
+  padding-left: var(--space-10);
+  padding-right: var(--space-10);
   border-radius: var(--radius-pill);
   font-size: var(--font-body);
+  font-weight: 500;
+  text-align: center;
   color: var(--brand);
-  background: var(--brand-subtle);
+  background: var(--surface-brand);
 }
 .state-retry--hover { opacity: 0.6; }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 </style>
