@@ -1,0 +1,47 @@
+/* Element Plus / Element UI 主题接入品牌 token
+ * Element Plus（Vue3）：直接覆盖 --el-* 变量，复制到全局样式入口即可。
+ * Element UI（Vue2）：不支持 CSS 变量，走 SCSS 变量或主题定制（见文件末尾注释）。
+ */
+:root {
+  /* 主色阶：Element Plus 用 light-3/5/7/8/9 派生 hover 与浅底 */
+  --el-color-primary: var(--brand);
+  --el-color-primary-light-3: var(--brand-hover);
+  --el-color-primary-light-5: #ff9e9f;
+  --el-color-primary-light-7: #ffbfc0;
+  --el-color-primary-light-8: var(--brand-tint);
+  --el-color-primary-light-9: #fff6f5;
+  --el-color-primary-dark-2: var(--brand-active);
+
+  --el-color-success: var(--state-success);
+  --el-color-warning: var(--state-warning);
+  --el-color-danger: var(--state-danger);
+  --el-color-error: var(--state-danger);
+  --el-color-info: var(--state-info);
+
+  --el-text-color-primary: var(--text-title);
+  --el-text-color-regular: var(--text-body);
+  --el-text-color-secondary: var(--text-caption);
+  --el-text-color-placeholder: var(--text-caption);
+
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: var(--line-strong);
+  --el-bg-color: var(--surface-card);
+  --el-bg-color-page: var(--surface-page);
+  --el-fill-color-light: var(--fill-hover);
+
+  --el-border-radius-base: var(--radius-md);
+  --el-border-radius-small: var(--radius-sm);
+  --el-border-radius-round: 999px;
+
+  --el-box-shadow-light: var(--shadow-card);
+  --el-box-shadow: var(--shadow-float);
+
+  --el-font-family: var(--font-sans);
+}
+
+/* Element UI（Vue 2）没有 CSS 变量：在 vue.config.js 里用 sass 变量覆盖
+ *   css: { loaderOptions: { sass: { additionalData:
+ *     `$--color-primary: #F74346; $--border-radius-base: 6px;` } } }
+ * 注意 Element UI 的变量名是 `$--color-primary`（两个连字符），不是 $color-primary。
+ */

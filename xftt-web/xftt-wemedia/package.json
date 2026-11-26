@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "axios": "^1.7.7",
+    "echarts": "^6.1.0",
     "element-plus": "^2.8.6",
     "pinia": "^2.2.6",
     "vue": "^3.5.12",
@@ -17,6 +18,12 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.1.4",
+    "postcss-html": "^0.36.0",
+    "postcss-syntax": "^0.36.2",
+    "stylelint": "^14.16.1",
+    "stylelint-config-prettier": "^9.0.5",
+    "stylelint-declaration-strict-value": "^1.10.11",
+    "stylelint-less": "^5.0.0",
     "typescript": "^5.6.3",
     "vite": "^5.4.10",
     "vue-tsc": "^2.1.10"

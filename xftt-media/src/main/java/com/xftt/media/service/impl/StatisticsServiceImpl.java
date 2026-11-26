@@ -27,7 +27,7 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     public ResponseResult findWmNewsStatistics(StatisticDto dto) {
-        if(dto==null && dto.getType()==null){
+        if(dto==null || dto.getType()==null){
             return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_INVALID);
         }
         if(WmMediaConstans.WM_NEWS_STATISTIC_CUR!=dto.getType() && (dto.getStime()==null || dto.getEtime()==null)){
