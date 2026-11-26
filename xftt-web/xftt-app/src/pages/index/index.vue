@@ -75,7 +75,7 @@
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import type { ArticleItem, ChannelItem } from '../../types/api'
-import { getChannelList } from '../../api/channel'
+import { DEFAULT_CHANNELS, getChannelList } from '../../api/channel'
 import { getPage } from '../../api/article'
 import { uploadUnlikesBehavior } from '../../api/behavior'
 import { formatRelativeTime } from '../../utils/time'
@@ -127,8 +127,10 @@ async function loadChannels(): Promise<void> {
     if (channelList.value.length) {
       activeChannel.value = channelList.value[0].id
     }
-  } catch (e) {
-    errorMsg.value = e instanceof Error ? e.message : '频道加载失败'
+  } catch {
+    // 频道接口可降级：用本地默认频道兜底，不阻塞首页（APP-F18）
+    channelList.value = DEFAULT_CHANNELS
+    activeChannel.value = DEFAULT_CHANNELS[0]?.id ?? 0
   }
 }
 

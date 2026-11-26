@@ -76,7 +76,8 @@ export function getCollections(page = 1, size = 10): Promise<PageResult<Collecti
  * @param articleId 文章ID
  * @param operation 0 收藏，1 取消收藏
  */
-export function saveCollection(articleId: number, operation: 0 | 1): Promise<void> {
+// articleId 支持加密串：后端 CollectionDto.articleId 带 @IdEncrypt，输入解密
+export function saveCollection(articleId: number | string, operation: 0 | 1): Promise<void> {
   return request<void>('/v1/user/collection', {
     method: 'POST',
     data: { articleId, operation },

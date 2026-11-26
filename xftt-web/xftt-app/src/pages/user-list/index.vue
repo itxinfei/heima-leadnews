@@ -93,6 +93,20 @@ function formatTime(time?: string): string {
   return time || ''
 }
 
+/** 收藏列表封面：后端回填的是 ap_article.images 原样（JSON 数组串），需解析 */
+function coverOf(images?: string): string {
+  if (!images) return ''
+  try {
+    const list: unknown = JSON.parse(images)
+    if (Array.isArray(list)) {
+      return list.find((item): item is string => typeof item === 'string' && !!item) || ''
+    }
+  } catch {
+    // 非 JSON 时按逗号分隔取第一张
+  }
+  return images.split(',')[0]?.trim() || ''
+}
+
 onLoad((query) => {
   const raw = query?.type as ListType | undefined
   type.value = raw === 'fans' || raw === 'collections' ? raw : 'follows'
@@ -151,7 +165,7 @@ onReachBottom(() => {
             {{ item.authorName || '心飞头条' }} · {{ formatTime(item.collectionTime) }}
           </text>
         </view>
-        <image v-if="item.images" class="collection-cover" :src="item.images" mode="aspectFill" />
+        <image v-if="coverOf(item.images)" class="collection-cover" :src="coverOf(item.images)" mode="aspectFill" />
       </view>
     </template>
 

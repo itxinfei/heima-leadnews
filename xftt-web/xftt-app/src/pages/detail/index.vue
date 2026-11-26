@@ -63,9 +63,12 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import type { ArticleDetail, RelatedArticle } from '../../types/api'
 import { getDetail } from '../../api/article'
+import { saveCollection } from '../../api/user'
 import { uploadLikesBehavior, uploadReadBehavior } from '../../api/behavior'
+import { getToken } from '../../utils/request'
 import { formatRelativeTime } from '../../utils/time'
 import { markRead } from '../../utils/read'
 import SharePanel from '../../components/share-panel/index.vue'
@@ -80,8 +83,11 @@ const loading = ref(true)
 const errorMsg = ref('')
 /** APP-F20：分享面板显隐 */
 const shareVisible = ref(false)
-/** 是否登录（以本地 token 判断，未登录点击互动需跳登录页） */
-const logged = ref(!!uni.getStorageSync('xftt-token'))
+/** 是否登录（未登录点击互动需跳登录页）；从登录页 navigateTo 返回时 setup 不重跑，靠 onShow 刷新 */
+const logged = ref(!!getToken())
+onShow(() => {
+  logged.value = !!getToken()
+})
 
 const source = computed(() => article.value?.author?.name || article.value?.authorName || '匿名')
 const authorAvatar = computed(() => article.value?.author?.avatar || '')
@@ -194,8 +200,16 @@ function onAction(key: string): void {
     article.value.likes = (article.value.likes ?? 0) + (article.value.islike ? -1 : 1)
     article.value.islike = !article.value.islike
   } else if (key === 'collect') {
-    article.value.collection = (article.value.collection ?? 0) + (article.value.iscollection ? -1 : 1)
-    article.value.iscollection = !article.value.iscollection
+    const art = article.value
+    // 乐观更新，失败回滚：收藏必须落库，否则我的-收藏里看不到
+    const prevState = !!art.iscollection
+    const prevCount = art.collection ?? 0
+    art.iscollection = !prevState
+    art.collection = prevCount + (prevState ? -1 : 1)
+    saveCollection(art.id, prevState ? 1 : 0).catch(() => {
+      art.iscollection = prevState
+      art.collection = prevCount
+    })
   }
 }
 

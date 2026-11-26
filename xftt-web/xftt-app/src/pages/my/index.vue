@@ -122,7 +122,9 @@ function goSearch(): void {
 }
 
 function clearHistory(): void {
-  uni.removeStorageSync('search-history')
+  // 键名必须与写入方一致：搜索页 HISTORY_KEY、已读标记 STORAGE_KEY
+  uni.removeStorageSync('xftt-search-history')
+  uni.removeStorageSync('read-articles')
   uni.showToast({ title: '已清除', icon: 'none' })
 }
 
