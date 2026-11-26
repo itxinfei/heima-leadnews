@@ -128,10 +128,13 @@ async function handleSubmit(): Promise<void> {
   font-size: var(--font-title);
   font-weight: 500;
   text-align: center;
-  color: var(--surface-card);
+  color: var(--text-inverse);
 }
+/* uni-app 会给 uni-button[disabled] 注入灰底默认样式，这里用 token 覆盖回主色禁用态 */
 .btn[disabled] {
-  opacity: 0.5;
+  background: var(--brand);
+  color: var(--text-inverse);
+  opacity: 0.4;
 }
 .tip {
   display: block;

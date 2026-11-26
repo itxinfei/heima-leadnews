@@ -145,8 +145,11 @@ onShow(load)
   text-align: center;
   color: var(--text-inverse);
 }
+/* uni-app 会给 uni-button[disabled] 注入灰底默认样式，这里用 token 覆盖回主色禁用态 */
 .btn[disabled] {
-  opacity: 0.5;
+  background: var(--brand);
+  color: var(--text-inverse);
+  opacity: 0.4;
 }
 .error {
   display: block;

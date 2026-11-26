@@ -325,7 +325,12 @@ onLoad((options?: Record<string, string | undefined>) => {
   font-size: var(--font-body);
   border-radius: var(--radius-pill);
 }
-.send[disabled] { opacity: 0.5; }
+/* uni-app 会给 uni-button[disabled] 注入灰底默认样式，这里用 token 覆盖回主色禁用态 */
+.send[disabled] {
+  background: var(--brand);
+  color: var(--text-inverse);
+  opacity: 0.4;
+}
 .cancel {
   padding-left: var(--space-2);
   padding-right: var(--space-2);
