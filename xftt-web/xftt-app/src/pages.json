@@ -2,44 +2,44 @@
   "pages": [
     {
       "path": "pages/index/index",
-      "style": { "navigationBarTitleText": "心飞头条", "enablePullDownRefresh": true }
+      "style": { "enablePullDownRefresh": true }
     },
     {
       "path": "pages/my/index",
-      "style": { "navigationBarTitleText": "我的" }
+      "style": {}
     },
     {
       "path": "pages/comment/index",
-      "style": { "navigationBarTitleText": "评论" }
+      "style": {}
     },
     {
       "path": "pages/detail/index",
-      "style": { "navigationBarTitleText": "文章详情" }
+      "style": {}
     },
     {
       "path": "pages/login/index",
-      "style": { "navigationBarTitleText": "登录" }
+      "style": {}
     },
     {
       "path": "pages/search/index",
-      "style": { "navigationBarTitleText": "搜索" }
+      "style": {}
     },
     {
       "path": "pages/profile/index",
-      "style": { "navigationBarTitleText": "编辑资料" }
+      "style": {}
     },
     {
       "path": "pages/certification/index",
-      "style": { "navigationBarTitleText": "实名认证" }
+      "style": {}
     },
     {
       "path": "pages/user-list/index",
-      "style": { "navigationBarTitleText": "列表", "enablePullDownRefresh": true }
+      "style": { "enablePullDownRefresh": true }
     }
   ],
   "globalStyle": {
+    "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "心飞头条",
     "navigationBarBackgroundColor": "#FFFFFF",
     "backgroundColor": "#F5F5F5"
   },

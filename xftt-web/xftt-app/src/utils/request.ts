@@ -6,7 +6,7 @@ const TOKEN_KEY = 'xftt-token'
 
 /**
  * 服务名 → 网关注解前缀。
- * 说明：SCG5 经 Nacos discovery locator 转发，真实路径为 /{service}/api/...
+ * 说明：SCG5 经 Nacos discovery locator 转发，真实路径为 /{service}/api/{version}/{service}/...
  */
 const SERVICE_PREFIX: Record<string, string> = {
   article: 'xftt-article',
@@ -19,18 +19,21 @@ const SERVICE_PREFIX: Record<string, string> = {
   login: 'xftt-login',
 }
 
-/** 将业务路径解析为网关可路由的完整路径（自动补 /v1 与 /xftt-* 前缀） */
+/**
+ * 将业务路径解析为网关可路由的完整路径。
+ * 兼容 article/load 与 /v1/article/load 两种写法，版本号缺省 v1；
+ * 必须保留 service 段：正则只吃掉了它，重组时要补回来，否则 /article/load 会变成 /load。
+ */
 function resolveUrl(url: string): string {
-  const matched = url.match(/^\/?(?:v\d+\/)?(article|comment|channel|behavior|user|media|admin|login)(\/.*)$/)
+  const matched = url.match(/^\/?(v\d+\/)?(article|comment|channel|behavior|user|media|admin|login)(\/.*)$/)
   if (!matched) {
     return BASE_URL + url
   }
-  const service = matched[1]
-  let rest = matched[2]
-  if (!/^\/v\d+\//.test(rest)) {
-    rest = '/v1' + rest
-  }
-  return `${BASE_URL}/${SERVICE_PREFIX[service]}/api${rest}`
+  // /v2/login/login_auth 必须保持 v2，不能一律降级成 v1
+  const version = matched[1] ? matched[1].replace(/\/$/, '') : 'v1'
+  const service = matched[2]
+  const path = matched[3]
+  return `${BASE_URL}/${SERVICE_PREFIX[service]}/api/${version}/${service}${path}`
 }
 
 export function getToken(): string {

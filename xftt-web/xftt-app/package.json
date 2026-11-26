@@ -23,6 +23,7 @@
     "@dcloudio/vite-plugin-uni": "3.0.0-4060620250520001",
     "@uni-helper/vite-plugin-uni-pages": "^0.2.22",
     "sass": "^1.79.0",
+    "stylelint-declaration-strict-value": "^1.10.11",
     "typescript": "^5.5.4",
     "vite": "^5.4.8",
     "vue-tsc": "^2.1.6"

@@ -47,9 +47,17 @@
       >
         <text class="icon">{{ btn.icon }}</text>
         <text class="label">{{ btn.label }}</text>
-        <text class="count">{{ btn.count }}</text>
+        <text v-if="btn.count !== ''" class="count">{{ btn.count }}</text>
       </view>
     </view>
+
+    <!-- APP-F20：分享半屏面板 -->
+    <share-panel
+      :visible="shareVisible"
+      :title="article?.title || ''"
+      :href="shareHref"
+      @update:visible="shareVisible = $event"
+    />
   </page-wrap>
 </template>
 
@@ -60,6 +68,7 @@ import { getDetail } from '../../api/article'
 import { uploadLikesBehavior, uploadReadBehavior } from '../../api/behavior'
 import { formatRelativeTime } from '../../utils/time'
 import { markRead } from '../../utils/read'
+import SharePanel from '../../components/share-panel/index.vue'
 
 interface Props {
   id: number | string
@@ -69,6 +78,8 @@ const props = defineProps<Props>()
 const article = ref<ArticleDetail | null>(null)
 const loading = ref(true)
 const errorMsg = ref('')
+/** APP-F20：分享面板显隐 */
+const shareVisible = ref(false)
 /** 是否登录（以本地 token 判断，未登录点击互动需跳登录页） */
 const logged = ref(!!uni.getStorageSync('xftt-token'))
 
@@ -109,7 +120,18 @@ const actions = computed(() => [
     active: !!article.value?.iscollection,
   },
   { key: 'comment', icon: '💬', label: '评论', count: article.value?.comment ?? 0, active: false },
+  { key: 'share', icon: '↗', label: '分享', count: '', active: false },
 ])
+
+/** APP-F20：分享链接（H5 用当前站点地址，其他端用页面路由） */
+const shareHref = computed(() => {
+  const id = encodeURIComponent(String(article.value?.id ?? props.id))
+  const hash = `#/pages/detail/index?id=${id}`
+  // #ifdef H5
+  return `${window.location.href.split('#')[0]}${hash}`
+  // #endif
+  return hash
+})
 
 function parseImages(images: string): string[] {
   if (!images) return []
@@ -145,6 +167,11 @@ async function load(): Promise<void> {
 }
 
 function onAction(key: string): void {
+  // 分享无需登录
+  if (key === 'share') {
+    shareVisible.value = true
+    return
+  }
   if (key !== 'comment' && !logged.value) {
     uni.navigateTo({ url: '/pages/login/index' })
     return
