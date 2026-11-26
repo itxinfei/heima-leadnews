@@ -42,7 +42,7 @@ onMounted(() => {
     <el-table v-loading="isLoading" :data="rows" border>
       <el-table-column prop="name" label="用户名" min-width="160" />
       <el-table-column prop="mobile" label="手机号" width="160" />
-      <el-table-column prop="createTime" label="注册时间" width="180" />
+      <el-table-column prop="created_time" label="注册时间" width="180" />
     </el-table>
     <el-pagination
       v-model:current-page="query.page"

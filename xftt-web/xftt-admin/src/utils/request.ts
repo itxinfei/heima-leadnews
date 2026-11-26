@@ -34,7 +34,13 @@ instance.interceptors.request.use((config) => {
 instance.interceptors.response.use(
   (response) => {
     const body = response.data as ApiResponse<unknown>
-    if (body.code === 0) return body.data as never
+    if (body.code === 0) {
+      // 分页协议（current_page/size/total/data）：保留完整外壳给页面，与列表类接口的数组语义区分
+      if (body && typeof body === 'object' && 'current_page' in body && 'data' in body) {
+        return body as never
+      }
+      return body.data as never
+    }
     ElMessage.error(body.error_message || '请求失败')
     return Promise.reject(new Error(body.error_message || '请求失败'))
   },

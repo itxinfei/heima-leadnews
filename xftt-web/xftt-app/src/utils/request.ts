@@ -84,7 +84,12 @@ export function request<T>(
       success: (res) => {
         const body = res.data as ApiResponse<T>
         if (body && body.code === 0) {
-          resolve(body.data)
+          // 分页协议（current_page/size/total/data）：透传完整外壳，与列表类接口的数组语义区分
+          if (typeof body === 'object' && 'current_page' in body && 'data' in body) {
+            resolve(body as unknown as T)
+          } else {
+            resolve(body.data)
+          }
         } else {
           if (!options.silent) {
             uni.showToast({ title: body?.error_message || '请求失败', icon: 'none' })

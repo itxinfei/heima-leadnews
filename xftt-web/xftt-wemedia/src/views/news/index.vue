@@ -79,7 +79,7 @@ onMounted(() => {
       <el-table-column label="状态" width="100">
         <template #default="{ row }">{{ NEWS_STATUS_TEXT[row.status] ?? row.status }}</template>
       </el-table-column>
-      <el-table-column prop="createTime" label="创建时间" width="180" />
+      <el-table-column prop="create_time" label="创建时间" width="180" />
       <el-table-column label="操作" width="200">
         <template #default="{ row }">
           <el-button link type="danger" @click="handleDelete(row.id)">删除</el-button>

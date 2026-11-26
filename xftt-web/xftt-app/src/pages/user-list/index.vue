@@ -144,10 +144,10 @@ onReachBottom(() => {
           class="row"
           hover-class="cell--hover"
         >
-          <view class="avatar">{{ (item.followName || '友').slice(0, 1) }}</view>
+          <view class="avatar">{{ (item.follow_name || '友').slice(0, 1) }}</view>
           <view class="row-body">
-            <text class="row-name ellipsis">{{ item.followName || '头条用户' }}</text>
-            <text class="row-time">{{ formatTime(item.createdTime) }}</text>
+            <text class="row-name ellipsis">{{ item.follow_name || '头条用户' }}</text>
+            <text class="row-time">{{ formatTime(item.created_time) }}</text>
           </view>
         </view>
       </template>
@@ -160,10 +160,10 @@ onReachBottom(() => {
           class="row"
           hover-class="cell--hover"
         >
-          <view class="avatar">{{ (item.fansName || '粉').slice(0, 1) }}</view>
+          <view class="avatar">{{ (item.fans_name || '粉').slice(0, 1) }}</view>
           <view class="row-body">
-            <text class="row-name ellipsis">{{ item.fansName || '头条用户' }}</text>
-            <text class="row-time">{{ formatTime(item.createdTime) }}</text>
+            <text class="row-name ellipsis">{{ item.fans_name || '头条用户' }}</text>
+            <text class="row-time">{{ formatTime(item.created_time) }}</text>
           </view>
         </view>
       </template>

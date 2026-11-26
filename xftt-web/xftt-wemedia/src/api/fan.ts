@@ -1,4 +1,5 @@
 import request from '../utils/request'
+import type { PageResult } from '../types/api'
 
 /**
  * 粉丝行（ap_user_fan，全局 SNAKE_CASE 出参）
@@ -18,16 +19,9 @@ export interface FanItem {
   is_follow: boolean
 }
 
-export interface FanPage {
-  current_page: number
-  size: number
-  total: number
-  data: FanItem[]
-}
-
 /**
  * 当前登录作者的粉丝分页（WM-F10）
  */
-export function getFans(page: number, size: number): Promise<FanPage> {
+export function getFans(page: number, size: number): Promise<PageResult<FanItem>> {
   return request.get('/api/v1/media/fans', { params: { page, size } })
 }

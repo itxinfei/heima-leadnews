@@ -87,14 +87,14 @@ onMounted(() => {
       <el-table-column prop="phone" label="手机号" min-width="140" />
       <el-table-column label="认证状态" width="120">
         <template #default="{ row }">
-          <el-tag :type="STATUS_TYPE[row.isCertification] ?? 'info'">
-            {{ STATUS_TEXT[row.isCertification] ?? row.isCertification }}
+          <el-tag :type="STATUS_TYPE[row.is_certification] ?? 'info'">
+            {{ STATUS_TEXT[row.is_certification] ?? row.is_certification }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="180">
         <template #default="{ row }">
-          <template v-if="row.isCertification === 1">
+          <template v-if="row.is_certification === 1">
             <el-button link type="success" @click="handleApprove(row)">通过</el-button>
             <el-button link type="danger" @click="handleReject(row)">驳回</el-button>
           </template>

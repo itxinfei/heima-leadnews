@@ -22,9 +22,7 @@ export function downOrUp(id: number, targetStatus: number): Promise<void> {
   return request.post('/api/v1/media/news/down_or_up', { id, status: targetStatus })
 }
 
-export interface MaterialPage { current_page: number; size: number; total: number; data: MaterialItem[] }
-
-export async function getMaterialPage(page: number, size: number): Promise<MaterialPage> {
+export async function getMaterialPage(page: number, size: number): Promise<PageResult<MaterialItem>> {
   // 统一分页协议：current_page/size/total/data（SNAKE_CASE），拦截器识别后透传完整外壳
   return request.post('/api/v1/media/material/list', { page, size })
 }

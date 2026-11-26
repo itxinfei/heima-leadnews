@@ -18,10 +18,16 @@ export interface LoginParams {
   password: string
 }
 
+/** 登录用户（后端出参 data.user 子集，SNAKE_CASE；media=WmUser / admin=AdUser） */
+export interface LoginUser {
+  id: number
+  name?: string
+  phone?: string | null
+}
+
 export interface LoginResult {
   token: string
-  userId: number
-  name?: string
+  user: LoginUser
 }
 
 export interface UserItem {
@@ -29,7 +35,8 @@ export interface UserItem {
   name: string
   mobile: string
   image?: string | null
-  createTime: string
+  /** 后端 SNAKE_CASE：created_time */
+  created_time: string
 }
 
 export interface ChannelItem {
@@ -42,7 +49,8 @@ export interface ChannelItem {
 export interface SensitiveItem {
   id: number
   sensitives: string
-  createdTime: string
+  /** 后端 SNAKE_CASE：created_time */
+  created_time: string
 }
 
 /** 实名认证用户（ap_user 子集，后端只返回必要字段，不含 password/salt） */
@@ -50,8 +58,8 @@ export interface AuthUserItem {
   id: number
   name: string
   phone: string
-  /** 0 未认证 / 1 待审核 / 2 已通过 / 3 已驳回 */
-  isCertification: number
+  /** 0 未认证 / 1 待审核 / 2 已通过 / 3 已驳回（后端 SNAKE_CASE：is_certification） */
+  is_certification: number
 }
 
 /** 自媒体文章状态（wm_news.status，对应后端 WmMediaConstans） */
@@ -81,20 +89,22 @@ export const NEWS_STATUS_TEXT: Record<number, string> = {
 /** 审核工作台列表项（wm_news 子集） */
 export interface ReviewItem {
   id: number
-  userId: number
+  /** 后端 SNAKE_CASE：user_id */
+  user_id: number
   title: string
   type: number
   labels: string
   status: WmNewsStatusEnum
-  publishTime: string | null
+  /** 后端 SNAKE_CASE：publish_time / submited_time / created_time / channel_id / article_id */
+  publish_time: string | null
   reason: string | null
   images: string | null
-  channelId: number
-  submitedTime: string | null
-  createdTime: string | null
+  channel_id: number
+  submited_time: string | null
+  created_time: string | null
   /** 正文：JSON 块数组 [{type:'text'|'image', value}]，详情接口返回 */
   content?: string
-  articleId?: number | null
+  article_id?: number | null
 }
 
 /**

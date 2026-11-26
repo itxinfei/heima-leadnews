@@ -6,8 +6,8 @@ export interface ApiResponse<T> {
 }
 
 export interface PageResult<T> {
-  /** 后端分页协议：current_page / size / total / data */
-  currentPage: number
+  /** 后端分页协议（SNAKE_CASE）：current_page / size / total / data */
+  current_page: number
   size: number
   total: number
   data: T[]
@@ -18,17 +18,24 @@ export interface LoginParams {
   password: string
 }
 
+/** 登录用户（后端出参 data.user 子集，SNAKE_CASE；media=WmUser） */
+export interface LoginUser {
+  id: number
+  name?: string
+  phone?: string | null
+}
+
 export interface LoginResult {
   token: string
-  userId: number
-  name?: string
+  user: LoginUser
 }
 
 export interface NewsItem {
   id: number
   title: string
   status: number
-  createTime: string
+  /** 后端 SNAKE_CASE：created_time */
+  create_time: string
   type: number
 }
 

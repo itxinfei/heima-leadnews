@@ -19,7 +19,7 @@ async function handleSubmit(): Promise<void> {
   isLoading.value = true
   try {
     const result = await login({ name: form.name, password: form.password })
-    userStore.applyLogin(result.token, result.name || form.name)
+    userStore.applyLogin(result.token, result.user?.name || form.name)
     // 守卫携带的 redirect 优先回跳，避免开放重定向只取站内路径
     const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/'
     router.push(redirect)

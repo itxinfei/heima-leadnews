@@ -31,24 +31,28 @@ export function submitCertification(payload: CertificationPayload): Promise<void
   return request<void>('/v1/user/certification', { method: 'POST', data: payload })
 }
 
-/** 关注记录（我的关注） */
+/** 关注记录（我的关注，后端实体 SNAKE_CASE 出参） */
 export interface UserFollowItem {
   id: number
-  followId: number
-  followName: string
-  createdTime?: string
+  user_id: number
+  follow_id: number
+  follow_name: string
+  level?: number
+  is_notice?: boolean
+  created_time?: string
 }
 
-/** 粉丝记录（我的粉丝） */
+/** 粉丝记录（我的粉丝，后端实体 SNAKE_CASE 出参） */
 export interface UserFanItem {
   id: number
-  userId: number
-  fansId: number
-  fansName: string
-  createdTime?: string
+  user_id: number
+  fans_id: number
+  fans_name: string
+  level?: number
+  created_time?: string
 }
 
-/** 收藏文章（后端回填标题/封面/作者） */
+/** 收藏文章（后端 Map 手工组装回填标题/封面/作者，键为 camelCase；articleId/authorId 加密） */
 export interface CollectionItem {
   articleId: number
   title?: string

@@ -13,7 +13,7 @@ const editingId = ref<number | null>(null)
 const form = reactive<ChannelPayload>({
   name: '',
   description: '',
-  isDefault: false,
+  is_default: false,
   status: true,
   ord: 0,
 })
@@ -30,7 +30,7 @@ async function loadChannels(): Promise<void> {
 function handleCreate(): void {
   editingId.value = null
   dialogTitle.value = '新增频道'
-  Object.assign(form, { name: '', description: '', isDefault: false, status: true, ord: 0 })
+  Object.assign(form, { name: '', description: '', is_default: false, status: true, ord: 0 })
   dialogVisible.value = true
 }
 
@@ -41,7 +41,7 @@ function handleEdit(row: Channel): void {
     id: row.id,
     name: row.name,
     description: row.description ?? '',
-    isDefault: row.isDefault ?? false,
+    is_default: row.is_default ?? false,
     status: row.status ?? true,
     ord: row.ord ?? 0,
   })
@@ -95,7 +95,7 @@ onMounted(() => {
       <el-table-column prop="description" label="描述" min-width="200" />
       <el-table-column prop="ord" label="排序" width="90" />
       <el-table-column label="默认" width="90">
-        <template #default="{ row }">{{ row.isDefault ? '是' : '否' }}</template>
+        <template #default="{ row }">{{ row.is_default ? '是' : '否' }}</template>
       </el-table-column>
       <el-table-column label="状态" width="90">
         <template #default="{ row }">
@@ -123,7 +123,7 @@ onMounted(() => {
           <el-input-number v-model="form.ord" :min="0" :max="99" />
         </el-form-item>
         <el-form-item label="默认频道">
-          <el-switch v-model="form.isDefault" />
+          <el-switch v-model="form.is_default" />
         </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="form.status" />

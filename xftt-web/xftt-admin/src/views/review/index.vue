@@ -177,8 +177,8 @@ onMounted(loadList)
         <template #default="{ row }">{{ typeText(row.type) }}</template>
       </el-table-column>
       <el-table-column prop="labels" label="标签" min-width="120" show-overflow-tooltip />
-      <el-table-column prop="userId" label="作者ID" width="100" />
-      <el-table-column prop="submitedTime" label="提交时间" width="180" />
+      <el-table-column prop="user_id" label="作者ID" width="100" />
+      <el-table-column prop="submited_time" label="提交时间" width="180" />
       <el-table-column label="状态" width="150">
         <template #default="{ row }">
           <el-tag :type="statusTag(row.status).type">{{ statusTag(row.status).text }}</el-tag>
@@ -211,9 +211,9 @@ onMounted(loadList)
         <el-descriptions :column="1" border>
           <el-descriptions-item label="状态">{{ statusTag(detail.status).text }}</el-descriptions-item>
           <el-descriptions-item label="标签">{{ detail.labels || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="作者ID">{{ detail.userId }}</el-descriptions-item>
-          <el-descriptions-item label="提交时间">{{ detail.submitedTime || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="定时发布">{{ detail.publishTime || '不定时' }}</el-descriptions-item>
+          <el-descriptions-item label="作者ID">{{ detail.user_id }}</el-descriptions-item>
+          <el-descriptions-item label="提交时间">{{ detail.submited_time || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="定时发布">{{ detail.publish_time || '不定时' }}</el-descriptions-item>
           <el-descriptions-item label="审核理由">{{ detail.reason || '-' }}</el-descriptions-item>
         </el-descriptions>
         <div v-if="coverImages(detail.images).length" class="review-covers">

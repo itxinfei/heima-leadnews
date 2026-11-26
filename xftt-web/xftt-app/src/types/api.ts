@@ -11,12 +11,12 @@ export interface ApiResponse<T> {
 }
 
 /** 通用分页结构（后端 PageResponseResult：data 为列表） */
+/** 后端分页协议（SNAKE_CASE）：current_page / size / total / data */
 export interface PageResult<T> {
+  current_page: number
   size: number
-  page: number
   total: number
   data: T[]
-  more?: boolean
 }
 
 /** 频道项（id 为密文串或明文数字） */

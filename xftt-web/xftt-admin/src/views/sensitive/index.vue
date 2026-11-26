@@ -56,7 +56,7 @@ onMounted(() => {
     </div>
     <el-table v-loading="isLoading" :data="rows" border>
       <el-table-column prop="sensitives" label="敏感词" min-width="200" />
-      <el-table-column prop="createdTime" label="创建时间" width="180" />
+      <el-table-column prop="created_time" label="创建时间" width="180" />
       <el-table-column label="操作" width="120">
         <template #default="{ row }">
           <el-button link type="danger" @click="handleDelete(row.id)">删除</el-button>

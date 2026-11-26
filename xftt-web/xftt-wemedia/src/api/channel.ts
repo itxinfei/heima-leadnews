@@ -5,14 +5,15 @@ export interface Channel {
   id: number
   name: string
   description?: string
-  /** 是否默认频道 */
-  isDefault?: boolean
+  /** 是否默认频道（后端 SNAKE_CASE：is_default） */
+  is_default?: boolean
   status?: boolean
   ord?: number
-  createdTime?: string
+  /** 后端 SNAKE_CASE：created_time */
+  created_time?: string
 }
 
-export type ChannelPayload = Omit<Channel, 'id' | 'createdTime'> & { id?: number }
+export type ChannelPayload = Omit<Channel, 'id' | 'created_time'> & { id?: number }
 
 /** 频道列表 */
 export function getChannelList(): Promise<Channel[]> {
