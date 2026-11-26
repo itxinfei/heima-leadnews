@@ -117,13 +117,13 @@ onMounted(() => {
 
 <style scoped>
 .auth-toolbar {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 .auth-muted {
   color: var(--el-text-color-placeholder);
 }
 .auth-pager {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   justify-content: flex-end;
 }
 </style>

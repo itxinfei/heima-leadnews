@@ -220,6 +220,7 @@ onMounted(loadList)
           <el-image
             v-for="(url, i) in coverImages(detail.images)"
             :key="i"
+            class="review-cover"
             :src="url"
             :preview-src-list="coverImages(detail.images)"
             fit="cover"
@@ -228,7 +229,7 @@ onMounted(loadList)
         <div class="review-content">
           <template v-for="(b, i) in parseContent(detail.content)" :key="i">
             <p v-if="b.type === 'text'">{{ b.value }}</p>
-            <el-image v-else-if="b.type === 'image'" :src="b.value" :preview-src-list="[b.value]" fit="contain" />
+            <el-image v-else-if="b.type === 'image'" class="review-content-img" :src="b.value" :preview-src-list="[b.value]" fit="contain" />
           </template>
         </div>
       </template>
@@ -253,25 +254,26 @@ onMounted(loadList)
 
 <style scoped>
 .review-page {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   justify-content: flex-end;
 }
 .review-detail-title {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 }
 .review-covers {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
-.review-covers :deep(.el-image) {
-  width: 120px;
-  height: 80px;
-  border-radius: 4px;
+/* 图片尺寸挂在 el-image 根节点类上，避免 :deep 深探 */
+.review-covers .review-cover {
+  width: var(--cover-w);
+  height: var(--cover-h);
+  border-radius: var(--radius-sm);
 }
-.review-content :deep(.el-image) {
+.review-content .review-content-img {
   width: 100%;
-  margin: 8px 0;
+  margin: var(--space-2) 0;
 }
 </style>

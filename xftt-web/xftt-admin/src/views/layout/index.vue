@@ -43,31 +43,31 @@ function handleLogout(): void {
   height: 100vh;
 }
 .layout-aside {
-  border-right: 1px solid #e6e6e6;
-  background-color: #fff;
+  border-right: var(--border-width) solid var(--line);
+  background-color: var(--surface-card);
 }
 .layout-logo {
-  height: 60px;
+  height: var(--header-h);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-weight: bold;
-  color: #ED4040;
+  color: var(--brand);
 }
 .layout-logo-badge {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--font-caption);
   font-weight: normal;
-  color: #fff;
-  background-color: #ED4040;
-  border-radius: 3px;
-  padding: 1px 6px;
+  color: var(--text-inverse);
+  background-color: var(--brand);
+  border-radius: var(--radius-sm);
+  padding: var(--border-width) var(--space-1);
 }
 .layout-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e6e6e6;
+  border-bottom: var(--border-width) solid var(--line);
 }
 </style>

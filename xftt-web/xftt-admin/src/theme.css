@@ -8,3 +8,46 @@
   --el-color-primary-light-9: #FDF2F2;
   --el-color-primary-dark-2: #C6342F;
 }
+
+/* 语义 token：组件样式一律 var() 引用，字面量只允许出现在本文件（token 定义处）。
+ * 取值与 xftt-wemedia/src/tokens.css、DESIGN.md 保持同名同值，两端只各维护一份。 */
+:root {
+  /* 颜色 */
+  --brand: #ED4040;
+  --text-inverse: #ffffff;
+  --surface-card: #ffffff;
+  /* 登录页深灰底 */
+  --surface-sunken: #f0f2f5;
+  --line: #e8e8e8;
+
+  /* 边框 */
+  --border-width: 1px;
+
+  /* 圆角：卡片 12 / 按钮输入 6 / 标签 4 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+
+  /* 间距阶梯：只用 4 / 8 / 12 / 16 / 24 / 32（对齐 DESIGN.md 第 4 节） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* 字号：12 辅助 / 13 紧凑 / 16 区块标题 / 20 卡片数值 / 28 关键指标 */
+  --font-caption: 12px;
+  --font-small: 13px;
+  --font-block: 16px;
+  --font-title: 20px;
+  --font-display: 28px;
+  --letter-spacing-display: 4px;
+
+  /* 结构尺寸（固定布局，两工程同值） */
+  --header-h: 60px;
+  --login-card-w: 380px;
+  --select-w: 240px;
+  --cover-w: 120px;
+  --cover-h: 80px;
+}

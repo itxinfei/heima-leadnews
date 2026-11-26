@@ -69,10 +69,10 @@ onMounted(() => {
 <style scoped>
 .sensitive-toolbar {
   display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 .sensitive-input {
-  width: 240px;
+  width: var(--select-w);
 }
 </style>

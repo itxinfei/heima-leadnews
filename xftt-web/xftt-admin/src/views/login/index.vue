@@ -53,24 +53,24 @@ async function handleSubmit(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f0f2f5;
+  background-color: var(--surface-sunken);
 }
 .login-card {
-  width: 380px;
+  width: var(--login-card-w);
 }
 .login-logo {
   text-align: center;
-  font-size: 28px;
+  font-size: var(--font-display);
   font-weight: bold;
-  color: #fff;
-  background-color: #ED4040;
-  border-radius: 6px;
-  padding: 8px 0;
-  letter-spacing: 4px;
+  color: var(--text-inverse);
+  background-color: var(--brand);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) 0;
+  letter-spacing: var(--letter-spacing-display);
 }
 .login-title {
   text-align: center;
-  margin: 20px 0 24px;
+  margin: var(--space-5) 0;
 }
 .login-btn {
   width: 100%;
