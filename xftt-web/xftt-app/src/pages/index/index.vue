@@ -12,8 +12,15 @@
       </scroll-view>
     </view>
 
-    <view v-if="loading" class="empty">加载中…</view>
-    <view v-else-if="errorMsg" class="empty">{{ errorMsg }}</view>
+    <view v-if="loading" class="state">
+      <view class="state-spinner"></view>
+      <text class="state-text">加载中…</text>
+    </view>
+    <view v-else-if="errorMsg" class="state">
+      <view class="state-icon state-icon--error"></view>
+      <text class="state-text">{{ errorMsg }}</text>
+      <view class="state-retry" hover-class="state-retry--hover" @click="refreshAll">重试</view>
+    </view>
 
     <view v-for="item in list" :key="item.id" class="card" @click="openDetail(item)">
       <!-- 三图形态 -->
@@ -63,11 +70,14 @@
 
       <!-- APP-F18：长按「不感兴趣」 -->
       <view class="dislike" @longpress.stop="dislike(item)" @click.stop>
-        <text class="dislike-icon">×</text>
+        <view class="dislike-x"></view>
       </view>
     </view>
 
-    <view v-if="!loading && !list.length && !errorMsg" class="empty">暂无内容</view>
+    <view v-if="!loading && !list.length && !errorMsg" class="state">
+      <view class="state-icon state-icon--empty"></view>
+      <text class="state-text">暂无内容</text>
+    </view>
   </page-wrap>
 </template>
 
@@ -147,6 +157,13 @@ async function loadList(): Promise<void> {
   }
 }
 
+/** 错误态「重试」：频道与列表整体重来 */
+async function refreshAll(): Promise<void> {
+  errorMsg.value = ''
+  await loadChannels()
+  await loadList()
+}
+
 function switchChannel(id: number): void {
   activeChannel.value = id
   loadList()
@@ -180,25 +197,149 @@ loadChannels().then(loadList)
 </script>
 
 <style scoped>
-.channel-row { border-bottom: 1px solid #eee; }
-.channels { white-space: nowrap; padding: 8px 12px; }
-.channel { display: inline-block; margin-right: 16px; font-size: 14px; color: #666; }
-.channel.active { color: #ff6b35; font-weight: 600; }
+/* 频道条 */
+.channel-row {
+  background: var(--surface-card);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+}
+.channels {
+  white-space: nowrap;
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.channel {
+  display: inline-block;
+  margin-right: var(--space-8);
+  font-size: var(--font-body);
+  color: var(--text-body);
+  line-height: 56rpx;
+}
+.channel:last-child { margin-right: 0; }
+.channel.active { color: var(--brand); font-weight: var(--weight-semibold); }
 
-.card { position: relative; padding: 12px; border-bottom: 1px solid #f5f5f5; }
+/* 文章卡 */
+.card {
+  position: relative;
+  padding: var(--space-6) var(--space-8);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+  background: var(--surface-card);
+}
 .row { display: flex; justify-content: space-between; }
-.info { flex: 1; margin-right: 10px; }
-.title { display: block; font-size: 16px; font-weight: 600; color: #222; line-height: 1.4; }
-/* APP-F22：已读标题置灰 */
-.title.read { color: #999; font-weight: 400; }
-.cover-sm { width: 108px; height: 72px; border-radius: 4px; background: #f2f3f5; }
-.cover { width: 100%; height: 170px; border-radius: 6px; margin-top: 8px; background: #f2f3f5; }
-.thumbs { display: flex; margin-top: 8px; }
-.thumb { flex: 1; height: 70px; margin-right: 6px; border-radius: 4px; background: #f2f3f5; }
-.thumb:last-child { margin-right: 0; }
-.meta { display: flex; margin-top: 8px; font-size: 11px; color: #999; }
-.meta text { margin-right: 12px; }
-.dislike { position: absolute; right: 12px; top: 10px; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 11px; background: rgba(0, 0, 0, 0.05); }
-.dislike-icon { font-size: 14px; color: #999; }
-.empty { text-align: center; color: #999; padding: 60px 0; font-size: 14px; }
+.info { flex: 1; min-width: 0; margin-right: var(--space-4); }
+.title {
+  display: block;
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  color: var(--text-title);
+  line-height: 1.45;
+}
+/* APP-F22：已读标题降权 */
+.title.read { color: var(--text-secondary); font-weight: var(--weight-regular); }
+.cover-sm {
+  width: 190rpx;
+  height: 128rpx;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  flex-shrink: 0;
+}
+.cover {
+  width: 100%;
+  height: 380rpx;
+  border-radius: var(--radius-md);
+  margin-top: var(--space-3);
+  background: var(--surface-muted);
+}
+.thumbs { display: flex; margin-top: var(--space-3); gap: var(--space-2); }
+.thumb { flex: 1; height: 140rpx; border-radius: var(--radius-sm); background: var(--surface-muted); }
+.meta {
+  display: flex;
+  margin-top: var(--space-3);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.meta text + text { margin-left: var(--space-3); }
+
+/* 「不感兴趣」：圆形灰底按钮，热区用伪元素外扩到 88rpx */
+.dislike {
+  position: absolute;
+  right: var(--space-6);
+  top: var(--space-4);
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--surface-muted);
+}
+.dislike::before {
+  content: '';
+  position: absolute;
+  left: -22rpx;
+  right: -22rpx;
+  top: -22rpx;
+  bottom: -22rpx;
+}
+.dislike-x { position: relative; width: 20rpx; height: 20rpx; }
+.dislike-x::before,
+.dislike-x::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 20rpx;
+  height: 2rpx;
+  background: var(--text-placeholder);
+  border-radius: var(--radius-sm);
+}
+.dislike-x::before { transform: rotate(45deg); }
+.dislike-x::after { transform: rotate(-45deg); }
+
+/* 加载 / 空态 / 错误态 */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}
+.state-text {
+  margin-top: var(--space-4);
+  font-size: var(--font-body);
+  color: var(--text-secondary);
+}
+.state-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--surface-muted);
+}
+.state-spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  border-width: 4rpx;
+  border-style: solid;
+  border-color: var(--line);
+  border-top-color: var(--brand);
+  animation: state-spin 0.8s linear infinite;
+}
+@keyframes state-spin {
+  to { transform: rotate(360deg); }
+}
+.state-retry {
+  margin-top: var(--space-5);
+  padding-left: var(--space-8);
+  padding-right: var(--space-8);
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-body);
+  color: var(--brand);
+  background: var(--brand-subtle);
+}
+.state-retry--hover { opacity: 0.6; }
 </style>
