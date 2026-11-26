@@ -90,7 +90,7 @@ onMounted(async () => {
         <el-input v-model="form.title" :maxlength="MAX_TITLE" show-word-limit placeholder="请输入文章标题" />
       </el-form-item>
       <el-form-item label="频道">
-        <el-select v-model="form.channelId" placeholder="请选择频道" style="width: 240px">
+        <el-select v-model="form.channelId" placeholder="请选择频道" class="publish-select">
           <el-option v-for="c in channels" :key="c.id" :label="c.name" :value="c.id" />
         </el-select>
       </el-form-item>
@@ -134,7 +134,10 @@ onMounted(async () => {
 
 <style scoped>
 .publish-form {
-  max-width: 760px;
+  max-width: var(--content-max-w);
+}
+.publish-select {
+  width: var(--select-w);
 }
 .block-editor {
   width: 100%;
@@ -142,22 +145,22 @@ onMounted(async () => {
 .block-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 .block-row > .el-input,
 .block-row > .el-textarea {
   flex: 1;
 }
 .block-image {
-  width: 120px;
-  height: 80px;
-  border-radius: 4px;
+  width: var(--cover-w);
+  height: var(--cover-h);
+  border-radius: var(--radius-sm);
 }
 .block-remove {
-  margin-top: 6px;
+  margin-top: var(--space-1);
 }
 .block-ops {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 </style>

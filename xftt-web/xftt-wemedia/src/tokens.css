@@ -48,4 +48,32 @@
   /* 字体：写真实字族，不写字体文件名 */
   --font-sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --font-num: ui-monospace, "SF Mono", Consolas, monospace;
+
+  /* ===== 以下与 xftt-admin/src/theme.css 同名同值，两端各维护一份 ===== */
+
+  /* 边框 */
+  --border-width: 1px;
+
+  /* 字号阶梯：12 辅助 / 13 紧凑 / 16 区块标题 / 20 卡片数值 / 28 关键指标 */
+  --font-caption: 12px;
+  --font-small: 13px;
+  --font-block: 16px;
+  --font-title: 20px;
+  --font-display: 28px;
+  --letter-spacing-display: 4px;
+
+  /* 结构尺寸（固定布局） */
+  --header-h: 60px;
+  --login-card-w: 380px;
+  --select-w: 240px;
+  --cover-w: 120px;
+  --cover-h: 80px;
+  --content-max-w: 760px;
+  --chart-h: 360px;
+  --material-min-w: 160px;
+  --material-min-h: 200px;
+  --material-thumb-h: 120px;
+
+  /* 登录页深灰底 */
+  --surface-sunken: #f0f2f5;
 }

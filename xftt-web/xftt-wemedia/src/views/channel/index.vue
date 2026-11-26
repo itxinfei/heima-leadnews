@@ -142,10 +142,10 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 .channel-toolbar .title {
-  font-size: 16px;
+  font-size: var(--font-block);
   font-weight: 600;
 }
 </style>

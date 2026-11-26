@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
 }
 .page-title {
-  font-size: 20px;
+  font-size: var(--font-title);
   font-weight: 600;
   color: var(--text-title);
 }
@@ -165,19 +165,19 @@ onBeforeUnmount(() => {
   padding: var(--space-5);
 }
 .card-label {
-  font-size: 13px;
+  font-size: var(--font-small);
   color: var(--text-caption);
 }
 .card-value {
   margin-top: var(--space-2);
-  font-size: 28px;
+  font-size: var(--font-display);
   font-weight: 600;
   color: var(--text-title);
   font-variant-numeric: tabular-nums;
 }
 .card-sub {
   margin-top: var(--space-2);
-  font-size: 12px;
+  font-size: var(--font-caption);
   color: var(--text-caption);
 }
 .panel {
@@ -188,12 +188,12 @@ onBeforeUnmount(() => {
 }
 .panel-title {
   margin-bottom: var(--space-4);
-  font-size: 16px;
+  font-size: var(--font-block);
   font-weight: 600;
   color: var(--text-title);
 }
 .chart {
   width: 100%;
-  height: 360px;
+  height: var(--chart-h);
 }
 </style>

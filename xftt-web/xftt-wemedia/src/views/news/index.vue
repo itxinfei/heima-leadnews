@@ -101,7 +101,7 @@ onMounted(() => {
 
 <style scoped>
 .news-page {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   justify-content: flex-end;
 }
 </style>

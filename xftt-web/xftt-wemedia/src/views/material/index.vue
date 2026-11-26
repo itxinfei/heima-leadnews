@@ -126,31 +126,31 @@ onMounted(() => {
 .material-toolbar {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .material-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
-  min-height: 200px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--material-min-w), 1fr));
+  gap: var(--space-4);
+  min-height: var(--material-min-h);
 }
 .material-card {
   position: relative;
 }
 .material-item {
   width: 100%;
-  height: 120px;
-  border-radius: 4px;
+  height: var(--material-thumb-h);
+  border-radius: var(--radius-sm);
 }
 .material-actions {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 .material-pagination {
-  margin-top: 16px;
+  margin-top: var(--space-4);
   justify-content: flex-end;
 }
 </style>

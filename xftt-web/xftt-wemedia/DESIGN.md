@@ -40,6 +40,19 @@
 - 阴影二选一：常驻卡片 `--shadow-card`，浮层 `--shadow-float`。
 - 动效：悬停 0.15s，展开 0.2s，缓动 `cubic-bezier(.38,0,.24,1)`。
 
+### 结构尺寸（固定布局，与 xftt-admin 同值）
+| Token | 值 | 用途 |
+|---|---|---|
+| `--header-h` | 60px | 顶栏高度 |
+| `--login-card-w` | 380px | 登录卡片宽 |
+| `--select-w` | 240px | 工具栏搜索/下拉宽 |
+| `--cover-w` / `--cover-h` | 120px / 80px | 审核封面图 |
+| `--content-max-w` | 760px | 发布页正文最大宽 |
+| `--chart-h` | 360px | 统计图表高 |
+| `--material-min-w` / `--material-min-h` | 160px / 200px | 素材网格最小宽/高 |
+| `--material-thumb-h` | 120px | 素材缩略图高 |
+| `--letter-spacing-display` | 4px | 品牌字标题字距 |
+
 ## 5. 组件规范
 - 卡片：白底、radius 12、内边距 20–24，卡片内不再嵌卡片。
 - 按钮：主按钮高 40，次按钮 32/40；同排间距 8；危险操作用文字按钮。
@@ -59,10 +72,11 @@
 - 组件库接线：`src/theme/lib-bridge.css`（覆盖 `--el-*`）；存量主色见 `src/theme.css`
 - 全局入口：`src/main.ts` 依次引入 element css → theme.css → tokens.css → lib-bridge.css
 - 页面局部样式：各页面 scoped 样式，只允许 `var()` 取值
-- 守卫：`stylelint.config.js`（新增裸值必须为 0）
+- 守卫：`stylelint.config.cjs`（新增裸值必须为 0）
+- 存量例外（登记在册，不改）：`src/theme/lib-bridge.css` 少量字面量；`fans/statistics` 的 `@media` 断点（CSS 不支持 `var()`）。
 
 ## 8. 验收
 ```bash
-npx stylelint "src/**/*.{vue,less}"        # 新增裸值 0
+npx stylelint "src/**/*.{vue,scss,css}"    # 新增裸值 0
 python ~/.aiglobal/ui-kit/audit.py .        # 得分环比不下降
 ```
