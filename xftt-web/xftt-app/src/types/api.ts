@@ -19,9 +19,9 @@ export interface PageResult<T> {
   more?: boolean
 }
 
-/** 频道项 */
+/** 频道项（id 为密文串或明文数字） */
 export interface ChannelItem {
-  id: number
+  id: number | string
   name: string
   description?: string
 }

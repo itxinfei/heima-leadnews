@@ -67,8 +67,8 @@ public class AppArticleServiceImpl implements AppArticleService {
         size = Math.min(size, MAX_PAGE_SIZE);
         dto.setSize(size);
 
-        //文章频道参数校验
-        if (StringUtils.isEmpty(dto.getTag())) {
+        //文章频道参数校验（推荐 tag=0 视为全部，与 __all__ 同义）
+        if (StringUtils.isEmpty(dto.getTag()) || "0".equals(dto.getTag())) {
             dto.setTag(ArticleConstans.DEFAULT_TAG);
         }
 
@@ -156,8 +156,8 @@ public class AppArticleServiceImpl implements AppArticleService {
         size = Math.min(size, MAX_PAGE_SIZE);
         dto.setSize(size);
 
-        //文章频道参数校验
-        if (StringUtils.isEmpty(dto.getTag())) {
+        //文章频道参数校验（推荐 tag=0 视为全部，与 __all__ 同义）
+        if (StringUtils.isEmpty(dto.getTag()) || "0".equals(dto.getTag())) {
             dto.setTag(ArticleConstans.DEFAULT_TAG);
         }
 

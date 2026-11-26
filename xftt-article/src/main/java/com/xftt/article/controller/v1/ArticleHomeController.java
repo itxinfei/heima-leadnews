@@ -6,8 +6,8 @@ import com.xftt.common.article.constans.ArticleConstans;
 import com.xftt.model.article.dtos.ArticleHomeDto;
 import com.xftt.model.common.dtos.ResponseResult;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,21 +23,22 @@ public class ArticleHomeController implements ArticleHomeControllerApi {
     @Autowired
     private AppArticleService appArticleService;
 
+    // 入参统一走 JSON body（与 v2 同口径）：频道筛选 tag 才能绑定，否则 JSON body 会被忽略导致筛选失效
     @Override
     @PostMapping("/load")
-    public ResponseResult load(ArticleHomeDto dto) {
+    public ResponseResult load(@RequestBody(required = false) ArticleHomeDto dto) {
         return appArticleService.load(dto, ArticleConstans.LOADTYPE_LOAD_MORE);
     }
 
     @Override
     @PostMapping("/loadmore")
-    public ResponseResult loadMore(ArticleHomeDto dto) {
+    public ResponseResult loadMore(@RequestBody(required = false) ArticleHomeDto dto) {
         return appArticleService.load(dto,ArticleConstans.LOADTYPE_LOAD_MORE);
     }
 
     @Override
     @PostMapping("/loadnew")
-    public ResponseResult loadNew(ArticleHomeDto dto) {
+    public ResponseResult loadNew(@RequestBody(required = false) ArticleHomeDto dto) {
         return appArticleService.load(dto,ArticleConstans.LOADTYPE_LOAD_NEW);
     }
 }

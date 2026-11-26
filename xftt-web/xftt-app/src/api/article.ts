@@ -4,7 +4,8 @@ import type { ArticleDetail, ArticleItem } from '../types/api'
 export interface ArticlePageQuery {
   page: number
   size: number
-  channelId?: number
+  /** 频道筛选：后端 ArticleHomeDto.tag，取值即 ad_channel.id（'__all__' 表示全部） */
+  tag?: number | string
 }
 
 /**

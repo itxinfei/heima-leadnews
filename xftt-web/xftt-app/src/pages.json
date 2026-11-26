@@ -5,6 +5,10 @@
       "style": { "enablePullDownRefresh": true }
     },
     {
+      "path": "pages/channel/index",
+      "style": {}
+    },
+    {
       "path": "pages/my/index",
       "style": {}
     },

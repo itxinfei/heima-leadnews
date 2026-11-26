@@ -9,6 +9,7 @@
           :class="{ active: activeChannel === ch.id }"
           @click="switchChannel(ch.id)"
         >{{ ch.name }}</text>
+        <text class="channel-manage" hover-class="channel-manage--hover" @click="goChannelManage">⊕</text>
       </scroll-view>
     </view>
 
@@ -85,14 +86,14 @@
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import type { ArticleItem, ChannelItem } from '../../types/api'
-import { DEFAULT_CHANNELS, getChannelList } from '../../api/channel'
+import { DEFAULT_CHANNELS, RECOMMEND_CHANNEL, getChannelList, getUserChannelList } from '../../api/channel'
 import { getPage } from '../../api/article'
 import { uploadUnlikesBehavior } from '../../api/behavior'
 import { formatRelativeTime } from '../../utils/time'
 import { getReadIds } from '../../utils/read'
 
 const channelList = ref<ChannelItem[]>([])
-const activeChannel = ref<number>(0)
+const activeChannel = ref<number | string>(0)
 const list = ref<ArticleItem[]>([])
 const loading = ref(false)
 const errorMsg = ref('')
@@ -132,9 +133,22 @@ function isRead(id: number | string): boolean {
 }
 
 async function loadChannels(): Promise<void> {
+  // APP-F21：登录用户优先使用自定义频道偏好（固定首位「推荐」）
+  const mine = await getUserChannelList().catch(() => null)
+  if (mine && mine.length) {
+    channelList.value = [
+      RECOMMEND_CHANNEL,
+      ...mine.map((item) => ({ id: item.channel_id, name: item.name })),
+    ]
+    if (!channelList.value.some((ch) => ch.id === activeChannel.value)) {
+      activeChannel.value = channelList.value[0].id
+    }
+    return
+  }
   try {
-    channelList.value = await getChannelList()
-    if (channelList.value.length) {
+    const list = await getChannelList()
+    channelList.value = [RECOMMEND_CHANNEL, ...list]
+    if (!channelList.value.some((ch) => ch.id === activeChannel.value)) {
       activeChannel.value = channelList.value[0].id
     }
   } catch {
@@ -144,12 +158,16 @@ async function loadChannels(): Promise<void> {
   }
 }
 
+function goChannelManage(): void {
+  uni.navigateTo({ url: '/pages/channel/index' })
+}
+
 async function loadList(): Promise<void> {
   loading.value = true
   errorMsg.value = ''
   try {
-    // page/size/channelId 为后端 ArticleHomeDto 约定入参；load 直接返回数组
-    list.value = await getPage({ page: 1, size: 10, channelId: activeChannel.value })
+    // tag 即频道 id（ad_channel.id），后端 ArticleHomeDto.tag 过滤；load 直接返回数组
+    list.value = await getPage({ page: 1, size: 10, tag: activeChannel.value })
   } catch (e) {
     errorMsg.value = e instanceof Error ? e.message : '加载失败'
   } finally {
@@ -164,7 +182,7 @@ async function refreshAll(): Promise<void> {
   await loadList()
 }
 
-function switchChannel(id: number): void {
+function switchChannel(id: number | string): void {
   activeChannel.value = id
   loadList()
 }
@@ -188,9 +206,10 @@ function dislike(item: ArticleItem): void {
   })
 }
 
-// 从详情返回时刷新已读标记（onShow 每次页面显示都执行）
+// 从详情/频道管理返回时刷新已读标记与频道列表（onShow 每次页面显示都执行）
 onShow(() => {
   readIds.value = getReadIds()
+  loadChannels()
 })
 
 loadChannels().then(loadList)
@@ -220,6 +239,15 @@ loadChannels().then(loadList)
 }
 .channel:last-child { margin-right: 0; }
 .channel.active { color: var(--brand); font-weight: var(--weight-semibold); }
+/* APP-F21：频道管理入口 */
+.channel-manage {
+  display: inline-block;
+  margin-left: var(--space-6);
+  color: var(--brand);
+  font-size: var(--font-title);
+  line-height: 56rpx;
+}
+.channel-manage--hover { opacity: 0.6; }
 
 /* 文章卡 */
 .card {

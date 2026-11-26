@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xftt.model.mappers.app.ApUserChannelMapper">
+
+	<select id="selectByUserId" resultType="com.xftt.model.user.pojos.ApUserChannel">
+		select id, channel_id, user_id, name, ord, created_time
+		from ap_user_channel
+		where user_id = #{userId}
+		order by ord asc, id asc
+	</select>
+
+	<select id="selectMaxId" resultType="java.lang.Integer">
+		select ifnull(max(id), 0) from ap_user_channel
+	</select>
+
+	<delete id="deleteByUserId">
+		delete from ap_user_channel where user_id = #{userId}
+	</delete>
+
+	<insert id="batchInsert">
+		insert into ap_user_channel (id, channel_id, user_id, name, ord, created_time) values
+		<foreach collection="records" item="record" separator=",">
+			(#{record.id}, #{record.channelId}, #{record.userId}, #{record.name}, #{record.ord}, #{record.createdTime})
+		</foreach>
+	</insert>
+</mapper>
