@@ -2,22 +2,13 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { deleteNews, downOrUp, getPage } from '../../api/news'
+import { NEWS_STATUS_TEXT } from '../../types/api'
 import type { NewsItem } from '../../types/api'
 
 const isLoading = ref(false)
 const total = ref(0)
 const query = reactive({ page: 1, size: 10, title: '' })
 const rows = ref<NewsItem[]>([])
-
-// 状态映射与后端 WmMediaConstans 对齐
-const STATUS_TEXT: Record<number, string> = {
-  0: '草稿',
-  1: '待审核',
-  2: '审核失败',
-  3: '需人工审核',
-  8: '审核通过',
-  9: '已发布',
-}
 
 async function loadNews(): Promise<void> {
   isLoading.value = true
@@ -86,7 +77,7 @@ onMounted(() => {
     <el-table v-loading="isLoading" :data="rows" border>
       <el-table-column prop="title" label="标题" min-width="240" />
       <el-table-column label="状态" width="100">
-        <template #default="{ row }">{{ STATUS_TEXT[row.status] ?? row.status }}</template>
+        <template #default="{ row }">{{ NEWS_STATUS_TEXT[row.status] ?? row.status }}</template>
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="180" />
       <el-table-column label="操作" width="200">

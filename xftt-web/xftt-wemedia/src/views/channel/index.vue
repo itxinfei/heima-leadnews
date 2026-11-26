@@ -69,7 +69,11 @@ async function handleDelete(row: Channel): Promise<void> {
   } catch {
     return
   }
-  await delChannel(row.id)
+  try {
+    await delChannel(row.id)
+  } catch {
+    return // request 已统一提示错误
+  }
   ElMessage.success('删除成功')
   await loadChannels()
 }

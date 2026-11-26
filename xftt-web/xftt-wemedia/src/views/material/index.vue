@@ -32,6 +32,8 @@ async function handleUpload(options: UploadRequestOptions): Promise<unknown> {
     ElMessage.success('上传成功')
     page.value = 1
     loadMaterials()
+  } catch {
+    /* request 已统一提示错误，这里只阻止未捕获 rejection */
   } finally {
     isUploading.value = false
   }
@@ -49,15 +51,27 @@ function beforeUpload(file: File): boolean {
 }
 
 async function handleDelete(item: MaterialItem): Promise<void> {
-  await ElMessageBox.confirm('删除后不可恢复，确认删除该素材？', '删除素材', { type: 'warning' })
-  await deleteMaterial(item.id)
+  try {
+    await ElMessageBox.confirm('删除后不可恢复，确认删除该素材？', '删除素材', { type: 'warning' })
+  } catch {
+    return // 用户取消
+  }
+  try {
+    await deleteMaterial(item.id)
+  } catch {
+    return // request 已统一提示错误
+  }
   ElMessage.success('已删除')
   loadMaterials()
 }
 
 async function handleCollect(item: MaterialItem & { isCollection?: number }): Promise<void> {
   const collect = item.isCollection !== 1
-  await collectMaterial(item.id, collect)
+  try {
+    await collectMaterial(item.id, collect)
+  } catch {
+    return // request 已统一提示错误，且本地状态保持原样
+  }
   item.isCollection = collect ? 1 : 0
 }
 
