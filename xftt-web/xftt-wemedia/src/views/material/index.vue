@@ -17,8 +17,8 @@ async function loadMaterials(): Promise<void> {
   isLoading.value = true
   try {
     const result = await getMaterialPage(page.value, size)
-    const rows = (result.list || []) as Array<MaterialItem & { isCollection?: number }>
-    materials.value = onlyCollect.value ? rows.filter((m) => m.isCollection === 1) : rows
+    const rows = (result.data || []) as MaterialItem[]
+    materials.value = onlyCollect.value ? rows.filter((m) => m.is_collection === 1) : rows
     total.value = result.total || 0
   } finally {
     isLoading.value = false
@@ -65,14 +65,14 @@ async function handleDelete(item: MaterialItem): Promise<void> {
   loadMaterials()
 }
 
-async function handleCollect(item: MaterialItem & { isCollection?: number }): Promise<void> {
-  const collect = item.isCollection !== 1
+async function handleCollect(item: MaterialItem): Promise<void> {
+  const collect = item.is_collection !== 1
   try {
     await collectMaterial(item.id, collect)
   } catch {
     return // request 已统一提示错误，且本地状态保持原样
   }
-  item.isCollection = collect ? 1 : 0
+  item.is_collection = collect ? 1 : 0
 }
 
 function handlePageChange(next: number): void {

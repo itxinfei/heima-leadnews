@@ -2,6 +2,7 @@ package com.xftt.media.service.impl;
 
 import com.xftt.common.fastdfs.FastDfsClient;
 import com.xftt.media.service.MaterialService;
+import com.xftt.model.common.dtos.PageResponseResult;
 import com.xftt.model.common.dtos.ResponseResult;
 import com.xftt.model.common.enums.AppHttpCodeEnum;
 import com.xftt.model.mappers.wemedia.WmMaterialMapper;
@@ -19,9 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -120,13 +119,10 @@ public class MaterialServiceImpl implements MaterialService {
             return item;
         }).collect(Collectors.toList());
         int total = wmMaterialMapper.countListByUidAndStatus(dto, uid);
-        //返回
-        Map<String,Object> resDatas = new HashMap<>();
-        resDatas.put("curPage",dto.getPage());
-        resDatas.put("size",dto.getSize());
-        resDatas.put("list",datas);
-        resDatas.put("total",total);
-        return ResponseResult.okResult(resDatas);
+        //统一分页协议：current_page/size/total/data（SNAKE_CASE），成功码 SUCCESS(0)
+        PageResponseResult result = new PageResponseResult(dto.getPage(), dto.getSize(), total);
+        result.setData(datas);
+        return result;
     }
 
     @Override

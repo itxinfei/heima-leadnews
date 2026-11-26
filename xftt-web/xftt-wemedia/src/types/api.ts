@@ -50,5 +50,7 @@ export interface MaterialItem {
   id: number
   url: string
   type: number
-  createTime: string
+  create_time: string
+  /** 后端 SNAKE_CASE：is_collection，1=已收藏 */
+  is_collection: number
 }

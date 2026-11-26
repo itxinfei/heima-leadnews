@@ -22,12 +22,11 @@ export function downOrUp(id: number, targetStatus: number): Promise<void> {
   return request.post('/api/v1/media/news/down_or_up', { id, status: targetStatus })
 }
 
-export interface MaterialPage { curPage: number; size: number; list: MaterialItem[]; total: number }
+export interface MaterialPage { current_page: number; size: number; total: number; data: MaterialItem[] }
 
 export async function getMaterialPage(page: number, size: number): Promise<MaterialPage> {
-  // 修改点：原 GET /material/list 改为 POST /api/v1/media/material/list
-  const data = await request.post('/api/v1/media/material/list', { page, size })
-  return data as unknown as MaterialPage
+  // 统一分页协议：current_page/size/total/data（SNAKE_CASE），拦截器识别后透传完整外壳
+  return request.post('/api/v1/media/material/list', { page, size })
 }
 
 /** 上传图片素材（WM-F06）：multipart 字段名 file，后端写 MinIO 并落 wm_material */
