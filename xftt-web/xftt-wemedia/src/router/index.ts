@@ -11,6 +11,7 @@ const router = createRouter({
       children: [
         { path: 'news', component: () => import('../views/news/index.vue') },
         { path: 'statistics', component: () => import('../views/statistics/index.vue') },
+        { path: 'fans', component: () => import('../views/fans/index.vue') },
         { path: 'channel', component: () => import('../views/channel/index.vue') },
         { path: 'publish', component: () => import('../views/publish/index.vue') },
         { path: 'material', component: () => import('../views/material/index.vue') },

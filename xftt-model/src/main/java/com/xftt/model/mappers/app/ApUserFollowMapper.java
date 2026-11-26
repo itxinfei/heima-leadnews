@@ -16,4 +16,8 @@ public interface ApUserFollowMapper {
                                              @Param("offset") int offset, @Param("size") int size);
 
     int countByUserId(@Param("burst") String burst, @Param("userId") Long userId);
+
+    /** 批量查询当前用户是否已关注指定的一批作者（WM-F10 粉丝列表 isFollow） */
+    List<ApUserFollow> selectByUserIdAndFollowIds(@Param("burst") String burst, @Param("userId") Long userId,
+                                                   @Param("followIds") List<Integer> followIds);
 }

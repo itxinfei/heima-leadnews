@@ -35,6 +35,18 @@
         select count(*) from ap_user_follow where user_id = #{userId}
     </select>
 
+    <select id="selectByUserIdAndFollowIds" resultMap="BaseResultMap">
+        /*mycat:sql=select id from ap_user_follow where burst='${burst}'*/
+        select <include refid="Base_Column_List" /> from ap_user_follow where user_id = #{userId}
+        <choose>
+            <when test="followIds != null and followIds.size() > 0">
+                and follow_id in
+                <foreach collection="followIds" item="fid" open="(" separator="," close=")">#{fid}</foreach>
+            </when>
+            <otherwise>and 1 = 0</otherwise>
+        </choose>
+    </select>
+
     <insert id="insert" parameterType="com.xftt.model.user.pojos.ApUserFollow" >
     insert into ap_user_follow (id, user_id, follow_id,
       follow_name, level, is_notice,
