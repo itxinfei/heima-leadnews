@@ -6,7 +6,9 @@
 module.exports = {
   defaultSeverity: "error",
   extends: ["stylelint-config-prettier"],
-  plugins: ["stylelint-less", "stylelint-declaration-strict-value"],
+  // 工程内只有 .vue（内部 scss/css），无独立 .less；stylelint-less 与本项目 stylelint@14 不兼容，故不加载
+  customSyntax: "postcss-html",
+  plugins: ["stylelint-declaration-strict-value"],
   rules: {
     "scale-unlimited/declaration-strict-value": [
       [

@@ -1,7 +1,4 @@
-/* 主题变量（今日头条设计令牌，见 docs/需求文档.md 第 9.1 节） */
-$brand-color: #ED4040;
-$brand-color-deep: #C6342F;
-$brand-color-light: #FDECEC;
-$text-color: #222222;
-$text-color-secondary: #999999;
-$bg-color: #f5f5f5;
+/**
+ * uni.scss 只保留编译期 SCSS 变量。
+ * 运行期设计 token 统一在 src/tokens.css（唯一真源，见 DESIGN.md），此处不再维护第二套色值。
+ */

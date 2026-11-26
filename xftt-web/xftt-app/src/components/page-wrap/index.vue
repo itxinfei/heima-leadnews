@@ -9,7 +9,7 @@
       >
         <view class="pw-back-arrow"></view>
       </view>
-      <text class="pw-title">{{ title }}</text>
+      <text class="pw-title ellipsis">{{ title }}</text>
     </view>
     <view class="pw-body">
       <slot />
@@ -62,23 +62,23 @@ function goBack(): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  padding-left: var(--space-2);
-  padding-right: var(--space-2);
+  height: 88rpx;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
   background: var(--surface-card);
   border-bottom-width: 1px;
   border-bottom-style: solid;
   border-bottom-color: var(--line);
   box-sizing: border-box;
 }
-/* 热区 44×44px，满足 88rpx 最小点击区域 */
+/* 返回热区 88rpx，满足最小点击区域 */
 .pw-back {
   position: absolute;
-  left: var(--space-2);
+  left: var(--space-3);
   top: 50%;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
+  width: 88rpx;
+  height: 88rpx;
+  margin-top: -44rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,23 +87,20 @@ function goBack(): void {
   opacity: 0.6;
 }
 .pw-back-arrow {
-  width: 12px;
-  height: 12px;
-  border-left-width: 2px;
+  width: 24rpx;
+  height: 24rpx;
+  border-left-width: 4rpx;
   border-left-style: solid;
   border-left-color: var(--text-title);
-  border-bottom-width: 2px;
+  border-bottom-width: 4rpx;
   border-bottom-style: solid;
   border-bottom-color: var(--text-title);
   transform: rotate(45deg);
 }
 .pw-title {
   max-width: 70%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
   color: var(--text-title);
 }
 .pw-body {

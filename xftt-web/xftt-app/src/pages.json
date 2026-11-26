@@ -41,11 +41,11 @@
     "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
     "navigationBarBackgroundColor": "#FFFFFF",
-    "backgroundColor": "#F5F5F5"
+    "backgroundColor": "#F7F7F7"
   },
   "tabBar": {
-    "color": "#222222",
-    "selectedColor": "#ED4040",
+    "color": "#86909C",
+    "selectedColor": "#F74346",
     "list": [
       { "pagePath": "pages/index/index", "text": "首页" },
       { "pagePath": "pages/my/index", "text": "我的" }
