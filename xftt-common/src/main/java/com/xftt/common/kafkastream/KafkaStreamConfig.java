@@ -44,9 +44,11 @@ public class KafkaStreamConfig {
     @Bean(name = KafkaStreamsDefaultConfiguration.DEFAULT_STREAMS_CONFIG_BEAN_NAME)
     public KafkaStreamsConfiguration defaultKafkaStreamsConfig() {
         Map<String, Object> props = new HashMap<>();
+        // application.id / client.id 只允许 [a-zA-Z0-9._-]；group 含未解析占位符 ${...} 时清洗，避免 ConfigException
+        String appId = sanitize(this.getGroup()) + "_stream_aid";
         props.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, this.getHosts());
-        props.put(StreamsConfig.APPLICATION_ID_CONFIG, this.getGroup()+"_stream_aid");
-        props.put(StreamsConfig.CLIENT_ID_CONFIG, this.getGroup()+"_stream_cid");
+        props.put(StreamsConfig.APPLICATION_ID_CONFIG, appId);
+        props.put(StreamsConfig.CLIENT_ID_CONFIG, appId);
         props.put(StreamsConfig.producerPrefix(ProducerConfig.RETRIES_CONFIG), 10);
         props.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass());
         props.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass());
@@ -56,5 +58,13 @@ public class KafkaStreamConfig {
         props.put(StreamsConfig.SEND_BUFFER_CONFIG, 3*MAX_MESSAGE_SIZE);
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, Topology.AutoOffsetReset.EARLIEST.name().toLowerCase());
         return new KafkaStreamsConfiguration(props);
+    }
+
+    /** Kafka Streams 的 application.id/client.id 仅允许 [a-zA-Z0-9._-]，其余字符替换为 _ */
+    private static String sanitize(String value) {
+        if (value == null || value.isEmpty()) {
+            return "xftt";
+        }
+        return value.replaceAll("[^a-zA-Z0-9._-]", "_");
     }
 }

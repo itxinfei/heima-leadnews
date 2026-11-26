@@ -27,12 +27,19 @@ public class KafkaStreamListenerFactory implements InitializingBean {
     @Override
     public void afterPropertiesSet() {
         Map<String, KafkaStreamListener> map = defaultListableBeanFactory.getBeansOfType(KafkaStreamListener.class);
+        logger.warn("kafka stream listener scan size={}", map.size());
+        if (map.isEmpty()) {
+            logger.error("no KafkaStreamListener bean found, kafka streams will not work");
+            return;
+        }
+        StreamsBuilder streamsBuilder = defaultListableBeanFactory.getBean(StreamsBuilder.class);
         for (String key : map.keySet()) {
             KafkaStreamListener k = map.get(key);
-            KafkaStreamProcessor processor = new KafkaStreamProcessor(defaultListableBeanFactory.getBean(StreamsBuilder.class),k);
+            KafkaStreamProcessor processor = new KafkaStreamProcessor(streamsBuilder,k);
             String beanName = k.getClass().getSimpleName()+"AutoProcessor" ;
             defaultListableBeanFactory.registerSingleton(beanName,processor.doAction());
-            logger.info("add kafka stream auto listener [{}]",beanName);
+            logger.warn("add kafka stream auto listener [{}] consume=[{}] send=[{}]",
+                    beanName, k.listenerTopic(), k.sendTopic());
         }
     }
 
