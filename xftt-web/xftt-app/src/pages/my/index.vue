@@ -1,5 +1,5 @@
 <template>
-  <page-wrap title="我的">
+  <page-wrap title="我的" :show-back="false">
     <view class="header" @click="goProfile">
       <view class="avatar">
         <image v-if="user?.image" :src="user.image" />

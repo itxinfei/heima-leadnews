@@ -1,5 +1,5 @@
 <template>
-  <page-wrap title="资讯">
+  <page-wrap title="资讯" :show-back="false">
     <view class="channel-row">
       <scroll-view scroll-x class="channels">
         <text

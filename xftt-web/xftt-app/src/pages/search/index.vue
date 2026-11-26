@@ -131,7 +131,8 @@ loadHot()
 </script>
 
 <template>
-  <view class="search">
+  <page-wrap title="搜索">
+    <view class="search">
     <view class="search-input-bar">
       <input
         class="search-input"
@@ -200,7 +201,8 @@ loadHot()
         </view>
       </view>
     </template>
-  </view>
+    </view>
+  </page-wrap>
 </template>
 
 <style lang="scss" scoped>

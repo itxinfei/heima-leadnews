@@ -96,7 +96,6 @@ function formatTime(time?: string): string {
 onLoad((query) => {
   const raw = query?.type as ListType | undefined
   type.value = raw === 'fans' || raw === 'collections' ? raw : 'follows'
-  uni.setNavigationBarTitle({ title: pageTitle.value })
   loadRows(true)
 })
 
@@ -114,6 +113,7 @@ onReachBottom(() => {
 </script>
 
 <template>
+  <page-wrap :title="pageTitle" show-back>
   <view class="user-list">
     <!-- 关注 -->
     <template v-if="type === 'follows'">
@@ -163,6 +163,7 @@ onReachBottom(() => {
       <text>— 没有更多了 —</text>
     </view>
   </view>
+  </page-wrap>
 </template>
 
 <style lang="scss" scoped>

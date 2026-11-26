@@ -27,7 +27,8 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <view class="login">
+  <page-wrap title="登录">
+    <view class="login">
     <!-- 今日头条式红色顶栏 Logo -->
     <view class="login-brand">
       <view class="login-logo">心飞头条</view>
@@ -45,7 +46,8 @@ async function handleSubmit(): Promise<void> {
       </button>
       <text class="login-tip">登录即代表同意《用户协议》和《隐私政策》</text>
     </view>
-  </view>
+    </view>
+  </page-wrap>
 </template>
 
 <style lang="scss" scoped>
