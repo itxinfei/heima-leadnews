@@ -7,6 +7,8 @@ export interface CommentItem {
   authorName: string
   content: string
   likes: number
+  /** 当前用户是否已赞：后端未返回时按 false 处理 */
+  liked?: boolean
   reply: number
   createdTime: string
 }
@@ -57,6 +59,7 @@ function mapComment(raw: RawComment): CommentItem {
     authorName: raw.author_name ?? '',
     content: raw.content ?? '',
     likes: raw.likes ?? 0,
+    liked: false,
     reply: raw.reply ?? 0,
     createdTime: raw.created_time ?? '',
   }

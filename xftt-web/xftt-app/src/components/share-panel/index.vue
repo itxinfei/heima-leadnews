@@ -8,6 +8,7 @@
           v-for="ch in channels"
           :key="ch.key"
           class="cell"
+          hover-class="cell--hover"
           @click="pick(ch)"
         >
           <text class="cell-label">{{ ch.label }}</text>
@@ -89,7 +90,7 @@ function pick(ch: { key: string; label: string }): void {
   right: 0;
   top: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--mask);
   z-index: 99;
 }
 .panel {
@@ -97,16 +98,18 @@ function pick(ch: { key: string; label: string }): void {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #fff;
-  border-radius: 12px 12px 0 0;
-  padding: 16px 12px 20px;
+  background: var(--surface-card);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-4) var(--space-3);
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-pop);
 }
 .panel-title {
   display: block;
   text-align: center;
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
 }
 .grid {
   display: flex;
@@ -115,20 +118,22 @@ function pick(ch: { key: string; label: string }): void {
 .cell {
   width: 20%;
   text-align: center;
-  padding: 8px 0;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
 }
+.cell--hover { opacity: 0.6; }
 .cell-label {
-  font-size: 13px;
-  color: #222;
+  font-size: var(--font-body);
+  color: var(--text-title);
 }
 .cancel {
-  margin-top: 10px;
-  height: 40px;
-  line-height: 40px;
+  margin-top: var(--space-4);
+  height: 88rpx;
+  line-height: 88rpx;
   text-align: center;
-  font-size: 14px;
-  color: #666;
-  background: #f5f5f5;
-  border-radius: 20px;
+  font-size: var(--font-title);
+  color: var(--text-inverse);
+  background: var(--brand);
+  border-radius: var(--radius-pill);
 }
 </style>

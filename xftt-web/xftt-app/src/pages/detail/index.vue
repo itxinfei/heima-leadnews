@@ -32,9 +32,19 @@
       </view>
     </view>
 
-    <view v-if="loading" class="empty">加载中…</view>
-    <view v-else-if="errorMsg" class="empty">{{ errorMsg }}</view>
-    <view v-else-if="!article" class="empty">文章不存在或已下架</view>
+    <view v-if="loading" class="state">
+      <view class="state-spinner"></view>
+      <text class="state-text">加载中…</text>
+    </view>
+    <view v-else-if="errorMsg" class="state">
+      <view class="state-icon"></view>
+      <text class="state-text">{{ errorMsg }}</text>
+      <view class="state-retry" hover-class="state-retry--hover" @click="retry">重试</view>
+    </view>
+    <view v-else-if="!article" class="state">
+      <view class="state-icon"></view>
+      <text class="state-text">文章不存在或已下架</text>
+    </view>
 
     <!-- 互动栏：点击写操作按钮时先登录校验（APP-F06/F07） -->
     <view class="bar">
@@ -43,9 +53,10 @@
         :key="btn.key"
         class="action"
         :class="{ active: btn.active }"
+        hover-class="action--hover"
         @click="onAction(btn.key)"
       >
-        <text class="icon">{{ btn.icon }}</text>
+        <app-icon class="icon" :name="btn.name" :active="btn.active" />
         <text class="label">{{ btn.label }}</text>
         <text v-if="btn.count !== ''" class="count">{{ btn.count }}</text>
       </view>
@@ -113,20 +124,20 @@ const htmlContent = computed(() => {
 const actions = computed(() => [
   {
     key: 'like',
-    icon: (article.value?.islike ? '★' : '☆'),
+    name: 'like' as const,
     label: '点赞',
     count: article.value?.likes ?? 0,
     active: !!article.value?.islike,
   },
   {
     key: 'collect',
-    icon: (article.value?.iscollection ? '■' : '□'),
+    name: 'star' as const,
     label: '收藏',
     count: article.value?.collection ?? 0,
     active: !!article.value?.iscollection,
   },
-  { key: 'comment', icon: '💬', label: '评论', count: article.value?.comment ?? 0, active: false },
-  { key: 'share', icon: '↗', label: '分享', count: '', active: false },
+  { key: 'comment', name: 'comment' as const, label: '评论', count: article.value?.comment ?? 0, active: false },
+  { key: 'share', name: 'share' as const, label: '分享', count: '', active: false },
 ])
 
 /** APP-F20：分享链接（H5 用当前站点地址，其他端用页面路由） */
@@ -170,6 +181,11 @@ async function load(): Promise<void> {
   } finally {
     loading.value = false
   }
+}
+
+/** 错误态「重试」 */
+function retry(): void {
+  load()
 }
 
 function onAction(key: string): void {
@@ -223,28 +239,183 @@ load()
 </script>
 
 <style scoped>
-.author-row { display: flex; align-items: center; padding: 8px 0 14px; }
-.avatar { width: 36px; height: 36px; border-radius: 18px; background: #f2f3f5; margin-right: 10px; }
-.meta { display: flex; flex-direction: column; }
-.name { font-size: 14px; color: #222; font-weight: 600; }
-.sub { font-size: 11px; color: #999; margin-top: 2px; }
+/* 内容容器：白底卡片 */
+.detail-body {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  background: var(--surface-card);
+}
 
-.title { display: block; font-size: 20px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
-.content { display: block; font-size: 15px; color: #333; line-height: 1.7; white-space: pre-wrap; }
-.empty { text-align: center; color: #999; padding: 80px 0; font-size: 14px; }
+/* 作者行 */
+.author-row {
+  display: flex;
+  align-items: center;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+.avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  margin-right: var(--space-3);
+}
+.meta { display: flex; flex-direction: column; min-width: 0; }
+.name {
+  font-size: var(--font-body);
+  color: var(--text-title);
+  font-weight: var(--weight-semibold);
+}
+.sub {
+  margin-top: var(--space-1);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
 
-.related { margin-top: 24px; border-top: 1px solid #eee; padding-top: 12px; }
-.related-title { font-size: 15px; font-weight: 600; color: #222; margin-bottom: 8px; }
-.related-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
-.related-info { display: flex; flex-direction: column; flex: 1; margin-right: 10px; }
-.related-name { font-size: 14px; color: #222; lines: 2; text-overflow: ellipsis; }
-.related-sub { font-size: 11px; color: #999; margin-top: 4px; }
-.related-cover { width: 92px; height: 62px; border-radius: 4px; background: #f2f3f5; }
+/* 标题与正文 */
+.title {
+  display: block;
+  margin-bottom: var(--space-4);
+  font-size: var(--font-strong);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  color: var(--text-title);
+}
+.content {
+  display: block;
+  font-size: var(--font-body);
+  line-height: 1.7;
+  color: var(--text-body);
+  white-space: pre-wrap;
+}
 
-.bar { display: flex; border-top: 1px solid #eee; padding-top: 8px; margin-top: 18px; }
-.action { flex: 1; text-align: center; }
-.action .icon { font-size: 20px; }
-.action .label { display: block; font-size: 12px; color: #666; margin-top: 2px; }
-.action .count { display: block; font-size: 11px; color: #999; }
-.action.active .icon { color: #ff6b35; }
+/* 相关阅读 */
+.related {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-color: var(--line);
+}
+.related-title {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  color: var(--text-title);
+}
+.related-item {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+}
+.related-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  margin-right: var(--space-4);
+}
+.related-name {
+  font-size: var(--font-body);
+  color: var(--text-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.related-sub {
+  margin-top: var(--space-2);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.related-cover {
+  width: 184rpx;
+  height: 124rpx;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  flex-shrink: 0;
+}
+
+/* 互动栏 */
+.bar {
+  display: flex;
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-color: var(--line);
+}
+.action {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.action--hover { opacity: 0.6; }
+.action .icon {
+  width: 48rpx;
+  height: 48rpx;
+}
+.action .label {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-caption);
+  color: var(--text-body);
+}
+.action .count {
+  display: block;
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.action.active .label,
+.action.active .count { color: var(--brand); }
+
+/* 加载 / 空态 / 错误态 */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}
+.state-text {
+  margin-top: var(--space-4);
+  font-size: var(--font-body);
+  color: var(--text-secondary);
+}
+.state-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--surface-muted);
+}
+.state-spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  border-width: 4rpx;
+  border-style: solid;
+  border-color: var(--line);
+  border-top-color: var(--brand);
+  animation: state-spin 0.8s linear infinite;
+}
+@keyframes state-spin {
+  to { transform: rotate(360deg); }
+}
+.state-retry {
+  margin-top: var(--space-5);
+  padding-left: var(--space-8);
+  padding-right: var(--space-8);
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-body);
+  color: var(--brand);
+  background: var(--brand-subtle);
+}
+.state-retry--hover { opacity: 0.6; }
 </style>

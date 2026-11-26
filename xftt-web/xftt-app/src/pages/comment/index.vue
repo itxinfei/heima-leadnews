@@ -1,8 +1,19 @@
 <template>
   <page-wrap :title="`评论${comments.length ? ` (${comments.length})` : ''}`" show-back>
-    <view v-if="errorMsg" class="state">{{ errorMsg }}</view>
-    <view v-else-if="loading && !comments.length" class="state">加载中…</view>
-    <view v-else-if="!comments.length" class="state">还没有评论，来抢沙发</view>
+    <view class="page">
+    <view v-if="errorMsg" class="state">
+      <view class="state-icon"></view>
+      <text class="state-text">{{ errorMsg }}</text>
+      <view class="state-retry" hover-class="state-retry--hover" @click="retry">重试</view>
+    </view>
+    <view v-else-if="loading && !comments.length" class="state">
+      <view class="state-spinner"></view>
+      <text class="state-text">加载中…</text>
+    </view>
+    <view v-else-if="!comments.length" class="state">
+      <view class="state-icon"></view>
+      <text class="state-text">还没有评论，来抢沙发</text>
+    </view>
 
     <view v-for="item in comments" :key="item.id" class="comment">
       <view class="head">
@@ -15,9 +26,15 @@
       <text class="content">{{ item.content }}</text>
 
       <view class="actions">
-        <text class="action" @click="handleLike(item)">👍 {{ item.likes || 0 }}</text>
-        <text class="action" @click="toggleReplies(item)">💬 {{ item.reply || 0 }}</text>
-        <text class="action" @click="startReply(item)">回复</text>
+        <view class="action" hover-class="action--hover" @click="handleLike(item)">
+          <app-icon name="like" :active="!!item.liked" />
+          <text class="action-text">{{ item.likes || 0 }}</text>
+        </view>
+        <view class="action" hover-class="action--hover" @click="toggleReplies(item)">
+          <app-icon name="comment" />
+          <text class="action-text">{{ item.reply || 0 }}</text>
+        </view>
+        <view class="action action--text" hover-class="action--hover" @click="startReply(item)">回复</view>
       </view>
 
       <view v-if="isRepliesOpen(item.id)" class="replies">
@@ -39,6 +56,7 @@
       />
       <text v-if="replyTarget" class="cancel" @click="cancelReply">取消回复</text>
       <button class="send" :disabled="!content.trim() || submitting" @click="send">发送</button>
+    </view>
     </view>
   </page-wrap>
 </template>
@@ -102,6 +120,11 @@ async function loadComments(): Promise<void> {
   }
 }
 
+/** 错误态「重试」 */
+function retry(): void {
+  loadComments()
+}
+
 function isRepliesOpen(id: number | string): boolean {
   return openReplies.value.has(String(id))
 }
@@ -131,6 +154,7 @@ async function handleLike(item: CommentItem): Promise<void> {
   item.likes = (item.likes || 0) + 1
   try {
     await likeComment(item.id)
+    item.liked = true
   } catch {
     item.likes = Math.max(0, (item.likes || 0) - 1)
   }
@@ -193,24 +217,164 @@ onLoad((options?: Record<string, string | undefined>) => {
 </script>
 
 <style scoped>
-.state { padding: 40px 16px; text-align: center; color: #999; font-size: 14px; }
-.comment { background: #fff; padding: 14px 16px; margin-bottom: 8px; }
+/* 内容区：底部留给固定输入条 */
+.page {
+  padding-bottom: calc(var(--composer-height) + env(safe-area-inset-bottom));
+  background: var(--surface-page);
+}
+
+.comment {
+  background: var(--surface-card);
+  padding: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-2);
+}
 .head { display: flex; align-items: center; }
-.avatar { width: 32px; height: 32px; border-radius: 50%; background: #ED4040; color: #fff; font-size: 14px; text-align: center; line-height: 32px; }
-.meta { margin-left: 10px; }
-.name { display: block; font-size: 14px; color: #333; }
-.time { display: block; font-size: 11px; color: #999; margin-top: 2px; }
-.content { display: block; font-size: 15px; color: #222; margin: 10px 0; line-height: 1.6; }
-.actions { display: flex; gap: 16px; }
-.action { font-size: 12px; color: #666; }
-.replies { margin-top: 10px; padding: 8px 10px; background: #f7f7f7; border-radius: 6px; }
-.reply { font-size: 13px; line-height: 1.8; }
-.reply-name { color: #ED4040; }
-.reply-content { color: #333; }
-.reply-empty { font-size: 12px; color: #999; }
-.composer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; background: #fff; border-top: 1px solid #eee; padding: 8px 12px; }
-.input { flex: 1; height: 34px; background: #f5f5f5; border-radius: 17px; padding: 0 12px; font-size: 14px; }
-.send { margin-left: 8px; background: #ED4040; color: #fff; font-size: 13px; border-radius: 17px; height: 34px; line-height: 34px; padding: 0 16px; }
-.send[disabled] { opacity: 0.5; }
-.cancel { margin-left: 8px; font-size: 12px; color: #999; }
+.avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--surface-brand);
+  color: var(--brand);
+  font-size: var(--font-body);
+  text-align: center;
+  line-height: 64rpx;
+  flex-shrink: 0;
+}
+.meta { margin-left: var(--space-3); min-width: 0; }
+.name {
+  display: block;
+  font-size: var(--font-body);
+  color: var(--text-title);
+  font-weight: var(--weight-medium);
+}
+.time {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.content {
+  display: block;
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: var(--font-body);
+  color: var(--text-title);
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.action--hover { opacity: 0.6; }
+
+/* 回复区 */
+.replies {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-muted);
+  border-radius: var(--radius-md);
+}
+.reply { font-size: var(--font-body); line-height: 1.8; }
+.reply-name { color: var(--brand); }
+.reply-content { color: var(--text-title); }
+.reply-empty { font-size: var(--font-caption); color: var(--text-placeholder); }
+
+/* 底部输入条 */
+.composer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface-card);
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-color: var(--line);
+  height: var(--composer-height);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+}
+.input {
+  flex: 1;
+  height: 72rpx;
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+  background: var(--surface-muted);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-body);
+}
+.send {
+  height: 72rpx;
+  line-height: 72rpx;
+  padding-left: var(--space-5);
+  padding-right: var(--space-5);
+  background: var(--brand);
+  color: var(--text-inverse);
+  font-size: var(--font-body);
+  border-radius: var(--radius-pill);
+}
+.send[disabled] { opacity: 0.4; }
+.cancel {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+
+/* 加载 / 空态 / 错误态 */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}
+.state-text {
+  margin-top: var(--space-4);
+  font-size: var(--font-body);
+  color: var(--text-secondary);
+}
+.state-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--surface-muted);
+}
+.state-spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  border-width: 4rpx;
+  border-style: solid;
+  border-color: var(--line);
+  border-top-color: var(--brand);
+  animation: state-spin 0.8s linear infinite;
+}
+@keyframes state-spin {
+  to { transform: rotate(360deg); }
+}
+.state-retry {
+  margin-top: var(--space-5);
+  padding-left: var(--space-8);
+  padding-right: var(--space-8);
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-body);
+  color: var(--brand);
+  background: var(--brand-subtle);
+}
+.state-retry--hover { opacity: 0.6; }
 </style>
