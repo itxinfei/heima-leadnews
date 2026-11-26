@@ -1,5 +1,5 @@
 import request from '../utils/request'
-import type { AuthUserItem, ChannelItem, PageResult, SensitiveItem, UserItem } from '../types/api'
+import type { AuthUserItem, ChannelItem, MenuItem, PageResult, RoleItem, SensitiveItem, UserItem } from '../types/api'
 
 // 管理端通用 CRUD 统一走 /api/v1/admin/common（CommonDto）
 // 关键字段（见后端 CommonDto / CommonServiceImpl）：
@@ -120,4 +120,56 @@ export async function reviewAuth(id: number, status: 2 | 3, msg?: string): Promi
   const body: Record<string, unknown> = { id, status }
   if (msg) body.msg = msg
   await request.post('/api/v1/admin/user/auth/review', body)
+}
+
+// ---------- 菜单 / 角色 / 授权（AD-F10） ----------
+
+// 菜单/角色走专用接口（通用 CRUD 的带条件查询在当前环境不可用）
+
+export async function getMenuList(): Promise<MenuItem[]> {
+  return (await request.get('/api/v1/admin/menu/list')) as MenuItem[]
+}
+
+export async function saveMenu(payload: {
+  id?: number | string
+  name: string
+  code: string
+  parent_id: number | string | null
+}): Promise<void> {
+  await request.post('/api/v1/admin/menu/save', payload)
+}
+
+export async function deleteMenu(id: number | string): Promise<void> {
+  await request.post('/api/v1/admin/menu/delete', { id })
+}
+
+export async function getRoleList(): Promise<RoleItem[]> {
+  return (await request.get('/api/v1/admin/role/list')) as RoleItem[]
+}
+
+export async function saveRole(payload: {
+  id?: number | string
+  name: string
+  description: string
+  /** 后端 Boolean 字段，回显 true/false，提交 1/0 或 true/false 均可 */
+  is_enable: number | boolean
+}): Promise<void> {
+  await request.post('/api/v1/admin/role/save', payload)
+}
+
+export async function deleteRole(id: number | string): Promise<void> {
+  await request.post('/api/v1/admin/role/delete', { id })
+}
+
+/** 查询角色已授权的菜单 id 列表 */
+/** 查询角色已授权的菜单 id 列表（入参支持密文串或明文数字） */
+export async function getRoleAuth(roleId: number | string): Promise<Array<number | string>> {
+  return (await request.get('/api/v1/admin/role/auth/list', { params: { role_id: roleId } })) as Array<
+    number | string
+  >
+}
+
+/** 覆盖式保存角色菜单授权（entryIds 允许密文串，后端统一解密） */
+export async function saveRoleAuth(roleId: number | string, entryIds: Array<number | string>): Promise<void> {
+  await request.post('/api/v1/admin/role/auth/save', { roleId, entryIds })
 }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xftt.model.mappers.admin.AdRoleAuthMapper">
+
+	<select id="selectEntryIds" resultType="java.lang.Integer">
+		select entry_id from ad_role_auth
+		where role_id = #{roleId} and type = #{type}
+	</select>
+
+	<select id="selectMaxId" resultType="java.lang.Integer">
+		select ifnull(max(id), 0) from ad_role_auth
+	</select>
+
+	<delete id="deleteByRoleIdAndType">
+		delete from ad_role_auth where role_id = #{roleId} and type = #{type}
+	</delete>
+
+	<insert id="batchInsert">
+		insert into ad_role_auth (id, role_id, type, entry_id, created_time) values
+		<foreach collection="records" item="record" separator=",">
+			(#{record.id}, #{record.roleId}, #{record.type}, #{record.entryId}, #{record.createdTime})
+		</foreach>
+	</insert>
+</mapper>

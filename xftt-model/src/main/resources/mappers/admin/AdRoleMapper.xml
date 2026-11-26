@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xftt.model.mappers.admin.AdRoleMapper">
+
+	<resultMap id="BaseResultMap" type="com.xftt.model.admin.pojos.AdRole">
+		<id column="id" property="id"/>
+		<result column="name" property="name"/>
+		<result column="description" property="description"/>
+		<result column="is_enable" property="isEnable"/>
+		<result column="created_time" property="createdTime"/>
+	</resultMap>
+	<sql id="Base_Column_List">
+		id, name, description, is_enable, created_time
+	</sql>
+
+	<select id="selectAll" resultMap="BaseResultMap">
+		select <include refid="Base_Column_List"/> from ad_role order by id asc
+	</select>
+
+	<select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+		select <include refid="Base_Column_List"/> from ad_role where id = #{id}
+	</select>
+
+	<select id="selectMaxId" resultType="java.lang.Integer">
+		select ifnull(max(id), 0) from ad_role
+	</select>
+
+	<insert id="insertSelective" parameterType="com.xftt.model.admin.pojos.AdRole">
+		insert into ad_role
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="id != null">id,</if>
+			<if test="name != null">name,</if>
+			<if test="description != null">description,</if>
+			<if test="isEnable != null">is_enable,</if>
+			<if test="createdTime != null">created_time,</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="id != null">#{id},</if>
+			<if test="name != null">#{name},</if>
+			<if test="description != null">#{description},</if>
+			<if test="isEnable != null">#{isEnable},</if>
+			<if test="createdTime != null">#{createdTime},</if>
+		</trim>
+	</insert>
+
+	<update id="updateByPrimaryKeySelective" parameterType="com.xftt.model.admin.pojos.AdRole">
+		update ad_role
+		<!-- 保存接口始终携带完整字段，直接覆盖 -->
+		<set>
+			name = #{name},
+			description = #{description},
+			is_enable = #{isEnable},
+		</set>
+		where id = #{id}
+	</update>
+
+	<delete id="deleteById" parameterType="java.lang.Integer">
+		delete from ad_role where id = #{id}
+	</delete>
+
+	<delete id="deleteAuthByRoleId" parameterType="java.lang.Integer">
+		delete from ad_role_auth where role_id = #{roleId}
+	</delete>
+
+	<delete id="deleteUserRolesByRoleId" parameterType="java.lang.Integer">
+		delete from ad_user_role where role_id = #{roleId}
+	</delete>
+
+	<select id="countUserRoles" resultType="java.lang.Integer" parameterType="java.lang.Integer">
+		select count(*) from ad_user_role where role_id = #{roleId}
+	</select>
+</mapper>

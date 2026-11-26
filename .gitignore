@@ -68,3 +68,13 @@ bak.sql
 # 本地一次性调试脚本（含硬编码库口令，不入库）
 deploy/docker/scripts/_*.sh
 
+# AI 工具本地配置目录（不入库）
+.cursor/
+.trae/
+
+# 规则镜像产物（真源在 ~/.aiglobal，由 sync-rules.ps1 分发，不入库）
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+
+

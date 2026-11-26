@@ -14,6 +14,8 @@ const router = createRouter({
         { path: 'sensitive', component: () => import('../views/sensitive/index.vue') },
         { path: 'review', component: () => import('../views/review/index.vue') },
         { path: 'auth', component: () => import('../views/auth/index.vue') },
+        { path: 'menus', component: () => import('../views/menu/index.vue') },
+        { path: 'roles', component: () => import('../views/role/index.vue') },
       ],
     },
   ],

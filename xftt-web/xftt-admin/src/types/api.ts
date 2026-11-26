@@ -83,6 +83,27 @@ export interface ReviewItem {
   articleId?: number | null
 }
 
+/**
+ * 菜单（ad_menu）。id 按全局 IdEncrypt 契约输出密文串，保存时原样回传即可解密
+ */
+export interface MenuItem {
+  id: number | string
+  name: string
+  code: string
+  parent_id: number | string | null
+  created_time?: string
+}
+
+/** 角色（ad_role） */
+export interface RoleItem {
+  id: number | string
+  name: string
+  description: string
+  /** 启用 / 禁用（后端 Boolean 输出 true/false） */
+  is_enable: boolean
+  created_time?: string
+}
+
 /** 审核列表查询参数 */
 export interface ReviewPageQuery {
   page: number
