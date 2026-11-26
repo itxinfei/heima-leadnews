@@ -1,26 +1,31 @@
 <template>
-  <page-wrap title="编辑资料" show-back>
+  <page-wrap title="编辑资料">
     <view class="form">
       <view class="field">
         <text class="label">昵称</text>
-        <input v-model="name" class="input" placeholder="请输入昵称" maxlength="20" />
+        <input v-model="name" class="input" placeholder="请输入昵称" placeholder-class="placeholder" maxlength="20" />
       </view>
 
       <view class="field">
         <text class="label">头像URL</text>
-        <input v-model="image" class="input" placeholder="选填，粘贴图片地址" />
+        <input v-model="image" class="input" placeholder="选填，粘贴图片地址" placeholder-class="placeholder" />
       </view>
 
       <view class="field">
         <text class="label">性别</text>
         <view class="sex">
-          <text class="option" :class="{ active: sex === 1 }" @click="sex = 1">男</text>
-          <text class="option" :class="{ active: sex === 2 }" @click="sex = 2">女</text>
-          <text class="option" :class="{ active: sex === 0 }" @click="sex = 0">保密</text>
+          <text
+            v-for="opt in sexOptions"
+            :key="opt.value"
+            class="option"
+            :class="{ 'option--active': sex === opt.value }"
+            hover-class="cell--hover"
+            @click="sex = opt.value"
+          >{{ opt.label }}</text>
         </view>
       </view>
 
-      <button class="save" :disabled="saving || !name" @click="save">保存</button>
+      <button class="btn" :disabled="saving || !name" @click="save">保存</button>
       <text v-if="errorMsg" class="error">{{ errorMsg }}</text>
     </view>
   </page-wrap>
@@ -38,6 +43,12 @@ const image = ref('')
 const sex = ref(0)
 const saving = ref(false)
 const errorMsg = ref('')
+
+const sexOptions = [
+  { label: '男', value: 1 },
+  { label: '女', value: 2 },
+  { label: '保密', value: 0 },
+]
 
 const canSave = computed(() => !!name.value.trim() && !saving.value)
 
@@ -75,14 +86,73 @@ onShow(load)
 </script>
 
 <style scoped>
-.form { padding: 16px; }
-.field { display: flex; align-items: center; background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-.label { width: 72px; font-size: 14px; color: #333; }
-.input { flex: 1; font-size: 14px; }
-.sex { display: flex; }
-.option { padding: 4px 14px; border: 1px solid #ddd; border-radius: 16px; font-size: 13px; color: #666; margin-right: 10px; }
-.option.active { color: #ff6b35; border-color: #ff6b35; }
-.save { margin-top: 20px; background: #ED4040; color: #fff; border-radius: 22px; font-size: 15px; }
-.save[disabled] { opacity: 0.5; }
-.error { display: block; color: #e4393c; font-size: 12px; margin-top: 12px; text-align: center; }
+.form {
+  padding: var(--space-6);
+}
+.field {
+  display: flex;
+  align-items: center;
+  min-height: 96rpx;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.label {
+  width: 120rpx;
+  font-size: var(--font-body);
+  color: var(--text-body);
+}
+.input {
+  flex: 1;
+  font-size: var(--font-body);
+  color: var(--text-title);
+}
+.placeholder {
+  color: var(--text-placeholder);
+}
+.sex {
+  display: flex;
+  gap: var(--space-3);
+}
+.option {
+  height: 56rpx;
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: var(--line);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-caption);
+  line-height: 52rpx;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.option--active {
+  border-color: var(--brand);
+  background: var(--surface-brand);
+  color: var(--brand);
+}
+.btn {
+  margin-top: var(--space-6);
+  height: 88rpx;
+  line-height: 88rpx;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  font-size: var(--font-body);
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-inverse);
+}
+.btn[disabled] {
+  opacity: 0.5;
+}
+.error {
+  display: block;
+  margin-top: var(--space-4);
+  text-align: center;
+  font-size: var(--font-caption);
+  color: var(--danger);
+}
 </style>

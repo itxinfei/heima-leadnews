@@ -19,6 +19,7 @@ const size = 10
 const total = ref(0)
 const loading = ref(false)
 const loaded = ref(false)
+const loadFailed = ref(false)
 
 const followRows = ref<UserFollowItem[]>([])
 const fanRows = ref<UserFanItem[]>([])
@@ -60,6 +61,7 @@ async function loadRows(reset: boolean): Promise<void> {
   if (!reset && loaded.value && !hasMore()) return
 
   loading.value = true
+  loadFailed.value = false
   const targetPage = reset ? 1 : page.value
   try {
     if (type.value === 'follows') {
@@ -78,10 +80,15 @@ async function loadRows(reset: boolean): Promise<void> {
     page.value = targetPage + 1
     loaded.value = true
   } catch {
-    // 加载失败保留已有数据，空态由 rows 长度判断
+    // 首次加载失败给重试入口；翻页失败保留已有数据
+    if (reset) loadFailed.value = true
   } finally {
     loading.value = false
   }
+}
+
+function retry(): void {
+  loadRows(true)
 }
 
 function onItemTap(item: CollectionItem): void {
@@ -128,136 +135,212 @@ onReachBottom(() => {
 
 <template>
   <page-wrap :title="pageTitle" show-back>
-  <view class="user-list">
-    <!-- 关注 -->
-    <template v-if="type === 'follows'">
-      <view v-for="item in followRows" :key="item.id" class="row">
-        <view class="row-avatar">{{ (item.followName || '友').slice(0, 1) }}</view>
-        <view class="row-body">
-          <text class="row-name">{{ item.followName || '头条用户' }}</text>
-          <text class="row-time">{{ formatTime(item.createdTime) }}</text>
+    <view class="list">
+      <!-- 关注 -->
+      <template v-if="type === 'follows'">
+        <view
+          v-for="item in followRows"
+          :key="item.id"
+          class="row"
+          hover-class="cell--hover"
+        >
+          <view class="avatar">{{ (item.followName || '友').slice(0, 1) }}</view>
+          <view class="row-body">
+            <text class="row-name ellipsis">{{ item.followName || '头条用户' }}</text>
+            <text class="row-time">{{ formatTime(item.createdTime) }}</text>
+          </view>
         </view>
-      </view>
-    </template>
+      </template>
 
-    <!-- 粉丝 -->
-    <template v-else-if="type === 'fans'">
-      <view v-for="item in fanRows" :key="item.id" class="row">
-        <view class="row-avatar">{{ (item.fansName || '粉').slice(0, 1) }}</view>
-        <view class="row-body">
-          <text class="row-name">{{ item.fansName || '头条用户' }}</text>
-          <text class="row-time">{{ formatTime(item.createdTime) }}</text>
+      <!-- 粉丝 -->
+      <template v-else-if="type === 'fans'">
+        <view
+          v-for="item in fanRows"
+          :key="item.id"
+          class="row"
+          hover-class="cell--hover"
+        >
+          <view class="avatar">{{ (item.fansName || '粉').slice(0, 1) }}</view>
+          <view class="row-body">
+            <text class="row-name ellipsis">{{ item.fansName || '头条用户' }}</text>
+            <text class="row-time">{{ formatTime(item.createdTime) }}</text>
+          </view>
         </view>
-      </view>
-    </template>
+      </template>
 
-    <!-- 收藏：文章卡片 -->
-    <template v-else>
-      <view
-        v-for="item in collectionRows"
-        :key="`${item.articleId}-${item.collectionTime}`"
-        class="collection-card"
-        @tap="onItemTap(item)"
-      >
-        <view class="collection-card-body">
-          <text class="collection-title">{{ item.title || '文章已删除' }}</text>
-          <text class="collection-meta">
-            {{ item.authorName || '心飞头条' }} · {{ formatTime(item.collectionTime) }}
-          </text>
+      <!-- 收藏：文章卡片 -->
+      <template v-else>
+        <view
+          v-for="item in collectionRows"
+          :key="`${item.articleId}-${item.collectionTime}`"
+          class="card"
+          hover-class="cell--hover"
+          @tap="onItemTap(item)"
+        >
+          <view class="card-body">
+            <text class="card-title ellipsis-2">{{ item.title || '文章已删除' }}</text>
+            <text class="card-meta">
+              {{ item.authorName || '心飞头条' }} · {{ formatTime(item.collectionTime) }}
+            </text>
+          </view>
+          <image v-if="coverOf(item.images)" class="card-cover" :src="coverOf(item.images)" mode="aspectFill" />
         </view>
-        <image v-if="coverOf(item.images)" class="collection-cover" :src="coverOf(item.images)" mode="aspectFill" />
-      </view>
-    </template>
+      </template>
 
-    <view v-if="loaded && currentRowsLength === 0" class="empty">
-      <text>{{ emptyTexts[type] }}</text>
+      <!-- 状态：加载中 / 失败重试 / 空 / 到底 -->
+      <view v-if="loading && currentRowsLength === 0" class="state">
+        <view class="state-spinner"></view>
+      </view>
+      <view v-else-if="loadFailed && currentRowsLength === 0" class="state">
+        <text class="state-title">加载失败，请稍后重试</text>
+        <text class="state-sub">网络异常，点击下方按钮重试</text>
+        <view class="state-retry" hover-class="state-retry--hover" @click="retry">重试</view>
+      </view>
+      <view v-else-if="loaded && currentRowsLength === 0" class="state">
+        <text class="state-title">{{ emptyTexts[type] }}</text>
+      </view>
+      <view v-else-if="loaded && !hasMore() && currentRowsLength > 0" class="state state--foot">
+        <text class="state-sub">— 没有更多了 —</text>
+      </view>
     </view>
-    <view v-if="loading" class="loading"><text>加载中...</text></view>
-    <view v-else-if="loaded && !hasMore() && currentRowsLength > 0" class="loading">
-      <text>— 没有更多了 —</text>
-    </view>
-  </view>
   </page-wrap>
 </template>
 
 <style lang="scss" scoped>
-.user-list {
+.list {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  padding-bottom: var(--space-6);
+  background-color: var(--surface-page);
 }
+
+/* 用户行：高 112rpx，白底 + 1px 分隔线 */
 .row {
   display: flex;
   align-items: center;
-  padding: 28rpx 32rpx;
-  background-color: #ffffff;
-  border-bottom: 1rpx solid #f2f2f2;
+  min-height: 112rpx;
+  padding: 0 var(--space-6);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+  background-color: var(--surface-card);
 }
-.row-avatar {
+.avatar {
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  background-color: #f0e6e6;
-  color: #ED4040;
-  font-size: 32rpx;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background-color: var(--surface-brand);
+  font-size: var(--font-title);
+  font-weight: 600;
+  text-align: center;
+  line-height: 80rpx;
+  color: var(--brand);
   flex-shrink: 0;
 }
 .row-body {
-  margin-left: 24rpx;
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--space-4);
 }
 .row-name {
   display: block;
-  font-size: 30rpx;
-  color: #222222;
+  font-size: var(--font-title);
+  color: var(--text-title);
 }
 .row-time {
   display: block;
-  margin-top: 10rpx;
-  font-size: 22rpx;
-  color: #bbbbbb;
+  margin-top: var(--space-2);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
 }
-.collection-card {
+
+/* 收藏卡片 */
+.card {
   display: flex;
   align-items: center;
-  padding: 28rpx 32rpx;
-  background-color: #ffffff;
-  border-bottom: 1rpx solid #f2f2f2;
+  padding: var(--space-5) var(--space-6);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+  background-color: var(--surface-card);
 }
-.collection-card-body {
+.card-body {
   flex: 1;
   min-width: 0;
 }
-.collection-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 30rpx;
-  color: #222222;
+.card-title {
+  font-size: var(--font-title);
   line-height: 1.45;
+  color: var(--text-title);
 }
-.collection-meta {
+.card-meta {
   display: block;
-  margin-top: 16rpx;
-  font-size: 22rpx;
-  color: #999999;
+  margin-top: var(--space-3);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
 }
-.collection-cover {
+.card-cover {
   width: 190rpx;
   height: 130rpx;
-  margin-left: 24rpx;
-  border-radius: 12rpx;
-  background-color: #f5f5f5;
+  margin-left: var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-muted);
   flex-shrink: 0;
 }
-.empty,
-.loading {
-  padding: 80rpx 0;
+
+/* 状态 */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}
+.state--foot {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+.state-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border-width: 6rpx;
+  border-style: solid;
+  border-color: var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.state-title {
+  font-size: var(--font-title);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.state-sub {
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-6);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+}
+.state--foot .state-sub {
+  margin: 0;
+}
+.state-retry {
+  height: 72rpx;
+  line-height: 72rpx;
+  padding-left: var(--space-10);
+  padding-right: var(--space-10);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-body);
+  font-weight: 500;
   text-align: center;
-  color: #bbbbbb;
-  font-size: 26rpx;
+  color: var(--brand);
+  background: var(--surface-brand);
+}
+.state-retry--hover {
+  opacity: 0.6;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

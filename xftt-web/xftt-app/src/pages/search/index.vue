@@ -314,10 +314,10 @@ loadHot()
   height: 72rpx;
   line-height: 72rpx;
   font-size: var(--font-body);
-  color: var(--text-primary);
+  color: var(--text-title);
 }
 .search-placeholder {
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 .search-cancel {
   font-size: var(--font-body);
@@ -348,7 +348,7 @@ loadHot()
 }
 .section-action {
   font-size: var(--font-caption);
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 
 /* 联想词 */
@@ -369,7 +369,7 @@ loadHot()
 .associate-text {
   flex: 1;
   font-size: var(--font-body);
-  color: var(--text-primary);
+  color: var(--text-title);
 }
 
 /* 标签胶囊 */
@@ -408,7 +408,7 @@ loadHot()
   font-size: var(--font-caption);
   font-weight: 600;
   text-align: center;
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 .tag-rank-no--top {
   color: var(--brand);
@@ -431,7 +431,7 @@ loadHot()
 }
 .result-meta {
   font-size: var(--font-caption);
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 
 /* 状态：加载中 / 失败 / 空 */
@@ -462,7 +462,7 @@ loadHot()
   margin-top: var(--space-2);
   margin-bottom: var(--space-6);
   font-size: var(--font-caption);
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 .state-retry {
   height: 72rpx;

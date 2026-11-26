@@ -91,7 +91,7 @@ async function handleSubmit(): Promise<void> {
   margin-top: var(--space-8);
   font-size: var(--font-caption);
   letter-spacing: 4rpx;
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 
 /* 表单 */
@@ -113,10 +113,10 @@ async function handleSubmit(): Promise<void> {
 .field-input {
   flex: 1;
   font-size: var(--font-body);
-  color: var(--text-primary);
+  color: var(--text-title);
 }
 .placeholder {
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 .btn {
   margin-top: var(--space-6);
@@ -138,6 +138,6 @@ async function handleSubmit(): Promise<void> {
   margin-top: var(--space-8);
   text-align: center;
   font-size: var(--font-caption);
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 </style>

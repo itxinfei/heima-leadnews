@@ -1,32 +1,32 @@
 <template>
-  <page-wrap title="实名认证" show-back>
-    <view v-if="status === 2" class="notice success">
-      <text class="title">已完成实名认证</text>
-      <text class="desc">你的账号已通过实名认证，可享受完整功能。</text>
+  <page-wrap title="实名认证">
+    <view v-if="status === 2" class="notice notice--success">
+      <text class="notice-title">已完成实名认证</text>
+      <text class="notice-desc">你的账号已通过实名认证，可享受完整功能。</text>
     </view>
 
-    <view v-else-if="status === 1" class="notice warning">
-      <text class="title">认证审核中</text>
-      <text class="desc">已提交申请，请耐心等待平台审核（通常 1 个工作日内）。</text>
+    <view v-else-if="status === 1" class="notice notice--warning">
+      <text class="notice-title">认证审核中</text>
+      <text class="notice-desc">已提交申请，请耐心等待平台审核（通常 1 个工作日内）。</text>
     </view>
 
     <view v-else class="form">
-      <view v-if="status === 3" class="notice danger">
-        <text class="title">上次认证已被驳回</text>
-        <text class="desc">请核对真实姓名与身份证号后重新提交。</text>
+      <view v-if="status === 3" class="notice notice--danger">
+        <text class="notice-title">上次认证已被驳回</text>
+        <text class="notice-desc">请核对真实姓名与身份证号后重新提交。</text>
       </view>
 
       <view class="field">
         <text class="label">真实姓名</text>
-        <input v-model="realName" class="input" placeholder="请输入与证件一致的真实姓名" maxlength="20" />
+        <input v-model="realName" class="input" placeholder="请输入与证件一致的真实姓名" placeholder-class="placeholder" maxlength="20" />
       </view>
 
       <view class="field">
         <text class="label">身份证号</text>
-        <input v-model="idCard" class="input" placeholder="请输入 18 位身份证号" maxlength="18" />
+        <input v-model="idCard" class="input" placeholder="请输入 18 位身份证号" placeholder-class="placeholder" maxlength="18" />
       </view>
 
-      <button class="submit" :disabled="submitting || !canSubmit" @click="submit">提交认证</button>
+      <button class="btn" :disabled="submitting || !canSubmit" @click="submit">提交认证</button>
       <text class="tip">信息仅用于实名认证，平台严格保密。</text>
       <text v-if="errorMsg" class="error">{{ errorMsg }}</text>
     </view>
@@ -94,24 +94,97 @@ onShow(load)
 </script>
 
 <style scoped>
-.form { padding: 16px; }
-.field { display: flex; align-items: center; background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-.label { width: 76px; font-size: 14px; color: #333; }
-.input { flex: 1; font-size: 14px; }
-.submit { margin-top: 20px; background: #ED4040; color: #fff; border-radius: 22px; font-size: 15px; }
-.submit[disabled] { opacity: 0.5; }
-.tip { display: block; color: #999; font-size: 12px; margin-top: 12px; text-align: center; }
-.error { display: block; color: #e4393c; font-size: 12px; margin-top: 12px; text-align: center; }
-.notice { margin: 16px; border-radius: 8px; padding: 16px; }
-.notice .title { display: block; font-size: 15px; font-weight: 600; }
-.notice .desc { display: block; font-size: 12px; margin-top: 6px; line-height: 1.6; }
-.notice.success { background: #f0f9eb; }
-.notice.success .title { color: #67c23a; }
-.notice.success .desc { color: #85ce61; }
-.notice.warning { background: #fdf6ec; }
-.notice.warning .title { color: #e6a23c; }
-.notice.warning .desc { color: #c8913d; }
-.notice.danger { background: #fef0f0; margin: 0 0 12px; }
-.notice.danger .title { color: #f56c6c; }
-.notice.danger .desc { color: #c45656; }
+.form {
+  padding: var(--space-6);
+}
+.field {
+  display: flex;
+  align-items: center;
+  min-height: 96rpx;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.label {
+  width: 120rpx;
+  font-size: var(--font-body);
+  color: var(--text-body);
+}
+.input {
+  flex: 1;
+  font-size: var(--font-body);
+  color: var(--text-title);
+}
+.placeholder {
+  color: var(--text-placeholder);
+}
+.btn {
+  margin-top: var(--space-6);
+  height: 88rpx;
+  line-height: 88rpx;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+  font-size: var(--font-body);
+  font-weight: 500;
+  text-align: center;
+  color: var(--text-inverse);
+}
+.btn[disabled] {
+  opacity: 0.5;
+}
+.tip,
+.error {
+  display: block;
+  margin-top: var(--space-4);
+  text-align: center;
+  font-size: var(--font-caption);
+}
+.tip {
+  color: var(--text-secondary);
+}
+.error {
+  color: var(--danger);
+}
+
+/* 状态提示 */
+.notice {
+  margin: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+}
+.form .notice {
+  margin: 0 0 var(--space-3);
+}
+.notice-title {
+  display: block;
+  font-size: var(--font-body);
+  font-weight: 600;
+}
+.notice-desc {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--font-caption);
+  line-height: 1.6;
+  color: var(--text-body);
+}
+.notice--success {
+  background: var(--success-bg);
+}
+.notice--success .notice-title {
+  color: var(--success);
+}
+.notice--warning {
+  background: var(--warning-bg);
+}
+.notice--warning .notice-title {
+  color: var(--warning);
+}
+.notice--danger {
+  background: var(--danger-bg);
+}
+.notice--danger .notice-title {
+  color: var(--danger);
+}
 </style>

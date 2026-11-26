@@ -250,7 +250,7 @@ onShow(() => {
   display: block;
   margin-top: var(--space-1);
   font-size: var(--font-caption);
-  color: var(--text-caption);
+  color: var(--text-secondary);
 }
 
 .menu {
