@@ -34,9 +34,8 @@ export async function getMaterialPage(page: number, size: number): Promise<Mater
 export async function uploadMaterial(file: File): Promise<MaterialItem> {
   const form = new FormData()
   form.append('file', file)
-  const data = await request.post('/api/v1/media/material/upload_picture', form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  // 不要手动设 Content-Type：浏览器需要自动补 boundary，写死会让后端解析 multipart 失败
+  const data = await request.post('/api/v1/media/material/upload_picture', form)
   return data as unknown as MaterialItem
 }
 
