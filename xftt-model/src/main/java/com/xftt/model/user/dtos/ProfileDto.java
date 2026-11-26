@@ -15,6 +15,6 @@ public class ProfileDto {
     /** 头像 URL */
     private String image;
 
-    /** 性别：true 男 / false 女 */
-    private Boolean sex;
+    /** 性别：0 男 / 1 女 / 2 未知（与 ap_user.sex 对齐） */
+    private Integer sex;
 }

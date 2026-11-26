@@ -12,14 +12,19 @@ import com.xftt.model.mappers.app.ApCollectionMapper;
 import com.xftt.model.mappers.app.ApUserMapper;
 import com.xftt.model.mappers.app.ApUserFanMapper;
 import com.xftt.model.mappers.app.ApUserFollowMapper;
+import com.xftt.model.mappers.app.ApUserRealnameMapper;
+import com.xftt.model.user.dtos.CertificationDto;
 import com.xftt.model.user.dtos.CollectionDto;
 import com.xftt.model.user.dtos.ProfileDto;
 import com.xftt.model.user.pojos.ApUser;
 import com.xftt.model.user.pojos.ApUserFan;
 import com.xftt.model.user.pojos.ApUserFollow;
+import com.xftt.model.user.pojos.ApUserRealname;
 import com.xftt.utils.common.BurstUtils;
 import com.xftt.utils.common.IdsUtils;
 import com.xftt.utils.threadlocal.AppThreadLocalUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +33,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * 用户中心（BE-F03）：关注/粉丝/收藏分页，数据按当前登录用户分片路由
@@ -35,6 +41,11 @@ import java.util.Map;
 @Service
 @SuppressWarnings("all")
 public class AppUserCenterServiceImpl implements AppUserCenterService {
+
+    private static final Logger log = LoggerFactory.getLogger(AppUserCenterServiceImpl.class);
+
+    /** 身份证：17 位数字 + 末位数字或 X */
+    private static final Pattern ID_CARD_PATTERN = Pattern.compile("^\\d{17}[\\dXx]$");
 
     @Autowired
     private ApUserFollowMapper apUserFollowMapper;
@@ -53,6 +64,9 @@ public class AppUserCenterServiceImpl implements AppUserCenterService {
 
     @Autowired
     private ApUserMapper apUserMapper;
+
+    @Autowired
+    private ApUserRealnameMapper apUserRealnameMapper;
 
     @Override
     public ResponseResult follows(Integer page, Integer size) {
@@ -211,6 +225,68 @@ public class AppUserCenterServiceImpl implements AppUserCenterService {
         return rows > 0
                 ? ResponseResult.okResult(null)
                 : ResponseResult.errorResult(AppHttpCodeEnum.SERVER_ERROR, "资料更新失败");
+    }
+
+    @Override
+    public ResponseResult submitCertification(CertificationDto dto) {
+        ApUser user = requireLogin();
+        if (user == null) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.NEED_LOGIN);
+        }
+        if (dto == null || dto.getName() == null || dto.getName().trim().isEmpty()) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_REQUIRE, "请输入真实姓名");
+        }
+        String idCard = dto.getIdCard() == null ? "" : dto.getIdCard().trim().toUpperCase();
+        if (!ID_CARD_PATTERN.matcher(idCard).matches()) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_INVALID, "请输入正确的身份证号");
+        }
+        Integer status = apUserMapper.selectCertificationById(user.getId().intValue());
+        if (status != null && status == 1) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.PARAM_INVALID, "认证审核中，请耐心等待");
+        }
+        if (status != null && status == 2) {
+            return ResponseResult.errorResult(AppHttpCodeEnum.DATA_EXIST, "已完成实名认证");
+        }
+        // 认证明细落 ap_user_realname（新增 max+1，避免依赖 ZK 序列），并同步 ap_user.is_certification=1
+        Integer userId = user.getId().intValue();
+        String realName = dto.getName().trim();
+        ApUserRealname exist = apUserRealnameMapper.selectByUserId(userId);
+        Date now = new Date();
+        if (exist == null) {
+            ApUserRealname entity = new ApUserRealname();
+            Integer maxId = apUserRealnameMapper.selectMaxId();
+            entity.setId(maxId == null ? 1 : maxId + 1);
+            entity.setUserId(userId);
+            entity.setName(realName);
+            entity.setIdno(idCard);
+            entity.setStatus((short) 1);
+            entity.setCreatedTime(now);
+            entity.setSubmitedTime(now);
+            entity.setUpdatedTime(now);
+            apUserRealnameMapper.insert(entity);
+        } else {
+            ApUserRealname update = new ApUserRealname();
+            update.setId(exist.getId());
+            update.setName(realName);
+            update.setIdno(idCard);
+            update.setStatus((short) 1);
+            update.setSubmitedTime(now);
+            update.setUpdatedTime(now);
+            apUserRealnameMapper.updateForSubmit(update);
+        }
+        log.info("用户提交实名认证 userId={} name={} idCard={}", userId, realName, maskIdCard(idCard));
+        int rows = apUserMapper.updateCertification(userId, 1);
+        return rows > 0
+                ? ResponseResult.okResult(null)
+                : ResponseResult.errorResult(AppHttpCodeEnum.SERVER_ERROR, "认证提交失败");
+    }
+
+    /** 身份证脱敏：保留前 6 位与后 4 位 */
+    private String maskIdCard(String idCard) {
+        if (idCard.length() < 10) {
+            return "***";
+        }
+        return idCard.substring(0, 6) + "********" + idCard.substring(idCard.length() - 4);
     }
 
     private ApUser requireLogin() {

@@ -11,6 +11,7 @@ import com.xftt.model.common.dtos.ResponseResult;
 import com.xftt.model.mappers.app.ApArticleMapper;
 import com.xftt.model.mappers.app.ApBehaviorEntryMapper;
 import com.xftt.model.mappers.app.ApHotArticlesMapper;
+import com.xftt.model.mappers.app.ApUnlikesBehaviorMapper;
 import com.xftt.model.mappers.app.ApUserArticleListMapper;
 import com.xftt.model.mess.app.ArticleVisitStreamDto;
 import com.xftt.model.user.pojos.ApUser;
@@ -25,7 +26,9 @@ import tools.jackson.core.type.TypeReference;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -79,9 +82,9 @@ public class AppArticleServiceImpl implements AppArticleService {
 
         //判断用户是否存在
         if (user != null) {
-            //存在 已登录 加载推荐的文章
+            //存在 已登录 加载推荐的文章（APP-F14：过滤“不喜欢”的文章）
             List<ApArticle> apArticleList = getUserArticle(user, dto, type);
-            return ResponseResult.okResult(apArticleList);
+            return ResponseResult.okResult(filterDislikedArticles(apArticleList, user));
         } else {
             //不存在 未登录，加载默认的文章
             List<ApArticle> apArticles = getDefaultArticle(dto, type);
@@ -171,13 +174,13 @@ public class AppArticleServiceImpl implements AppArticleService {
             List<ApArticle> cacheList = getCacheArticleV2(dto);
             if (cacheList.size() > 0) {
                 log.info("使用缓存加载数据#tag:{}", dto.getTag());
-                return ResponseResult.okResult(cacheList);
+                return ResponseResult.okResult(user == null ? cacheList : filterDislikedArticles(cacheList, user));
             }
         }
         //用户是否为空 为空加载默认的  不为空，先去找推荐的热文章，找不到推荐的，再去查找默认推荐的热文章
         if (user != null) {
             List<ApArticle> userArticleList = getUserArticleV2(user, dto, type);
-            return ResponseResult.okResult(userArticleList);
+            return ResponseResult.okResult(filterDislikedArticles(userArticleList, user));
         } else {
             List<ApArticle> defualtArticleList = getDefaultArticleV2(dto, type);
             return ResponseResult.okResult(defualtArticleList);
@@ -225,6 +228,31 @@ public class AppArticleServiceImpl implements AppArticleService {
 
     @Autowired
     private ApHotArticlesMapper apHotArticlesMapper;
+
+    @Autowired
+    private ApUnlikesBehaviorMapper apUnlikesBehaviorMapper;
+
+    /**
+     * APP-F14：推荐降权——将用户“最近一次仍为不喜欢”的文章从推荐结果中移除。
+     * 未登录或没有行为实体时不过滤；取消不喜欢(type=1)后不再过滤。
+     */
+    private List<ApArticle> filterDislikedArticles(List<ApArticle> list, ApUser user) {
+        if (list == null || list.isEmpty() || user == null) {
+            return list;
+        }
+        ApBehaviorEntry entry = apBehaviorEntryMapper.selectByUserIdOrEquipemntId(user.getId(), null);
+        if (entry == null) {
+            return list;
+        }
+        List<Integer> dislikedIds = apUnlikesBehaviorMapper.selectDislikeArticleIds(entry.getId());
+        if (dislikedIds == null || dislikedIds.isEmpty()) {
+            return list;
+        }
+        Set<Integer> dislikedSet = new HashSet<>(dislikedIds);
+        return list.stream()
+                .filter(article -> !dislikedSet.contains(article.getId().intValue()))
+                .collect(Collectors.toList());
+    }
 
     /**
      * 加载默认的热文章数据

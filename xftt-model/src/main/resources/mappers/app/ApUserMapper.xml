@@ -71,4 +71,9 @@
         update ap_user set is_certification = #{status} where id = #{id}
     </update>
 
+    <!-- APP-F12：读取当前认证状态 -->
+    <select id="selectCertificationById" resultType="java.lang.Integer">
+        select is_certification from ap_user where id = #{id}
+    </select>
+
 </mapper>

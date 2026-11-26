@@ -25,6 +25,10 @@
       "style": { "navigationBarTitleText": "编辑资料" }
     },
     {
+      "path": "pages/certification/index",
+      "style": { "navigationBarTitleText": "实名认证" }
+    },
+    {
       "path": "pages/user-list/index",
       "style": { "navigationBarTitleText": "列表", "enablePullDownRefresh": true }
     }

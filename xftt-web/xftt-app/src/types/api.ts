@@ -128,6 +128,14 @@ export interface ProfilePayload {
   sex?: number
 }
 
+/** APP-F12：实名认证提交入参 */
+export interface CertificationPayload {
+  /** 真实姓名 */
+  name: string
+  /** 身份证号（18 位，末位可为 X） */
+  idCard: string
+}
+
 /** 个人中心聚合数据（顶层统计 + user 资料） */
 export interface UserCenter {
   follows: number

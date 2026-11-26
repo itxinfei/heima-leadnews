@@ -6,6 +6,7 @@ import com.xftt.model.common.dtos.PageResponseResult;
 import com.xftt.model.common.dtos.ResponseResult;
 import com.xftt.model.common.enums.AppHttpCodeEnum;
 import com.xftt.model.mappers.app.ApUserMapper;
+import com.xftt.model.mappers.app.ApUserRealnameMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,9 @@ public class UserAuthServiceImpl implements UserAuthService {
 
     @Autowired
     private ApUserMapper apUserMapper;
+
+    @Autowired
+    private ApUserRealnameMapper apUserRealnameMapper;
 
     @Override
     public ResponseResult list(Integer status, Integer page, Integer size) {
@@ -45,7 +49,14 @@ public class UserAuthServiceImpl implements UserAuthService {
             return ResponseResult.errorResult(AppHttpCodeEnum.DATA_NOT_EXIST, "用户不存在");
         }
         apUserMapper.updateCertification(dto.getId(), dto.getStatus());
-        // 驳回原因暂无独立存储列，先落日志便于追溯
+        // 同步认证明细表（APP-F12）：通过→ 9，驳回→ 2，并记录驳回原因
+        try {
+            int detailStatus = dto.getStatus() == 2 ? 9 : 2;
+            String reason = dto.getStatus() == 3 ? dto.getMsg() : null;
+            apUserRealnameMapper.updateStatusByUserId(dto.getId(), detailStatus, reason);
+        } catch (Exception e) {
+            log.warn("回写实名认证明细失败 userId={}", dto.getId(), e);
+        }
         log.info("user auth reviewed, userId={}, status={}, msg={}", dto.getId(), dto.getStatus(), dto.getMsg());
         return ResponseResult.okResult(AppHttpCodeEnum.SUCCESS);
     }

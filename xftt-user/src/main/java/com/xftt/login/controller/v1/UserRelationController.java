@@ -1,6 +1,7 @@
 package com.xftt.login.controller.v1;
 
 import com.xftt.model.common.dtos.ResponseResult;
+import com.xftt.model.user.dtos.CertificationDto;
 import com.xftt.model.user.dtos.CollectionDto;
 import com.xftt.model.user.dtos.ProfileDto;
 import com.xftt.model.user.dtos.UserRelationDto;
@@ -68,5 +69,11 @@ public class UserRelationController implements UserRelationControllerApi {
     @PostMapping("/profile")
     public ResponseResult updateProfile(@RequestBody ProfileDto dto) {
         return appUserCenterService.updateProfile(dto);
+    }
+
+    /** 实名认证提交（APP-F12）：提交后进入待审核，由 AD-F09 审核 */
+    @PostMapping("/certification")
+    public ResponseResult submitCertification(@RequestBody CertificationDto dto) {
+        return appUserCenterService.submitCertification(dto);
     }
 }

@@ -5,6 +5,7 @@ import type {
   PageResult,
   UserCenter,
   ProfilePayload,
+  CertificationPayload,
 } from '../types/api'
 
 /**
@@ -23,6 +24,11 @@ export function getUserCenter(): Promise<UserCenter> {
 /** APP-F12：资料编辑（昵称/头像/性别） */
 export function updateProfile(payload: ProfilePayload): Promise<void> {
   return request<void>('/v1/user/profile', { method: 'POST', data: payload })
+}
+
+/** APP-F12：实名认证提交（提交后进入待审核，由 AD-F09 审核） */
+export function submitCertification(payload: CertificationPayload): Promise<void> {
+  return request<void>('/v1/user/certification', { method: 'POST', data: payload })
 }
 
 /** 关注记录（我的关注） */

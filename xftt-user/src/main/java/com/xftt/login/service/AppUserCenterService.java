@@ -1,6 +1,7 @@
 package com.xftt.login.service;
 
 import com.xftt.model.common.dtos.ResponseResult;
+import com.xftt.model.user.dtos.CertificationDto;
 import com.xftt.model.user.dtos.CollectionDto;
 import com.xftt.model.user.dtos.ProfileDto;
 
@@ -23,4 +24,10 @@ public interface AppUserCenterService {
 
     /** 资料编辑：昵称/头像/性别（APP-F12） */
     ResponseResult updateProfile(ProfileDto dto);
+
+    /**
+     * 实名认证提交（APP-F12）：提交后 is_certification=1（待审核），由 AD-F09 审核为 2 通过 / 3 驳回。
+     * 已提交未审（1）不可重复提交；已通过（2）直接提示。
+     */
+    ResponseResult submitCertification(CertificationDto dto);
 }

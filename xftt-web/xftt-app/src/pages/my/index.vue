@@ -8,7 +8,7 @@
       <view class="info">
         <view class="nick">{{ user?.name || '未登录' }}</view>
         <text class="phone">{{ user?.phone || '' }}</text>
-        <text v-if="user?.isCertification === 1" class="badge">已认证</text>
+        <text v-if="certText" class="badge" :class="certClass">{{ certText }}</text>
       </view>
       <text class="edit">编辑资料 ›</text>
     </view>
@@ -29,6 +29,7 @@
     </view>
 
     <view class="menu">
+      <view class="item" @click="goCertification"><text>实名认证</text><text class="arrow">›</text></view>
       <view class="item" @click="goSearch"><text>搜索历史</text><text class="arrow">›</text></view>
       <view class="item" @click="clearHistory"><text>清除缓存</text><text class="arrow">›</text></view>
       <view class="item" @click="logout"><text>退出登录</text><text class="arrow">›</text></view>
@@ -59,6 +60,24 @@ const stats = ref({ follows: 0, fans: 0, collections: 0 })
 
 const avatarText = computed(() => (user.value?.name ? user.value.name.slice(0, 1) : '用'))
 
+/** 认证状态文案：2 已认证 / 1 审核中 / 3 未通过 */
+const certText = computed(() => {
+  switch (user.value?.isCertification) {
+    case 1:
+      return '审核中'
+    case 2:
+      return '已认证'
+    case 3:
+      return '未通过'
+    default:
+      return ''
+  }
+})
+const certClass = computed(() => {
+  if (user.value?.isCertification === 3) return 'badge-danger'
+  return ''
+})
+
 async function load(): Promise<void> {
   if (!userStore.isAuthenticated) return
   try {
@@ -84,6 +103,14 @@ function goProfile(): void {
     return
   }
   uni.navigateTo({ url: '/pages/profile/index' })
+}
+
+function goCertification(): void {
+  if (!userStore.isAuthenticated) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return
+  }
+  uni.navigateTo({ url: '/pages/certification/index' })
 }
 
 function openList(type: 'follows' | 'fans' | 'collections'): void {
@@ -123,6 +150,7 @@ onShow(() => {
 .nick { color: #fff; font-size: 18px; font-weight: 600; }
 .phone { color: rgba(255, 255, 255, 0.85); font-size: 12px; margin-top: 4px; }
 .badge { color: #fff; font-size: 10px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 1px 6px; margin-top: 6px; align-self: flex-start; }
+.badge-danger { color: #fff; border-color: #f56c6c; background: #f56c6c; }
 .edit { color: #fff; font-size: 12px; }
 
 .stats { display: flex; background: #fff; margin: 12px; border-radius: 8px; padding: 14px 0; }

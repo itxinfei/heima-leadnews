@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xftt.model.mappers.app.ApUserRealnameMapper">
+    <resultMap id="BaseResultMap" type="com.xftt.model.user.pojos.ApUserRealname">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="idno" property="idno"/>
+        <result column="font_image" property="fontImage"/>
+        <result column="back_image" property="backImage"/>
+        <result column="hold_image" property="holdImage"/>
+        <result column="live_image" property="liveImage"/>
+        <result column="status" property="status"/>
+        <result column="reason" property="reason"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="submited_time" property="submitedTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, name, idno, font_image, back_image, hold_image, live_image,
+        status, reason, created_time, submited_time, updated_time
+    </sql>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from ap_user_realname
+        where user_id = #{userId}
+        order by id desc
+        limit 1
+    </select>
+
+    <select id="selectMaxId" resultType="java.lang.Integer">
+        select max(id) from ap_user_realname
+    </select>
+
+    <insert id="insert" parameterType="com.xftt.model.user.pojos.ApUserRealname">
+        insert into ap_user_realname
+        (id, user_id, name, idno, font_image, back_image, hold_image, live_image,
+         status, reason, created_time, submited_time, updated_time)
+        values
+        (#{id}, #{userId}, #{name}, #{idno}, #{fontImage}, #{backImage}, #{holdImage}, #{liveImage},
+         #{status}, #{reason}, #{createdTime}, #{submitedTime}, #{updatedTime})
+    </insert>
+
+    <update id="updateForSubmit" parameterType="com.xftt.model.user.pojos.ApUserRealname">
+        update ap_user_realname
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="idno != null">idno = #{idno},</if>
+            <if test="fontImage != null">font_image = #{fontImage},</if>
+            <if test="backImage != null">back_image = #{backImage},</if>
+            <if test="holdImage != null">hold_image = #{holdImage},</if>
+            <if test="liveImage != null">live_image = #{liveImage},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="submitedTime != null">submited_time = #{submitedTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateStatusByUserId">
+        update ap_user_realname
+        set status = #{status},
+            reason = #{reason},
+            updated_time = now()
+        where user_id = #{userId}
+    </update>
+</mapper>

@@ -21,5 +21,18 @@
     values (#{id}, #{entryId}, #{articleId}, #{type,jdbcType=TINYINT}, #{createdTime})
   </insert>
 
+  <!-- APP-F14：仅取每篇文章“最近一次操作为不喜欢(type=0)”的 article_id -->
+  <select id="selectDislikeArticleIds" resultType="java.lang.Integer">
+    select t.article_id from ap_unlikes_behavior t
+    where t.entry_id = #{entryId}
+      and t.type = 0
+      and not exists (
+        select 1 from ap_unlikes_behavior x
+        where x.entry_id = t.entry_id
+          and x.article_id = t.article_id
+          and (x.created_time &gt; t.created_time
+               or (x.created_time = t.created_time and x.id &gt; t.id))
+      )
+  </select>
 
 </mapper>

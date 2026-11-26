@@ -21,4 +21,7 @@ public interface ApUserMapper {
 
     /** AD-F09：更新认证状态（2 通过 / 3 驳回） */
     int updateCertification(Integer id, Integer status);
+
+    /** APP-F12：读取当前认证状态（0/1/2/3，可为 null） */
+    Integer selectCertificationById(Integer id);
 }
