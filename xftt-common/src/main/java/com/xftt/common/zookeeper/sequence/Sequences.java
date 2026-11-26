@@ -33,4 +33,7 @@ public class Sequences {
     public Long sequenceApFollowBehavior(){return this.client.sequence(ZkSequenceEnum.AP_FOLLOW_BEHAVIOR);}
 
     public Long sequenceApShowBehavior(){return this.client.sequence(ZkSequenceEnum.AP_SHOW_BEHAVIOR);}
+
+    /** APP 用户消息主键 */
+    public Long sequenceApUserMessage(){return this.client.sequence(ZkSequenceEnum.AP_USER_MESSAGE);}
 }

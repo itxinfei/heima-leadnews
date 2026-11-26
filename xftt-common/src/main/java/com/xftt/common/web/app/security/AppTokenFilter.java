@@ -27,8 +27,13 @@ public class AppTokenFilter extends GenericFilterBean {
     @Autowired
     private ApUserMapper apUserMapper;
 
-    public  void doFilter(ServletRequest req,ServletResponse res, FilterChain chain) throws IOException, ServletException{
+    public  void doFilter(ServletRequest req,ServletResponse res,FilterChain chain) throws IOException, ServletException{
         HttpServletRequest request = (HttpServletRequest)req;
+        // 服务间内部调用（统一 /inner/** 前缀）不做端侧 token 校验
+        if(request.getRequestURI().startsWith("/inner/")){
+            chain.doFilter(req,res);
+            return;
+        }
         ResponseResult<?> result = checkToken(request);
         // 测试和开发环境不过滤
         if(result==null||!Contants.isProd()){

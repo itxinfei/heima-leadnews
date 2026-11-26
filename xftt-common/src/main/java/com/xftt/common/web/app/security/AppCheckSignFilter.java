@@ -38,8 +38,13 @@ public class AppCheckSignFilter extends GenericFilterBean {
 
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) req;
-        ResponseResult<?> result = checkToken(request);
         String uri = request.getRequestURI();
+        // 服务间内部调用（统一 /inner/** 前缀）不做端侧验签
+        if(uri.startsWith("/inner/")){
+            chain.doFilter(req, res);
+            return;
+        }
+        ResponseResult<?> result = checkToken(request);
 
         log.info("=======================测试日志：{};{}",uri,result);
         // 测试和开发环境不过滤
