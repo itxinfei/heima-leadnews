@@ -39,6 +39,10 @@
     {
       "path": "pages/user-list/index",
       "style": { "enablePullDownRefresh": true }
+    },
+    {
+      "path": "pages/message/index",
+      "style": {}
     }
   ],
   "globalStyle": {

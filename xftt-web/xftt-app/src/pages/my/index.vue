@@ -32,6 +32,13 @@
     </view>
 
     <view class="menu">
+      <view class="item" hover-class="cell--hover" @click="goMessage">
+        <text class="item-text">消息通知</text>
+        <view class="item-right">
+          <text v-if="unread > 0" class="item-badge">{{ unread > 99 ? '99+' : unread }}</text>
+          <app-icon class="item-arrow" name="chevron" />
+        </view>
+      </view>
       <view class="item" hover-class="cell--hover" @click="goCertification">
         <text class="item-text">实名认证</text>
         <app-icon class="item-arrow" name="chevron" />
@@ -54,9 +61,11 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onShow, onLoad, onUnload } from '@dcloudio/uni-app'
 import { useUserStore } from '../../store/user'
 import { getUserCenter } from '../../api/user'
+import { getUnreadCount } from '../../api/message'
+import { connectMessageSocket, disconnectMessageSocket } from '../../utils/ws'
 import type { UserCenter } from '../../types/api'
 
 const userStore = useUserStore()
@@ -72,6 +81,7 @@ interface Profile {
 
 const user = ref<Profile | null>(null)
 const stats = ref({ follows: 0, fans: 0, collections: 0 })
+const unread = ref(0)
 
 const avatarText = computed(() => (user.value?.name ? user.value.name.slice(0, 1) : '用'))
 
@@ -128,6 +138,32 @@ function goCertification(): void {
   uni.navigateTo({ url: '/pages/certification/index' })
 }
 
+function goMessage(): void {
+  if (!userStore.isAuthenticated) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return
+  }
+  uni.navigateTo({ url: '/pages/message/index' })
+}
+
+/** 未读数：接口校准为主，推送到达时即时 +1 */
+async function loadUnread(): Promise<void> {
+  if (!userStore.isAuthenticated) {
+    unread.value = 0
+    return
+  }
+  try {
+    const result = await getUnreadCount()
+    unread.value = result.unread_count ?? 0
+  } catch {
+    // 拉取失败不影响页面其它区块
+  }
+}
+
+function onNewMessage(): void {
+  unread.value += 1
+}
+
 function openList(type: 'follows' | 'fans' | 'collections'): void {
   uni.navigateTo({ url: `/pages/user-list/index?type=${type}` })
 }
@@ -145,6 +181,8 @@ function clearHistory(): void {
 
 function logout(): void {
   userStore.logout()
+  uni.$off('message:new', onNewMessage)
+  disconnectMessageSocket()
   uni.reLaunch({ url: '/pages/login/index' })
 }
 
@@ -152,9 +190,21 @@ function logout(): void {
 onShow(() => {
   if (!userStore.isAuthenticated) {
     user.value = null
+    unread.value = 0
     return
   }
   load()
+  loadUnread()
+  connectMessageSocket()
+})
+
+onLoad(() => {
+  uni.$on('message:new', onNewMessage)
+})
+
+onUnload(() => {
+  uni.$off('message:new', onNewMessage)
+  disconnectMessageSocket()
 })
 </script>
 
@@ -274,5 +324,26 @@ onShow(() => {
 .item-text {
   font-size: var(--font-body);
   color: var(--text-title);
+}
+.item-right {
+  display: flex;
+  align-items: center;
+}
+.item-badge {
+  min-width: 36rpx;
+  height: 36rpx;
+  margin-right: var(--space-2);
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+  border-radius: var(--radius-pill);
+  box-sizing: border-box;
+  font-size: var(--font-caption);
+  text-align: center;
+  line-height: 36rpx;
+  color: var(--text-inverse);
+  background-color: var(--brand);
+}
+.item-arrow {
+  margin-left: var(--space-2);
 }
 </style>
