@@ -147,7 +147,14 @@ function onAction(key: string): void {
     return
   }
   if (key === 'comment') {
-    uni.showToast({ title: '评论区联调中', icon: 'none' })
+    if (!logged.value) {
+      uni.navigateTo({ url: '/pages/login/index' })
+      return
+    }
+    if (!article.value) return
+    uni.navigateTo({
+      url: `/pages/comment/index?articleId=${encodeURIComponent(String(article.value.id))}`,
+    })
     return
   }
   if (!article.value) return

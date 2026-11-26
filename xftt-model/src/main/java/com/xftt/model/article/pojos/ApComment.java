@@ -9,6 +9,8 @@ import java.util.Date;
 @Data
 public class ApComment {
 
+    /** 评论 ID：入参/出参均为加密串（APP-F13） */
+    @IdEncrypt
     private Integer id;
     private Integer authorId;
     private String authorName;

@@ -38,8 +38,9 @@ public class CommentController {
     private KafkaSender kafkaSender;
 
     @GetMapping("/list")
-    public ResponseResult list(@RequestParam("articleId") String articleId) {
-        Integer id = decryptId(articleId);
+    public ResponseResult list(@RequestParam(value = "article_id", required = false) String articleId,
+                               @RequestParam(value = "articleId", required = false) String legacyArticleId) {
+        Integer id = decryptId(firstNonBlank(articleId, legacyArticleId));
         if (id == null) {
             return ResponseResult.errorResult(500, "文章ID不能为空");
         }
@@ -100,12 +101,20 @@ public class CommentController {
 
     /** 查询某条评论的回复列表（APP-F13），commentId 支持加密串或明文数字 */
     @GetMapping("/reply/list")
-    public ResponseResult replyList(@RequestParam("commentId") String commentId) {
-        Integer id = decryptId(commentId);
+    public ResponseResult replyList(@RequestParam(value = "comment_id", required = false) String commentId,
+                                    @RequestParam(value = "commentId", required = false) String legacyCommentId) {
+        Integer id = decryptId(firstNonBlank(commentId, legacyCommentId));
         if (id == null) {
             return ResponseResult.errorResult(500, "评论ID不能为空");
         }
         return ResponseResult.okResult(apCommentRepayMapper.selectByCommentId(id));
+    }
+
+    private String firstNonBlank(String a, String b) {
+        if (a != null && !a.trim().isEmpty()) {
+            return a.trim();
+        }
+        return b == null ? null : b.trim();
     }
 
     /** query 参数按 IdEncrypt 契约解析：优先解密，失败回退明文数字 */

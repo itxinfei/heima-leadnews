@@ -84,9 +84,9 @@ export function request<T>(
           resolve(body.data)
         } else {
           if (!options.silent) {
-            uni.showToast({ title: body?.errorMessage || '请求失败', icon: 'none' })
+            uni.showToast({ title: body?.error_message || '请求失败', icon: 'none' })
           }
-          reject(new Error(body?.errorMessage || '请求失败'))
+          reject(new Error(body?.error_message || '请求失败'))
         }
       },
       fail: (err) => {

@@ -3,10 +3,10 @@
  * 说明：后端全局 Jackson 契约为 SNAKE_CASE，且任意名为 id 或带 @IdEncrypt 的属性输出加密串，此处按真实返回结构声明
  */
 
-/** 统一响应结构 */
+/** 统一响应结构（字段名与后端 SNAKE_CASE 输出一致） */
 export interface ApiResponse<T> {
   code: number
-  errorMessage: string
+  error_message: string
   data: T
 }
 
