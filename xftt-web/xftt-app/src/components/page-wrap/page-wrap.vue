@@ -78,7 +78,7 @@ function goBack(): void {
   top: 50%;
   width: 88rpx;
   height: 88rpx;
-  margin-top: -44rpx;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;

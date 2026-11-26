@@ -50,6 +50,8 @@ const src = computed<string>(() => SOURCES[props.name][props.active ? 1 : 0])
   display: block;
   width: 48rpx;
   height: 48rpx;
+  /* svg 自带透明底，不能继承全局 image 的占位底色 */
+  background: transparent;
 }
 .ai--lg {
   width: 56rpx;

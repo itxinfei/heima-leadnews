@@ -82,7 +82,7 @@ import { uploadLikesBehavior, uploadReadBehavior } from '../../api/behavior'
 import { getToken } from '../../utils/request'
 import { formatRelativeTime } from '../../utils/time'
 import { markRead } from '../../utils/read'
-import SharePanel from '../../components/share-panel/index.vue'
+import SharePanel from '../../components/share-panel/share-panel.vue'
 
 interface Props {
   id: number | string

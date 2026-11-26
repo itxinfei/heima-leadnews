@@ -325,7 +325,7 @@ onLoad((options?: Record<string, string | undefined>) => {
   font-size: var(--font-body);
   border-radius: var(--radius-pill);
 }
-.send[disabled] { opacity: 0.4; }
+.send[disabled] { opacity: 0.5; }
 .cancel {
   padding-left: var(--space-2);
   padding-right: var(--space-2);

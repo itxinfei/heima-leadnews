@@ -6,7 +6,7 @@ onLaunch(() => {})
 
 <style lang="scss">
 page {
-  background-color: #f5f5f5;
-  font-size: 28rpx;
+  background-color: var(--surface-page);
+  font-size: var(--font-body);
 }
 </style>
