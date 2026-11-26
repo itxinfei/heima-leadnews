@@ -14,9 +14,13 @@ import com.xftt.model.user.pojos.ApUser;
 import com.xftt.model.user.pojos.ApUserFan;
 import com.xftt.model.user.pojos.ApUserFollow;
 import com.xftt.login.service.AppFollowBehaviorService;
+import com.xftt.login.service.AppUserMessageService;
 import com.xftt.login.service.AppUserRelationService;
+import com.xftt.model.user.enums.MessageType;
 import com.xftt.utils.common.BurstUtils;
 import com.xftt.utils.threadlocal.AppThreadLocalUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +29,8 @@ import java.util.Date;
 @Service
 @SuppressWarnings("all")
 public class AppUserRelationServiceImpl implements AppUserRelationService {
+
+    private static final Logger log = LoggerFactory.getLogger(AppUserRelationServiceImpl.class);
 
     @Autowired
     private ApAuthorMapper apAuthorMapper;
@@ -83,6 +89,9 @@ public class AppUserRelationServiceImpl implements AppUserRelationService {
     @Autowired
     private AppFollowBehaviorService appFollowBehaviorService;
 
+    @Autowired
+    private AppUserMessageService appUserMessageService;
+
     /**
      * 处理关注的逻辑
      * 保存ap_user_follow  ap_user_fan  保存关注的行为
@@ -129,6 +138,8 @@ public class AppUserRelationServiceImpl implements AppUserRelationService {
 
             appFollowBehaviorService.saveFollowBehavior(dto);
             int insert = apUserFollowMapper.insert(apUserFollow);
+            //消息通知：被关注者收到「xxx 关注了你」
+            notifyMessage(followId, user.getId(), MessageType.FOLLOW, null);
             return ResponseResult.okResult(insert);
 
         }else{
@@ -152,10 +163,25 @@ public class AppUserRelationServiceImpl implements AppUserRelationService {
                 apUserFanMapper.deleteByFansId(BurstUtils.groudOne(followId),followId,user.getId());
             }
             int count = apUserFollowMapper.deleteByFollowId(BurstUtils.groudOne(user.getId()), user.getId(), followId);
+            //消息通知：被关注者收到「xxx 取消了对你的关注」
+            notifyMessage(followId, user.getId(), MessageType.CANCEL_FOLLOW, null);
             return ResponseResult.okResult(count);
         }
 
     }
+
+    /** 发消息给接收人，失败不影响关注主流程 */
+    private void notifyMessage(Integer receiverId, Long senderId, int type, String content) {
+        if (receiverId == null || senderId == null || receiverId.longValue() == senderId.longValue()) {
+            return;
+        }
+        try {
+            appUserMessageService.saveMessage(receiverId.longValue(), senderId.intValue(), type, content);
+        } catch (Exception e) {
+            log.warn("save user message failed receiver={} sender={} type={}", receiverId, senderId, type, e);
+        }
+    }
+
 
 
 

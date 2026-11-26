@@ -31,6 +31,13 @@
         limit 100
     </select>
 
+    <select id="selectById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ap_comment
+        where id = #{id}
+    </select>
+
     <insert id="insert" parameterType="com.xftt.model.article.pojos.ApComment" useGeneratedKeys="true" keyProperty="id">
         insert into ap_comment (author_id, author_name, entry_id, content, likes, reply, flag, created_time)
         values (#{authorId}, #{authorName}, #{entryId}, #{content}, 0, 0, 0, now())

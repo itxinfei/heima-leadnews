@@ -13,6 +13,11 @@ public interface ApCommentMapper {
     List<ApComment> selectByEntryId(@Param("entryId") Integer entryId);
 
     /**
+     * 按主键查询评论（用于回复时定位被回复人）
+     */
+    ApComment selectById(@Param("id") Integer id);
+
+    /**
      * 新增评论
      */
     void insert(ApComment apComment);
