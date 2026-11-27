@@ -237,6 +237,18 @@
                 <groupId>org.apache.hadoop</groupId>
                 <artifactId>hadoop-common</artifactId>
                 <version>${hadoop.version}</version>
+                <!-- 排除 hadoop 传递的 log4j1 时代日志栈：本项目统一 log4j2（log4j-slf4j2-impl），
+                     两套 provider 共存会让 SLF4J 随机绑定到无 appender 的 reload4j，走 LoggerFactory 的类日志静默丢失 -->
+                <exclusions>
+                    <exclusion>
+                        <groupId>ch.qos.reload4j</groupId>
+                        <artifactId>reload4j</artifactId>
+                    </exclusion>
+                    <exclusion>
+                        <groupId>org.slf4j</groupId>
+                        <artifactId>slf4j-reload4j</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.apache.hadoop</groupId>

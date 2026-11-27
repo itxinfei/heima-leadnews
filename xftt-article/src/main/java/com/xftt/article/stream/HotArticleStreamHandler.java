@@ -8,6 +8,7 @@ import com.xftt.common.kafka.messages.app.ArticleVisitStreamMessage;
 import com.xftt.common.kafkastream.KafkaStreamListener;
 import com.xftt.model.mess.app.ArticleVisitStreamDto;
 import com.xftt.model.mess.app.UpdateArticle;
+import com.xftt.model.mess.app.UpdateArticle.UpdateArticleType;
 import lombok.extern.log4j.Log4j2;
 import org.apache.kafka.streams.KeyValue;
 import org.apache.kafka.streams.kstream.*;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.Collections;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -40,11 +42,13 @@ public class HotArticleStreamHandler implements KafkaStreamListener<KStream<?, S
 
     @Override
     public KStream<?, String> getService(KStream<?, String> stream) {
-        return stream.map((key, val) -> {
-            UpdateArticleMessage value = format(val);
-            //likes:1
-            return new KeyValue<>(value.getData().getArticleId().toString(), value.getData().getType().name() + ":" + value.getData().getAdd());
-        }).groupByKey().windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofMinutes(10))).aggregate(new Initializer<String>() {
+        // flatMap 而不是 map：坏消息返回空列表直接丢弃（map 返回 null 会被 Streams 当异常处理）
+        return stream.flatMap((key, val) -> {
+                    KeyValue<String, String> keyValue = toKeyValue(val);
+                    return keyValue == null ? Collections.<KeyValue<String, String>>emptyList()
+                            : Collections.singletonList(keyValue);
+                })
+                .groupByKey().windowedBy(TimeWindows.ofSizeWithNoGrace(Duration.ofMinutes(10))).aggregate(new Initializer<String>() {
             @Override
             public String apply() {
                 return "COLLECTION:0,COMMENT:0,LIKES:0,VIEWS:0";
@@ -57,6 +61,25 @@ public class HotArticleStreamHandler implements KafkaStreamListener<KStream<?, S
         }, Materialized.as("count-article-num-miukoo-1")).toStream().map((key, value) -> {
             return new KeyValue<>(key.key().toString(), formatObj(key.key().toString(), value));
         });
+    }
+
+    /**
+     * 报文转聚合键值；坏消息（JSON 不合法、缺 articleId/type）返回 null 由 filter 跳过。
+     * 不能抛异常——Streams 默认遇到处理异常就整条流 RUNNING → PENDING_ERROR → DEAD。
+     */
+    private KeyValue<String, String> toKeyValue(String val) {
+        UpdateArticleMessage message = format(val);
+        if (message == null || message.getData() == null) {
+            return null;
+        }
+        Integer articleId = message.getData().getArticleId();
+        UpdateArticleType type = message.getData().getType();
+        if (articleId == null || type == null) {
+            log.error("update-bus 报文缺字段, 已跳过, val=[{}]", val);
+            return null;
+        }
+        //likes:1
+        return new KeyValue<>(articleId.toString(), type.name() + ":" + message.getData().getAdd());
     }
 
     /**
@@ -129,9 +152,9 @@ public class HotArticleStreamHandler implements KafkaStreamListener<KStream<?, S
         try {
             return mapper.readValue(val, UpdateArticleMessage.class);
         } catch (Exception e) {
-            // 报文不合契约时把原文打出来，否则线上只能看到 Jackson 的 token 报错无法定位
-            log.error("解析 update-bus 消息失败, val=[{}]", val, e);
-            throw e;
+            // 报文不合契约时把原文打出来并跳过该条，否则线上只能看到 Jackson 的 token 报错且整条流挂死
+            log.error("解析 update-bus 消息失败, 已跳过, val=[{}]", val, e);
+            return null;
         }
     }
 }
