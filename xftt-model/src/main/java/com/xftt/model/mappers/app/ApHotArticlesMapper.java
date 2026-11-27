@@ -17,6 +17,14 @@ public interface ApHotArticlesMapper {
     int insert(ApHotArticles record);
 
     /**
+     * 删除指定时间（含）之后创建的热文章，用于每次重算前清理当天旧数据，避免无限累积
+     *
+     * @param createdTime 时间下限（通常传当天 00:00:00）
+     * @return
+     */
+    int deleteByCreatedTimeGreaterEqual(@Param("createdTime") String createdTime);
+
+    /**
      * 移除传入日期之前的文章
      *
      * @param removeDate

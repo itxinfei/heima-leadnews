@@ -142,12 +142,17 @@
         </trim>
     </insert>
     <!--
-    删除热文章数据
+      删除热文章数据
   -->
     <delete id="removeHotArticle" parameterType="java.lang.String">
     delete from ap_hot_articles
     where created_time &lt; #{removeDate}
   </delete>
+
+    <!-- 重算前清理：删除指定时间（含）之后创建的热文章，避免每轮全量插入导致数据无限累积 -->
+    <delete id="deleteByCreatedTimeGreaterEqual" parameterType="java.lang.String">
+        delete from ap_hot_articles where created_time &gt;= #{createdTime}
+    </delete>
 
     <delete id="deleteById" parameterType="java.lang.Integer">
          delete from ap_hot_articles where id= #{id}

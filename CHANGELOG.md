@@ -21,7 +21,8 @@
 | 2026-10-24 | build | 补齐 admin/behavior/crawler/login/user 应用模块可执行 jar 打包插件 | 待提交 |
 | 2026-10-24 | feat | M4 人工审核工作台后端（AD-F07/F08）：新增 /api/v1/admin/review 的 list/detail/pass/reject；自动审核改为初筛后转人工(3)；通过复用发布落库(publishTime 未来置 8)、驳回置 2+理由+通知用户；WmNewsMapper 增管理端按 status 分页查询；含单测 | 待提交 |
 | 2026-10-24 | feat | M4 status=8 定时自动发布：新增 WmNewsAutoPublishJob（Quartz 每分钟扫描 status=8 且发布时间已到的文章，逐篇复用 reviewSuccessSaveAll 自动发布，单篇事务+失败隔离）+ WmNewsMapper.selectScheduledPublishList + ReviewMediaArticleService.publishScheduledArticles；含单测 | 待提交 |
-| 2026-11-26 | fix | 分页契约统一与列表口径修复：`/api/v1/media/material/list` 改返 PageResponseResult；admin/wemedia/app 请求层透传分页外壳，列表字段对齐后端 SNAKE_CASE（认证状态列、审核详情作者/时间、频道默认标记/创建时间、新闻创建时间、登录用户信息、关注粉丝名称/时间）；删除冗余分页类型只留一种 `PageResult` | 待提交 |
+| 2026-11-26 | fix | 分页契约统一与列表口径修复：`/api/v1/media/material/list` 改返 PageResponseResult；admin/wemedia/app 请求层透传分页外壳，列表字段对齐后端 SNAKE_CASE（认证状态列、审核详情作者/时间、频道默认标记/创建时间、新闻创建时间、登录用户信息、关注粉丝名称/时间）；删除冗余分页类型只留一种 `PageResult` | 已提交 |
+| 2026-11-27 | fix | 热榜调度修复：`computeHotArticle` 每轮重算前清理当天已写入数据（原只插不删会无限累积），新增 `ApHotArticlesMapper.deleteByCreatedTimeGreaterEqual`；新增 `ApHotArticleScheduler` 以 Spring `@Scheduled`（每 5 分钟）替代从未生效的 Quartz Job | 待提交 |
 
 ---
 

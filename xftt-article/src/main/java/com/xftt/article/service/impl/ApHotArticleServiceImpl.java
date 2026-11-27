@@ -44,6 +44,9 @@ public class ApHotArticleServiceImpl implements ApHotArticleService {
 
     @Override
     public void computeHotArticle() {
+        //每轮重算前先清理当天已写入的数据，避免无限累积（原实现只插不删）
+        String today = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd 00:00:00"));
+        apHotArticlesMapper.deleteByCreatedTimeGreaterEqual(today);
         //查询前一天的新发布的文章列表
         String lastDay = LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyy-MM-dd 00:00:00"));
         List<ApArticle> articleList = apArticleMapper.loadLastArticleForHot(lastDay);
