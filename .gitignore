@@ -38,6 +38,10 @@ xftt-portal/xftt-portal-app/platforms/android/bundlejs/
 .idea/
 .vscode/
 .hbuilderx/
+
+# 临时备份与部署检查产物
+*.bak-*
+deploy/tmp/
 *.iml
 *.bak
 *.orig
