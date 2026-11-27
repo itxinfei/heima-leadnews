@@ -126,6 +126,12 @@ public class HotArticleStreamHandler implements KafkaStreamListener<KStream<?, S
     }
 
     private UpdateArticleMessage format(String val) {
-        return mapper.readValue(val, UpdateArticleMessage.class);
+        try {
+            return mapper.readValue(val, UpdateArticleMessage.class);
+        } catch (Exception e) {
+            // 报文不合契约时把原文打出来，否则线上只能看到 Jackson 的 token 报错无法定位
+            log.error("解析 update-bus 消息失败, val=[{}]", val, e);
+            throw e;
+        }
     }
 }
