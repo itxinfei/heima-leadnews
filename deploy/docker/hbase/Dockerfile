@@ -17,10 +17,11 @@ ENV PATH="${HBASE_HOME}/bin:${PATH}"
 
 EXPOSE 16000 16010 16020 16030
 
-# 注意：standalone 模式下 Master/RS 绑定容器 hostname（如 172.22.0.2），不是 localhost，
-# 因此健康检查必须用 $(hostname)，否则永远 Connection refused。
+# host 网络下容器与宿主机共用网络栈，RS 监听在宿主机 IP/127.0.0.1 上，
+# 因此健康检查用 127.0.0.1（用 $(hostname) 会解析到容器随机 ID，永远 refused）。
 HEALTHCHECK --interval=30s --timeout=15s --retries=10 \
-  CMD timeout 5 bash -c 'exec 3<>/dev/tcp/$(hostname)/16020' || exit 1
+  CMD timeout 5 bash -c 'exec 3<>/dev/tcp/127.0.0.1/16020' || exit 1
 
-# standalone 模式：容器内自带一个本地 ZK（不映射主机 2181，避免与共享 zookeeper:2181 冲突）
+# 伪分布式模式：连外部共享 ZK（compose 注入 HBASE_MANAGES_ZK=false 与 hbase-site.xml），
+# master/regionserver 通过 hbase.master.hostname / hbase.regionserver.hostname 通告为宿主机 IP。
 CMD ["bash", "-lc", "${HBASE_HOME}/bin/start-hbase.sh && exec tail -F ${HBASE_HOME}/logs/*.log"]

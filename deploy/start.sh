@@ -9,6 +9,9 @@ NACOS_SERVER="${NACOS_SERVER:-192.168.20.88:8848}"
 NAMESPACE="${NAMESPACE:-xftt}"
 PROFILES="${PROFILES:-prod}"
 JAVA_OPTS="${JAVA_OPTS:--Xms256m -Xmx512m}"
+# ZooKeeper 客户端禁用 SASL：建连时 ZK 会对服务端地址做反向 DNS 解析，
+# 内网 DNS 没有 PTR 记录时每次要卡 10~30s，进而拖垮 HBase ReadOnlyZKClient 的 10s LIST 超时
+ZK_JVM_OPTS="${ZK_JVM_OPTS:--Dzookeeper.sasl.client=false}"
 # ================================================
 
 BASE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,7 +44,7 @@ start_one() {
     echo "[WARN] $module jar 不存在: $jarpath （请先 mvn package）"; return 0
   fi
   echo "[START] $module :$port"
-  nohup java $JAVA_OPTS -jar "$jarpath" \
+  nohup java $JAVA_OPTS $ZK_JVM_OPTS -jar "$jarpath" \
     --spring.cloud.nacos.discovery.server-addr="$NACOS_SERVER" \
     --spring.cloud.nacos.config.server-addr="$NACOS_SERVER" \
     --spring.cloud.nacos.config.namespace="$NAMESPACE" \

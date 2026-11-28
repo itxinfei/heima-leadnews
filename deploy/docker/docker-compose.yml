@@ -10,16 +10,19 @@ name: xftt-extra
 services:
   # ---------- HBase 2.6.7（手册 §2 遗留组件，仅 xftt 冷数据迁移使用）----------
   # 本地构建：hbase/Dockerfile（Apache 官方二进制 2.6.7，镜像源无社区 2.6.x tag）
-  # 内置本地 ZK（容器内 2181，不映射主机），不占用共享 zookeeper:2181。
+  # 部署形态：伪分布式（distributed=true）+ host 网络 + 共享 ZooKeeper(2181)。
+  # 不用 standalone 的原因：local cluster 下 hbase.regionserver.hostname 既作 IPC bind 又作通告地址，
+  # bridge 网络 bind error(-99)；改 host 网络后内置 MiniZK 又会抢 2181 导致 abort。
   hbase:
     build:
       context: ./hbase
     image: hbase:2.6.7
     container_name: hbase
-    ports:
-      - "16000:16000"
-      - "16020:16020"
-      - "16010:16010"
+    network_mode: host
+    volumes:
+      - ./hbase/hbase-site.xml:/opt/hbase/conf/hbase-site.xml:ro
+    environment:
+      - HBASE_MANAGES_ZK=false
     restart: unless-stopped
     deploy:
       resources:
