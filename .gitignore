@@ -82,3 +82,24 @@ deploy/docker/scripts/_*.sh
 /GEMINI.md
 
 
+
+# ==== 私有资料与凭据：不入库（整理于 2026-11-28）====
+# 含内网 IP / 明文口令的配置备份
+docs/config/
+docs/nacos-backup/
+docs/releases/
+docs/中间件和数据库/
+# 账号口令清单
+docs/19-账号与密码总表.md
+docs/18-测试账号与人工测试手册.md
+# 数据库整库备份 / 数据包
+*.sql.gz
+*.tar.gz
+# 第三方安装包（体积大、无源码价值）
+docs/MicroSIP-*.zip
+docs/MicroSIP-*/
+docs/img/
+pd_auth.sql
+pd_goods_info.sql
+# 业务/用户上传素材
+uploads/
