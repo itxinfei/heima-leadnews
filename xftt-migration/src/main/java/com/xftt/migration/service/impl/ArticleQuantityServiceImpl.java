@@ -18,6 +18,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -46,6 +47,11 @@ public class ArticleQuantityServiceImpl implements ArticleQuantityService {
     public List<ArticleQuantity> getArticleQuantityList() {
         log.info("生成ArticleQuantity列表");
         List<ApArticle> unSyncArticleList = apArticleService.getUnSyncArticleList();
+        //没有待同步数据时直接返回，避免下游 in () 空集合拼出非法 SQL
+        if (null == unSyncArticleList || unSyncArticleList.isEmpty()) {
+            log.info("没有待同步的文章,跳过hbase同步");
+            return new ArrayList<>();
+        }
         //获取文章id列表
         List<String> apArticleIdList = unSyncArticleList.stream().map(apArticle -> String.valueOf(apArticle.getId())).collect(Collectors.toList());
         //获取文章中的作者id列表
