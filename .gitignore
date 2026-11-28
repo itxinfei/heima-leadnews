@@ -103,3 +103,6 @@ pd_auth.sql
 pd_goods_info.sql
 # 业务/用户上传素材
 uploads/
+
+# 真实云凭证
+xftt-common/src/main/resources/aliyun.properties

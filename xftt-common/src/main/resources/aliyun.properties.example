@@ -1,0 +1,4 @@
+# 阿里云内容安全（绿网）凭证模板
+# 复制为 aliyun.properties 后填入真实值；真实凭证禁止入库
+aliyun.access-key=<YOUR_ACCESS_KEY_ID>
+aliyun.secret=<YOUR_ACCESS_KEY_SECRET>
