@@ -43,11 +43,18 @@ public class MigrationHotArticleListener implements KafkaListener<String,String>
             try {
                 message = mapper.readValue(value, ApHotArticleMessage.class);
             } catch (Exception e) {
-                e.printStackTrace();
+                log.error("热文章消息反序列化失败,value:{}", value, e);
+                return;
+            }
+            if(null == message.getData()){
+                log.warn("热文章消息data为空,跳过同步,value:{}", value);
+                return;
             }
             Integer articleId = message.getData().getArticleId();
             if(null != articleId){
                 apHotArticleService.hotApArticleSync(articleId);
+            }else {
+                log.warn("热文章消息articleId为空,跳过同步,value:{}", value);
             }
         }
     }
