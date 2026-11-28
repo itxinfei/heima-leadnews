@@ -44,8 +44,29 @@ public class SeleniumClient {
     private static final long sleepTime = 1000;
     /**
      * 读取crawler.properties 配置文件
+     * 注意：只用于代理源、校验地址等非环境相关的业务项；
+     * Chrome 驱动路径属机器级资源，走 getChromeDriverPath()，不从此处取。
      */
     private static final ResourceBundle resourceBundle = ResourceBundle.getBundle("crawler");
+
+    /**
+     * Chrome 驱动路径：JVM 参数 -Dwebdriver.chrome.driver 优先，其次环境变量 CHROME_DRIVER，
+     * 最后回落到 crawler.properties。三种方式都不需要把本机绝对路径写进仓库（tools/ 已在 .gitignore）。
+     * VM/生产部署只需在启动命令上加 -Dwebdriver.chrome.driver=<path>，不用改代码或配置仓库。
+     */
+    private static String getChromeDriverPath() {
+        String path = System.getProperty("webdriver.chrome.driver");
+        if (StringUtils.isEmpty(path)) {
+            path = System.getenv("CHROME_DRIVER");
+        }
+        if (StringUtils.isEmpty(path)) {
+            path = resourceBundle.getString("webdriver.chrome.driver");
+        }
+        if (StringUtils.isEmpty(path)) {
+            throw new IllegalStateException("未指定 Chrome 驱动路径,请用 -Dwebdriver.chrome.driver=<path> 或环境变量 CHROME_DRIVER 指定");
+        }
+        return path;
+    }
 
     /**
      * json数据的xpath 表达式
@@ -64,7 +85,7 @@ public class SeleniumClient {
         SeleniumDriver seleniumDriver = new SeleniumDriver();
         long currentTime = System.currentTimeMillis();
         //创建service服务
-        ChromeDriverService chromeDriverService = new ChromeDriverService.Builder().usingDriverExecutable(new File(resourceBundle.getString("webdriver.chrome.driver"))).usingAnyFreePort().build();
+        ChromeDriverService chromeDriverService = new ChromeDriverService.Builder().usingDriverExecutable(new File(getChromeDriverPath())).usingAnyFreePort().build();
         ChromeOptions chromeOptions = getChromeOptions(proxy);
         //启动一个 chrome 实例
         WebDriver webDriver = new ChromeDriver(chromeDriverService, chromeOptions);
