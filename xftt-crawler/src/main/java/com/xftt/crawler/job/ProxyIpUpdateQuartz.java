@@ -16,7 +16,10 @@ import org.springframework.stereotype.Component;
 public class ProxyIpUpdateQuartz extends AbstractJob {
     @Override
     public String[] triggerCron() {
-        return new String[]{"0 0/1 * * * ?"};
+        //单次执行要抓 50 个代理并逐个校验(每个 5s)，耗时 250s+；
+        //原 cron 为每 1 分钟，触发周期远小于执行时长，@DisallowConcurrentExecution 会把后续触发全挡成 BLOCKED。
+        //按 10 分钟一次，与 proxyIpValidate 对齐。详见《中间件部署方案》§11.31。
+        return new String[]{"0 0/10 * * * ?"};
     }
 
     @Autowired
