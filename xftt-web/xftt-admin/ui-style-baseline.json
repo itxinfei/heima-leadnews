@@ -1,0 +1,17 @@
+{
+  "note": "样式存量基线（7.7）。基线内放行，新增即失败；清一页下调一次，不要用它洗新违规。",
+  "fingerprint": "文件|规则|该行声明文本",
+  "generatedAt": "2026-11-28T06:24:09.762Z",
+  "total": 0,
+  "metrics": {
+    "inlineStyle": {
+      "files": 0,
+      "occurrences": 0
+    },
+    "tableTags": {
+      "files": 7,
+      "occurrences": 7
+    }
+  },
+  "counts": {}
+}

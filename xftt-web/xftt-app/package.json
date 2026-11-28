@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "ui:check": "node scripts/ui-style.mjs",
+    "ui:baseline": "node scripts/ui-style.mjs --update-baseline",
     "dev:h5": "uni",
     "build:h5": "uni build",
     "type-check": "vue-tsc --noEmit"
@@ -23,6 +25,7 @@
     "@dcloudio/vite-plugin-uni": "3.0.0-4060620250520001",
     "@uni-helper/vite-plugin-uni-pages": "^0.2.22",
     "postcss-html": "^0.36.0",
+    "postcss-less": "^8.1.0",
     "postcss-scss": "^4.0.9",
     "sass": "^1.79.0",
     "stylelint-config-prettier": "^9.0.5",
