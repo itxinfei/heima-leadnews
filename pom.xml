@@ -267,6 +267,17 @@
                 <artifactId>zookeeper</artifactId>
                 <version>${zookeeper.version}</version>
             </dependency>
+
+            <!-- OpenTelemetry 语义约定：hbase-common 2.6.7 编译时引用
+                 io.opentelemetry.semconv.SemanticAttributes（仅存在于 1.29.0-alpha），
+                 上游 BOM 会把它顶到 1.41.1（该类已移除），运行时报
+                 NoClassDefFoundError: io/opentelemetry/semconv/SemanticAttributes。
+                 这里按 hbase-client 声明的版本逐处钉住，全项目统一口径。 -->
+            <dependency>
+                <groupId>io.opentelemetry.semconv</groupId>
+                <artifactId>opentelemetry-semconv</artifactId>
+                <version>1.29.0-alpha</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
