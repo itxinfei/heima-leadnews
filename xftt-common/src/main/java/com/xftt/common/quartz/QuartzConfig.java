@@ -43,7 +43,9 @@ public class QuartzConfig {
         // 必须是false
         quartzProperties.setOverwriteExistingJobs(false);
         quartzProperties.getProperties().put("org.quartz.scheduler.instanceId",getSchedulerName()+"-instanceId");
-        quartzProperties.getProperties().put("org.quartz.jobStore.class","org.quartz.impl.jdbcjobstore.JobStoreTX");
+        // 必须用 Spring 的 LocalDataSourceJobStore：它按 ThreadLocal 取 SchedulerFactoryBean#setDataSource 注入的数据源；
+        // 换成 JobStoreTX 会让 Quartz 自己找 org.quartz.dataSource.<name> 配置（本项目没有），启动即报 “There is no DataSource named 'null'”
+        quartzProperties.getProperties().put("org.quartz.jobStore.class","org.springframework.scheduling.quartz.LocalDataSourceJobStore");
         // 优化死锁配置
         quartzProperties.getProperties().put("org.quartz.jobStore.txIsolationLevelSerializable","true");
         quartzProperties.getProperties().put("org.quartz.threadPool.threadCount","30");
