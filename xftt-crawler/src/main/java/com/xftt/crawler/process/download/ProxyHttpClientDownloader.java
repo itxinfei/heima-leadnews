@@ -168,6 +168,12 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
         } catch (IOException e) {
             logger.warn("download page {} error", request.getUrl(), e);
             onError(request);
+            // HttpClient 直连失败时降级到 selenium 下载（本类注释声明的行为，原先漏了异常分支）。
+            // 根因：webmagic 0.7.3 的 HttpClientGenerator 用 SSLContext.getInstance("SSLv3") 建工厂，
+            // JDK 17+ 禁用旧 TLS 协议后握手必然报 No appropriate protocol，主路径不可用。
+            // Page.fail() 不带 url，selenium 降级需要它，这里补上请求地址。
+            page.setUrl(new PlainText(request.getUrl()));
+            page = seleniumDownload(page);
             return page;
         } finally {
             if (httpResponse != null) {

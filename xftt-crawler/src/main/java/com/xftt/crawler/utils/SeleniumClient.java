@@ -89,6 +89,16 @@ public class SeleniumClient {
         //不使用沙箱运行
         chromeOptions.addArguments("--no-sandbox");
         chromeOptions.addArguments("--disable-dev-shm-usage");
+        //反自动化检测：默认 headless 会被站点识别（navigator.webdriver=true）并下发风控页面，
+        // 例如 CSDN 会返回 bc_bot_* cookie 而非正文，必须抹掉自动化特征
+        chromeOptions.addArguments("--disable-blink-features=AutomationControlled");
+        chromeOptions.setExperimentalOption("excludeSwitches", java.util.Collections.singletonList("enable-automation"));
+        chromeOptions.setExperimentalOption("useAutomationExtension", Boolean.FALSE);
+        //补齐常规浏览器特征：默认 UA 含 "HeadlessChrome"，且无窗口尺寸/语言，均为明显识别点
+        chromeOptions.addArguments("--window-size=1920,1080");
+        chromeOptions.addArguments("--lang=zh-CN");
+        chromeOptions.addArguments(
+                "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36");
         //启动代理
         if (null != proxy) {
             chromeOptions.setProxy(proxy);

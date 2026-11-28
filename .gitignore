@@ -106,3 +106,7 @@ uploads/
 
 # 真实云凭证
 xftt-common/src/main/resources/aliyun.properties
+
+# 本机浏览器驱动等二进制工具（与 Chrome 版本绑定，不入库；见 xftt-crawler/src/main/resources/crawler.properties）
+tools/
+**/tools/chromedriver/

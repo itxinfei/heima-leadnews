@@ -238,7 +238,8 @@ public class CrawlerConfig {
     @Bean
     public DbAndRedisScheduler getDbAndRedisScheduler() {
         GenericObjectPoolConfig genericObjectPoolConfig = new GenericObjectPoolConfig();
-        JedisPool jedisPool = new JedisPool(genericObjectPoolConfig, redisHost, reidsPort, reidstimeout, null, 0);
+        // 密码必须用配置值：写死 null 时 Redis 开了 requirepass 会直接报 NOAUTH Authentication required.
+        JedisPool jedisPool = new JedisPool(genericObjectPoolConfig, redisHost, reidsPort, reidstimeout, reidsPassword, 0);
         return new DbAndRedisScheduler(jedisPool);
     }
 
