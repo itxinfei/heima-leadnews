@@ -2,7 +2,6 @@ package com.xftt.crawler.helper;
 
 import com.alibaba.fastjson.JSONObject;
 import com.xftt.model.crawler.core.callback.DataValidateCallBack;
-import com.xftt.model.crawler.core.cookie.CrawlerCookie;
 import com.xftt.model.crawler.core.cookie.CrawlerHtml;
 import com.xftt.model.crawler.core.parse.ParseItem;
 import com.xftt.model.crawler.core.parse.impl.CrawlerParseItem;
@@ -13,7 +12,6 @@ import us.codecraft.webmagic.Page;
 import us.codecraft.webmagic.Request;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -148,43 +146,14 @@ public class CrawlerHelper {
         long currentTime = System.currentTimeMillis();
         log.info("开始校验下载数据，url:{}", crawlerHtml.getUrl());
         if (null != crawlerHtml && StringUtils.isNotEmpty(crawlerHtml.getHtml())) {
-            //反爬降级页会写机器人会话/验证码挑战cookie（bc_bot_session / waf_captcha_*），
-            //这类页面正文是空壳、不含acw_sc__v2+reload，只看html会误判成功（表现为“下载成功但抽取0条”）。
-            if (isRiskControlCookie(crawlerHtml.getCrawlerCookieList())) {
-                log.warn("命中反爬降级特征(cookie)，url:{}", crawlerHtml.getUrl());
-            } else {
-                DataValidateCallBack dataValidateCallBack = getDataValidateCallBack();
-                if (null != dataValidateCallBack) {
-                    flag = dataValidateCallBack.validate(crawlerHtml.getHtml().toString());
-                    log.info("校验数据状态：flag:{}", flag);
-                }
+            DataValidateCallBack dataValidateCallBack = getDataValidateCallBack();
+            if (null != dataValidateCallBack) {
+                flag = dataValidateCallBack.validate(crawlerHtml.getHtml().toString());
+                log.info("校验数据状态：flag:{}", flag);
             }
         }
         log.info("校验下载数据完成，url:{}，状态：{},耗时：{}", crawlerHtml.getUrl(), flag, System.currentTimeMillis() - currentTime);
         return flag;
-    }
-
-    /**
-     * CSDN 反爬降级特征cookie：机器人会话 bc_bot_session、验证码挑战 waf_captcha_*
-     * （正常访问只有设备指纹 bc_bot_fp 与统计类cookie，不会触发）
-     *
-     * @param crawlerCookieList
-     * @return true 疑似被反爬降级
-     */
-    private boolean isRiskControlCookie(List<CrawlerCookie> crawlerCookieList) {
-        if (null == crawlerCookieList || crawlerCookieList.isEmpty()) {
-            return false;
-        }
-        for (CrawlerCookie crawlerCookie : crawlerCookieList) {
-            if (null == crawlerCookie || StringUtils.isEmpty(crawlerCookie.getName())) {
-                continue;
-            }
-            String name = crawlerCookie.getName();
-            if ("bc_bot_session".equals(name) || name.startsWith("waf_captcha")) {
-                return true;
-            }
-        }
-        return false;
     }
 
 }
