@@ -110,3 +110,15 @@ xftt-common/src/main/resources/aliyun.properties
 # 本机浏览器驱动等二进制工具（与 Chrome 版本绑定，不入库；见 xftt-crawler/src/main/resources/crawler.properties）
 tools/
 **/tools/chromedriver/
+
+# ==== 教学资料与第三方源码：不入库（2026-11-29 仓库瘦身，历史已抹除）====
+# 黑马课程源码/讲义笔记、配套教学文档，以及大体积压缩包与 sourcemap
+/docs/资料/
+/docs/头条讲义/
+/docs/搭建后端工程说明书.docx
+/docs/黑马头条-课程大纲.*
+/docs/心飞头条-课程大纲.*
+/Doc/
+/heima-leadnews-web/
+/heima-leadnews-portal-master/
+*.map
