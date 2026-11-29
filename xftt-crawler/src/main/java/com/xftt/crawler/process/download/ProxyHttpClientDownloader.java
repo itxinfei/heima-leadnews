@@ -150,7 +150,7 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
             boolean downloadStatus = checkDownloadStatus(page, crawlerProxy);
             //下载失败
             if (!downloadStatus) {
-                page = seleniumDownload(page);
+                page = seleniumDownload(page, request);
                 downloadStatus = crawlerHelper.requestValidation(page);
             }
 
@@ -171,9 +171,11 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
             // HttpClient 直连失败时降级到 selenium 下载（本类注释声明的行为，原先漏了异常分支）。
             // 根因：webmagic 0.7.3 的 HttpClientGenerator 用 SSLContext.getInstance("SSLv3") 建工厂，
             // JDK 17+ 禁用旧 TLS 协议后握手必然报 No appropriate protocol，主路径不可用。
-            // Page.fail() 不带 url，selenium 降级需要它，这里补上请求地址。
+            // Page.fail() 不带 url/request，selenium 降级需要它们，这里补上（request 必须带原始 extras，
+            // 否则 pipeline 取不到 documentType/handelType/parseItem）。
             page.setUrl(new PlainText(request.getUrl()));
-            page = seleniumDownload(page);
+            page.setRequest(request);
+            page = seleniumDownload(page, request);
             return page;
         } finally {
             if (httpResponse != null) {
@@ -260,7 +262,7 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
      *
      * @param page
      */
-    public Page seleniumDownload(Page page) {
+    public Page seleniumDownload(Page page, Request request) {
         CrawlerHtml crawlerHtml = proxySeleniumDownloadRetry(page);
         boolean requestValidation = crawlerHelper.requestValidation(crawlerHtml);
         //校验失败
@@ -274,6 +276,18 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
             cookieHelper.updateCookie(crawlerHtml.getCrawlerCookieList(), crawlerHtml.getProxy());
             Html html = new Html(crawlerHtml.getHtml());
             page.setHtml(html);
+            //必须把原始 request 挂回 page：webmagic 的 Page.getResultItems() 只在 resultItems 为空时
+            //用 page.request 初始化，pipeline 又全靠 resultItems.getRequest() 取 url/documentType/
+            //handelType/parseItem。Selenium 降级路径不 setRequest 会让 getRequest() 为 null，
+            //pipeline 第一行就 NPE（AbstractHtmlParsePipeline:55），页面解析结果全部丢失。
+            page.setRequest(request);
+            //必须显式置 200：本方法有两条入口——正常路径（download 中 checkDownloadStatus=false）和
+            //HttpClient 直连抛 SSLv3 异常后的降级路径。后者在 download 的 catch 分支直接 return，
+            //走不到 download 末尾的 page.setStatusCode(200)，而 webmagic 的 Spider.processRequest
+            //只在 statusCode==200 时才调 PageProcessor.process，否则整页被静默丢弃（表现为
+            //“页面下载成功但没有任何解析日志、库中无数据”）。这里在内容确实可用时补齐状态。
+            page.setStatusCode(200);
+            page.setDownloadSuccess(true);
         }
         return page;
     }

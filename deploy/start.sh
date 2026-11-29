@@ -15,6 +15,10 @@ ZK_JVM_OPTS="${ZK_JVM_OPTS:--Dzookeeper.sasl.client=false}"
 # ================================================
 
 BASE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+# Chrome 驱动路径属机器级资源：不写进仓库（tools/ 已在 .gitignore），
+# 启动时按 机器上的实际路径 注入，VM/生产用 CHROME_DRIVER_PATH 覆盖即可。
+CHROME_DRIVER_PATH="${CHROME_DRIVER_PATH:-$BASE_DIR/tools/chromedriver/158/chromedriver.exe}"
+CHROME_JVM_OPTS="-Dwebdriver.chrome.driver=$CHROME_DRIVER_PATH"
 RUN_DIR="$BASE_DIR/deploy/run"
 LOG_DIR="$BASE_DIR/deploy/logs"
 mkdir -p "$RUN_DIR" "$LOG_DIR"
@@ -44,7 +48,7 @@ start_one() {
     echo "[WARN] $module jar 不存在: $jarpath （请先 mvn package）"; return 0
   fi
   echo "[START] $module :$port"
-  nohup java $JAVA_OPTS $ZK_JVM_OPTS -jar "$jarpath" \
+  nohup java $JAVA_OPTS $ZK_JVM_OPTS $CHROME_JVM_OPTS -jar "$jarpath" \
     --spring.cloud.nacos.discovery.server-addr="$NACOS_SERVER" \
     --spring.cloud.nacos.config.server-addr="$NACOS_SERVER" \
     --spring.cloud.nacos.config.namespace="$NAMESPACE" \

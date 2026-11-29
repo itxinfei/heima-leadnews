@@ -174,7 +174,9 @@ public class CrawlerConfig {
     }
 
 
-    private String initCrawlerXpath="//ul[@class='feedlist_mod']/li[@class='clearfix']/div[@class='list_con']/dl[@class='list_userbar']/dd[@class='name']/a";
+    // CSDN 导航页 2026 版结构：文章卡片 div.article-item-box，卡片内 a.user-info 是作者主页链接
+    // （旧结构 ul.feedlist_mod 已下线，原 xpath 抽不到任何链接）
+    private String initCrawlerXpath="//div[contains(@class,'article-item-box')]//a[contains(@class,'user-info')]";
 
     private String helpCrawlerXpath="//div[@class='article-list']/div[@class='article-item-box']/h4/a";
 

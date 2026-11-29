@@ -45,6 +45,11 @@ public class CrawlerHelpPageProcessor extends AbstractCrawlerPageProcessor {
                 helpUrlList.addAll(docPageUrlList);
             }
         }
+        //帮助页抽取结果决定正文页能否入队，数量为 0 时必须能从日志直接定位是规则失效还是页面被风控
+        log.info("帮助页抽取正文链接数量：{}，url:{}", helpUrlList.size(), requestUrl);
+        if (!helpUrlList.isEmpty()) {
+            log.info("帮助页抽取样例：{}", helpUrlList.subList(0, Math.min(3, helpUrlList.size())));
+        }
         addSpiderRequest(helpUrlList,page.getRequest(),CrawlerEnum.DocumentType.PAGE);
         log.info("解析帮助页数据完成，url:{},handelType:{},耗时:{}",page.getUrl(),handelType,System.currentTimeMillis()-currentTime);
 

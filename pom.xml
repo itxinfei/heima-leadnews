@@ -59,6 +59,9 @@
         <mybatis.version>3.5.19</mybatis.version>
         <mybatis.spring.version>4.1.0</mybatis.spring.version>
         <pagehelper.version>6.1.1</pagehelper.version>
+        <!-- 全局保持新版（xftt-utils 的 SimHashUtils 用 jsoup 1.15+ 才有的 org.jsoup.safety.Safelist）。
+             爬虫模块例外：webmagic 0.7.3 的 xpath 实现 xsoup 0.3.1 依赖 org.jsoup.helper.StringUtil，
+             该类在 1.15+ 已移除，故 xftt-crawler/pom.xml 单独把 jsoup 钉在 1.11.3。 -->
         <jsoup.version>1.24.1</jsoup.version>
         <jwt.version>0.13.0</jwt.version>
         <hanlp.version>portable-1.8.6</hanlp.version>
