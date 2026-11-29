@@ -13,7 +13,6 @@ import com.xftt.model.crawler.core.proxy.CrawlerProxyProvider;
 import com.xftt.model.crawler.enums.CrawlerEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -84,6 +83,11 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
     private ProxyProvider proxyProvider;
 
     private boolean responseHeader = true;
+
+    /**
+     * 重试退避毫秒数：WAF 拦截期间连续原 IP 重试只会加剧封禁，重试之间留出间隔
+     */
+    private static final long RETRY_INTERVAL_MS = 2000L;
 
     public void setHttpUriRequestConverter(HttpUriRequestConverter httpUriRequestConverter) {
         this.httpUriRequestConverter = httpUriRequestConverter;
@@ -267,9 +271,16 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
         boolean requestValidation = crawlerHelper.requestValidation(crawlerHtml);
         //校验失败
         if (!requestValidation) {
+            //WAF 拦截时立刻用同一出口 IP 再打一次没有意义，还会放大封禁风险；先退避再兜底
+            sleepBeforeRetry("无代理兜底下载");
             //不使用代理尝试本地下载
             crawlerHtml = seleniumClient.getCrawlerHtml(page.getUrl().toString(), null, cookieHelper.getCookieName());
             requestValidation = crawlerHelper.requestValidation(crawlerHtml);
+        }
+        if (!requestValidation) {
+            //单独打一条可归因的日志：WAF 风控命中与真实下载故障混在 "下载文档失败" 里无法区分，
+            //会导致命中率无法统计、也无法判断是否需要降频
+            log.warn("selenium 下载校验未通过(疑似WAF风控)，url:{}", page.getUrl());
         }
         //如果校验成功成功
         if (requestValidation) {
@@ -299,20 +310,42 @@ public class ProxyHttpClientDownloader extends AbstractDownloader implements Pro
      * @return
      */
     public CrawlerHtml proxySeleniumDownloadRetry(Page page) {
+        //未启用代理(或代理池为空)时 getRandomProxy() 恒为 null，循环只是用同一出口 IP 反复抓，
+        //WAF 拦截期间会变成连续猛打；此时只做单次尝试，重试留给启用代理的场景
+        int maxAttempt = crawlerProxyProvider.isUsedProxyIp() ? 3 : 1;
         CrawlerHtml crawlerHtml = null;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < maxAttempt; i++) {
             long currentTime = System.currentTimeMillis();
             CrawlerProxy proxy = crawlerProxyProvider.getRandomProxy();
+            if (i > 0) {
+                sleepBeforeRetry("selenium换代理重试");
+            }
             log.info("尝试使用selenium下载数据第{}次，url:{}，代理：{}", i + 1, page.getUrl(), proxy);
             crawlerHtml = seleniumClient.getCrawlerHtml(page.getUrl().toString(), proxy, cookieHelper.getCookieName());
             log.info("尝试使用selenium下载数据第{}次完成，代理：{}，url:{}，耗时：{}", i, proxy, page.getUrl(), System.currentTimeMillis() - currentTime);
-            if (StringUtils.isNotEmpty(crawlerHtml.getHtml())) {
+            //判据必须用校验结果而不是 html 非空：WAF 的"请进行安全验证"页同样返回 html，
+            //用非空做判据会让第一次就跳出循环，换代理重试等于没做
+            if (crawlerHelper.requestValidation(crawlerHtml)) {
                 break;
             }
             //该代理不可用禁用
             crawlerProxyProvider.unavailable(proxy);
         }
         return crawlerHtml;
+    }
+
+    /**
+     * 重试前退避，避免原 IP 高频连打触发更严的风控
+     *
+     * @param scene 场景说明，仅用于日志定位
+     */
+    private void sleepBeforeRetry(String scene) {
+        try {
+            Thread.sleep(RETRY_INTERVAL_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("重试退避被中断，scene:{}", scene);
+        }
     }
 
 
