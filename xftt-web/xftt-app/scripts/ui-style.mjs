@@ -19,6 +19,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE_FILE = path.join(ROOT, 'ui-style-baseline.json');
 const GLOB = 'src/**/*.{vue,less,css}';
+// .scss 单独跑一轮：stylelint 14 起不内置 scss 解析，需要 postcss-scss。
+// 用 --custom-syntax 在命令行覆盖，就不必改各项目已有的守卫配置（有的项目自带配置，不该由我们动）。
+const SCSS_GLOB = 'src/**/*.scss';
 const GUARD_CONFIGS = ['stylelint.ui-guard.mjs', 'stylelint.ui-guard.cjs', 'stylelint.ui-guard.js'];
 const PROJECT_CONFIGS = [
   'stylelint.config.mjs',
@@ -32,18 +35,22 @@ const PROJECT_CONFIGS = [
   '.stylelintrc.yml',
 ];
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'unpackage']);
+// 第三方目录：uni_modules 是 uni-app 市场插件源码，改不了也不该算项目债务
+const SKIP_PATHS = ['src/uni_modules/'];
 const UPDATE = process.argv.includes('--update-baseline') || process.argv.includes('--update');
 
 const toPosix = (p) => p.split(path.sep).join('/');
 
 /** stylelint 16+ 的 bin 是 bin/stylelint.mjs，13 是 bin/stylelint.js —— 以 package.json 的 bin 字段为准 */
-function resolveStylelintBin() {
+function resolveStylelint() {
   const pkgFile = path.join(ROOT, 'node_modules', 'stylelint', 'package.json');
   if (!existsSync(pkgFile)) return null;
   try {
     const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
     const bin = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin && pkg.bin.stylelint;
-    return bin ? path.join(ROOT, 'node_modules', 'stylelint', bin) : null;
+    if (!bin) return null;
+    const major = Number(String(pkg.version || '0').split('.')[0]) || 0;
+    return { bin: path.join(ROOT, 'node_modules', 'stylelint', bin), major };
   } catch {
     return null;
   }
@@ -70,17 +77,22 @@ function resolveProjectConfig() {
   return null;
 }
 
-/** 递归收集 src 下的 .vue，用于统计内联 style 与表格标签 */
-function walkVue(dir, out = []) {
+/** 递归收集 src 下的指定扩展名文件 */
+function walkExt(dir, exts, out = []) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     if (SKIP_DIRS.has(name)) continue;
     const full = path.join(dir, name);
     const st = statSync(full);
-    if (st.isDirectory()) walkVue(full, out);
-    else if (name.endsWith('.vue')) out.push(full);
+    if (st.isDirectory()) walkExt(full, exts, out);
+    else if (exts.includes(path.extname(name).toLowerCase())) out.push(full);
   }
   return out;
+}
+
+/** 递归收集 src 下的 .vue，用于统计内联 style 与表格标签 */
+function walkVue(dir, out = []) {
+  return walkExt(dir, ['.vue'], out);
 }
 
 /** 统计模板里的内联 style（含 :style / v-bind:style）与直写表格标签 */
@@ -121,10 +133,29 @@ function pickResults(stdout, stderr) {
   return null;
 }
 
+/** 跑一次 stylelint，返回解析后的 JSON 结果 */
+function runStylelint(sl, cfg, glob, extraArgs) {
+  // 走 CLI 而不是 Node API：package.json 为 type=module 时，Node API 里加载 CJS 配置会踩作用域问题
+  // stylelint 16/18 把 formatter 结果写到 stderr，13 写到 stdout —— 两个流都收，谁有 JSON 用谁
+  const run = spawnSync(process.execPath, [sl.bin, glob, '--formatter', 'json', '--config', cfg, ...extraArgs], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (run.error) throw run.error;
+  const results = pickResults(run.stdout || '', run.stderr || '');
+  if (!results) {
+    console.error(`stylelint 没有返回可解析的 JSON（退出码 ${run.status}，glob ${glob}）`);
+    console.error((run.stderr || run.stdout || '').slice(0, 800));
+    process.exit(2);
+  }
+  return results;
+}
+
 /** 跑 stylelint，产出「指纹 -> 次数」以及每个指纹的一个位置样本 */
 function collectViolations() {
-  const bin = resolveStylelintBin();
-  if (!bin || !existsSync(bin)) {
+  const sl = resolveStylelint();
+  if (!sl || !existsSync(sl.bin)) {
     console.error('找不到 stylelint：先在本项目执行 npm install（或 npm i -D stylelint）。');
     process.exit(2);
   }
@@ -136,38 +167,46 @@ function collectViolations() {
     );
     process.exit(2);
   }
-  // 走 CLI 而不是 Node API：package.json 为 type=module 时，Node API 里加载 CJS 配置会踩作用域问题
-  // stylelint 16/18 把 formatter 结果写到 stderr，13 写到 stdout —— 两个流都收，谁有 JSON 用谁
-  const run = spawnSync(process.execPath, [bin, GLOB, '--formatter', 'json', '--config', guardCfg], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (run.error) throw run.error;
-  const results = pickResults(run.stdout || '', run.stderr || '');
-  if (!results) {
-    console.error(`stylelint 没有返回可解析的 JSON（退出码 ${run.status}）`);
-    console.error((run.stderr || run.stdout || '').slice(0, 800));
-    process.exit(2);
+
+  const passes = [{ glob: GLOB, args: [] }];
+  const scssFiles = walkExt(path.join(ROOT, 'src'), ['.scss']);
+  if (scssFiles.length > 0) {
+    if (sl.major >= 14) {
+      // 14+ 不内置 scss 解析；缺了就必须报错，不能静默跳过——跳过等于给假 PASS
+      if (!existsSync(path.join(ROOT, 'node_modules', 'postcss-scss'))) {
+        console.error(
+          `发现 ${scssFiles.length} 个 .scss，但没装 postcss-scss，无法解析。\n` +
+            '先执行：npm i -D postcss-scss（pnpm/yarn 同理），再重跑 npm run ui:check。'
+        );
+        process.exit(2);
+      }
+      passes.push({ glob: SCSS_GLOB, args: ['--custom-syntax', 'postcss-scss'] });
+    } else {
+      // stylelint 13 自带 scss 解析，也没有 --custom-syntax 选项
+      passes.push({ glob: SCSS_GLOB, args: [] });
+    }
   }
 
   const counts = new Map();
   const sample = new Map();
   const lineCache = new Map();
 
-  for (const result of results) {
-    if (!result.source) continue;
-    const rel = toPosix(path.relative(ROOT, result.source));
-    for (const w of result.warnings || []) {
-      let lines = lineCache.get(result.source);
-      if (!lines) {
-        lines = readFileSync(result.source, 'utf8').split(/\r?\n/);
-        lineCache.set(result.source, lines);
+  for (const pass of passes) {
+    for (const result of runStylelint(sl, guardCfg, pass.glob, pass.args)) {
+      if (!result.source) continue;
+      const rel = toPosix(path.relative(ROOT, result.source));
+      if (SKIP_PATHS.some((p) => rel.startsWith(p))) continue;
+      for (const w of result.warnings || []) {
+        let lines = lineCache.get(result.source);
+        if (!lines) {
+          lines = readFileSync(result.source, 'utf8').split(/\r?\n/);
+          lineCache.set(result.source, lines);
+        }
+        const decl = (lines[w.line - 1] || '').trim();
+        const fp = `${rel}|${w.rule}|${decl}`;
+        counts.set(fp, (counts.get(fp) || 0) + 1);
+        if (!sample.has(fp)) sample.set(fp, { file: rel, line: w.line, rule: w.rule, decl });
       }
-      const decl = (lines[w.line - 1] || '').trim();
-      const fp = `${rel}|${w.rule}|${decl}`;
-      counts.set(fp, (counts.get(fp) || 0) + 1);
-      if (!sample.has(fp)) sample.set(fp, { file: rel, line: w.line, rule: w.rule, decl });
     }
   }
   return { counts, sample };
