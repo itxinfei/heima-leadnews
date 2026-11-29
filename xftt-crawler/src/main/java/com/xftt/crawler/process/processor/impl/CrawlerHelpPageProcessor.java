@@ -46,7 +46,8 @@ public class CrawlerHelpPageProcessor extends AbstractCrawlerPageProcessor {
             }
         }
         //帮助页抽取结果决定正文页能否入队，数量为 0 时必须能从日志直接定位是规则失效还是页面被风控
-        log.info("帮助页抽取正文链接数量：{}，url:{}", helpUrlList.size(), requestUrl);
+        String title = page.getHtml() == null ? "null" : page.getHtml().xpath("//title/text()").toString();
+        log.info("帮助页抽取正文链接数量：{}，title:{}，url:{}", helpUrlList.size(), title, requestUrl);
         if (!helpUrlList.isEmpty()) {
             log.info("帮助页抽取样例：{}", helpUrlList.subList(0, Math.min(3, helpUrlList.size())));
         }

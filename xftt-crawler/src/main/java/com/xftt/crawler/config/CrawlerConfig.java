@@ -178,7 +178,9 @@ public class CrawlerConfig {
     // （旧结构 ul.feedlist_mod 已下线，原 xpath 抽不到任何链接）
     private String initCrawlerXpath="//div[contains(@class,'article-item-box')]//a[contains(@class,'user-info')]";
 
-    private String helpCrawlerXpath="//div[@class='article-list']/div[@class='article-item-box']/h4/a";
+    // 作者主页（blog.csdn.net/<author>）与导航页结构不同：没有 article-item-box/article-list 容器，
+    // 但同样含 /article/details/ 链接。故只按 href 特征抽，不限容器；多余的推荐链接由详情页解析与 URL 排重兜底。
+    private String helpCrawlerXpath="//a[contains(@href,'/article/details/')]";
 
     @Value("${crawler.help.nextPagingSize}")
     private Integer crawlerHelpNextPagingSize;
