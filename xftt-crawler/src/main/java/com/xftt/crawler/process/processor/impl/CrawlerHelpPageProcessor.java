@@ -68,13 +68,37 @@ public class CrawlerHelpPageProcessor extends AbstractCrawlerPageProcessor {
      */
     private List<String> getDocPageUrlList(String url, Integer pageSize) {
         List<String> docPagePaingUrlList = null;
-        if(url.endsWith(helpUrlSuffix)){
+        String pagingBase = getHelpPagingBase(url);
+        if(null!=pagingBase){
             //分页的url
-            List<String> pagePagingUrlList = generateHelpPagingUrl(url,pageSize);
+            List<String> pagePagingUrlList = generateHelpPagingUrl(pagingBase,pageSize);
             //获取分页数据中的目标url
             docPagePaingUrlList = getHelpPagingDocUrl(pagePagingUrlList);
         }
         return docPagePaingUrlList;
+    }
+
+    /**
+     * 计算作者文章列表的分页地址前缀
+     * <p>
+     * 现版 INIT 抽到的是裸作者页（blog.csdn.net/<author>，没有 utm_source 参数），
+     * 旧判据 url.endsWith("?utm_source=feed") 永远不会命中，导致 crawler.help.nextPagingSize
+     * 配了也不生效（帮助页向来只拿首屏少量链接）。这里对两种形态都给出分页前缀，
+     * 非作者页形态返回 null，保持不分页。
+     *
+     * @param url 帮助页url
+     * @return 分页前缀（形如 https://blog.csdn.net/<author>/article/list/），无法识别时返回 null
+     */
+    private String getHelpPagingBase(String url) {
+        if(url.endsWith(helpUrlSuffix)){
+            return url.replace(helpUrlSuffix,helpPageSuffix);
+        }
+        //去 query 后判断路径是否只有一段
+        String noQuery = url.contains("?") ? url.substring(0, url.indexOf('?')) : url;
+        int schemeEnd = noQuery.indexOf("//");
+        int pathStart = noQuery.indexOf('/', schemeEnd >= 0 ? schemeEnd + 2 : 0);
+        boolean singlePath = pathStart < 0 || noQuery.indexOf('/', pathStart + 1) < 0;
+        return singlePath ? noQuery + helpPageSuffix : null;
     }
 
     /**
@@ -89,7 +113,7 @@ public class CrawlerHelpPageProcessor extends AbstractCrawlerPageProcessor {
         int failCount=0;
         if(!pagePagingUrlList.isEmpty()){
             for (String url : pagePagingUrlList) {
-                log.info("开始进行help页面分页处理，url:",url);
+                log.info("开始进行help页面分页处理，url:{}",url);
                 String htmlData = getOriginalRequestHtmlData(url, null);
                 boolean validate = crawlerHelper.getDataValidateCallBack().validate(htmlData);
                 if(validate){
@@ -115,8 +139,8 @@ public class CrawlerHelpPageProcessor extends AbstractCrawlerPageProcessor {
      * @param pageSize
      * @return
      */
-    private List<String> generateHelpPagingUrl(String url, Integer pageSize) {
-        String pageUrl = url.replace(helpUrlSuffix,helpPageSuffix);
+    private List<String> generateHelpPagingUrl(String pageUrl, Integer pageSize) {
+        //pageUrl 已是分页前缀（见 getHelpPagingBase），直接拼页码
         List<String> pagePagingUrlList = new ArrayList<>();
         for(int i = 2;i<pageSize;i++){
             pagePagingUrlList.add(pageUrl+i);
