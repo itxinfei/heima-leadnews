@@ -4,7 +4,7 @@
 
   <img alt="JDK" src="https://img.shields.io/badge/JDK-25.0.3-brightgreen">
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.1.3-brightgreen">
-  <img alt="Spring Cloud" src="https://img.shields.io/badge/Spring%20Cloud-2025.1.3-orange">
+  <img alt="Spring Cloud" src="https://img.shields.io/badge/Spring%20Cloud-2025.1.4-orange">
   <img alt="Kafka" src="https://img.shields.io/badge/Kafka-4.4.0-red">
   <img alt="Elasticsearch" src="https://img.shields.io/badge/Elasticsearch-9.5.7-red">
   <img alt="Nacos" src="https://img.shields.io/badge/Nacos-3.3.0-blue">
@@ -38,7 +38,7 @@
 
 | 层 | 选型 |
 |---|---|
-| 框架 | Spring Boot 4.1.3 + Spring Cloud 2025.1.3 + Gateway + OpenFeign |
+| 框架 | Spring Boot 4.1.3 + Spring Cloud 2025.1.4 + Gateway + OpenFeign |
 | 注册配置 | Nacos 3.3.0 |
 | 消息 | Kafka 4.4.0 + Kafka Stream |
 | 存储 | MySQL 8.4.13（MyCat 分库分表）+ MongoDB + HBase |
