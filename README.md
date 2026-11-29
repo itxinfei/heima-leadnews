@@ -3,7 +3,7 @@
   <p>微服务 + 大数据的资讯平台，三端一体</p>
 
   <img alt="JDK" src="https://img.shields.io/badge/JDK-25.0.3-brightgreen">
-  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.1.3-brightgreen">
+  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.0.10-brightgreen">
   <img alt="Spring Cloud" src="https://img.shields.io/badge/Spring%20Cloud-2025.1.4-orange">
   <img alt="Kafka" src="https://img.shields.io/badge/Kafka-4.4.0-red">
   <img alt="Elasticsearch" src="https://img.shields.io/badge/Elasticsearch-9.5.7-red">
@@ -38,7 +38,7 @@
 
 | 层 | 选型 |
 |---|---|
-| 框架 | Spring Boot 4.1.3 + Spring Cloud 2025.1.4 + Gateway + OpenFeign |
+| 框架 | Spring Boot 4.0.10 + Spring Cloud 2025.1.1 + Gateway + OpenFeign |
 | 注册配置 | Nacos 3.3.0 |
 | 消息 | Kafka 4.4.0 + Kafka Stream |
 | 存储 | MySQL 8.4.13（MyCat 分库分表）+ MongoDB + HBase |
@@ -97,7 +97,7 @@ cd xftt-web/xftt-admin   && npm install && npm run dev      # :8082
 
 中间件不少，一次全起对机器有要求。只想看前端效果的话，APP 端 H5 模式可以单独跑。
 
-环境要求：JDK 25、Maven 3.9+、Node 18 LTS+。端口表、Nacos 配置集和常见坑见[环境搭建与启动指南](docs/环境搭建与启动指南.md)。
+环境要求：JDK 25、Maven 3.9+、Node 26.13.1（LTS）。端口表、Nacos 配置集和常见坑见[环境搭建与启动指南](docs/环境搭建与启动指南.md)。
 
 ## 六、截图
 
