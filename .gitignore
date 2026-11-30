@@ -147,3 +147,38 @@ tmp-verify/
 
 # 部署期临时探针脚本与输出
 deploy/_*
+
+# --- docs 上传边界（2026-11-30 定版）：只发宣传/公开资料 ---
+# 允许：brand 品牌物料、site 宣传站、screenshots 产品截图、logo、badges、wiki 对外手册、docs/README
+# 其余（内部图表、原型、接口契约、架构审计、教程笔记、工具产物）一律不入库
+/docs/**/*.png
+/docs/**/*.jpg
+/docs/**/*.jpeg
+/docs/**/*.gif
+/docs/**/*.webp
+/docs/**/*.bmp
+/docs/**/*.svg
+/docs/**/*.html
+/docs/**/*.css
+/docs/**/*.js
+/docs/**/*.json
+/docs/**/*.dot
+/docs/**/*.mmd
+/docs/**/*.wav
+!/docs/brand/
+!/docs/brand/**
+!/docs/images/brand/
+!/docs/images/brand/**
+!/docs/logo/
+!/docs/logo/**
+!/docs/badges/
+!/docs/badges/**
+!/docs/site/
+!/docs/site/**
+!/docs/screenshots/
+!/docs/screenshots/**
+!/docs/wiki/
+!/docs/wiki/**
+!/docs/index.html
+!/docs/README.md
+!/docs/README.en.md
