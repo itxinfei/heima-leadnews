@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心飞头条 · XinFei Headlines — 微服务 + 大数据的资讯平台</title>
+<meta name="description" content="心飞头条 xftt：用户端看新闻、自媒体后台写稿、管理端审核发频道。Spring Cloud 微服务 + Elasticsearch 检索 + Kafka 行为数据，Apache-2.0。">
+<link rel="icon" href="banner.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <div class="nav-logo">心飞头条 <span class="nav-logo-sub">XINFEI HEADLINES</span></div>
+    <nav class="nav-links">
+      <a href="#ends">三端</a>
+      <a href="#data">数据架构</a>
+      <a href="#services">服务端口</a>
+      <a href="#stack">技术栈</a>
+      <a href="#status">现状</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary" href="https://gitee.com/itxinfei/xftt">Gitee 仓库</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="badges">
+        <span class="tag">Spring Boot 4.0.10</span>
+        <span class="tag">JDK 25</span>
+        <span class="tag">Spring Cloud 2025.1.1</span>
+        <span class="tag">Kafka 4.4.0</span>
+        <span class="tag">Elasticsearch 9.5.7</span>
+        <span class="tag">Apache-2.0</span>
+      </div>
+      <h1>微服务 + 大数据的资讯平台，三端一体</h1>
+      <p class="lead">用户端看新闻、自媒体后台写稿、管理端审核发频道。后端是 Spring Cloud 微服务，检索走 Elasticsearch，行为数据走 Kafka，库按业务拆成五个。不是 demo——每个服务都能单独起，网关统一收口。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://gitee.com/itxinfei/xftt">查看源码</a>
+        <a class="btn btn-outline" href="#data">五库拆分</a>
+      </div>
+      <div class="stats">
+        <div><div class="num">10</div><div class="lab">业务微服务</div></div>
+        <div><div class="num">5</div><div class="lab">业务库</div></div>
+        <div><div class="num">3</div><div class="lab">端</div></div>
+        <div><div class="num">9</div><div class="lab">篇仓库文档</div></div>
+      </div>
+    </div>
+    <figure class="hero-shot">
+      <img src="banner.png" alt="心飞头条 banner：内容发布 · 推荐分发 · 评论互动 · 数据看板">
+      <figcaption>内容发布 · 推荐分发 · 评论互动 · 数据看板。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="ends">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">THREE ENDS</span>
+      <h2>一套内容服务，三个入口</h2>
+      <p>三端共用一套视觉基线，主色 <code>#ED4040</code>；交互习惯对齐主流资讯产品，不改用户已经定型的手势。</p>
+    </div>
+    <div class="card-grid three">
+      <div class="card">
+        <h3>APP</h3>
+        <p>uni-app 3 + Vue 3 + TS + Pinia + wot-design-uni。看文章、搜内容、收藏关注、实名认证。</p>
+      </div>
+      <div class="card">
+        <h3>自媒体 wemedia</h3>
+        <p>Vue 3 + Vite 5 + Element Plus。写稿、发布、管评论、看数据。</p>
+      </div>
+      <div class="card">
+        <h3>管理后台 admin</h3>
+        <p>Vue 3 + Vite 5 + Element Plus。审内容、管用户、配频道、看大盘。</p>
+      </div>
+    </div>
+    <div class="notice">
+      中间件不少，一次全起对机器有要求；只想看前端效果的话，APP 端 H5 模式可以单独跑（<code>npm run dev:h5</code>）。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="data">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">DATA</span>
+      <h2>为什么拆五个库</h2>
+      <p>行为日志的写入量是文章表的几十倍，混在一起会把主业务的查询拖垮。拆开之后 Behavior 库可以单独扩容，其他库不受影响。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="db-table">
+        <thead>
+          <tr><th>库</th><th>装什么</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>AppInfo</code></td><td>用户、文章、评论</td></tr>
+          <tr><td><code>Behavior</code></td><td>点赞、转发、阅读等行为日志</td></tr>
+          <tr><td><code>WeMedia</code></td><td>自媒体图文、粉丝关系</td></tr>
+          <tr><td><code>Crawlers</code></td><td>采集内容</td></tr>
+          <tr><td><code>Admin</code></td><td>管理员与权限</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      热点文章的分片键是自定义的，不按文章 ID 直接取模——热点内容集中在一篇上，按 ID 分片会把压力全压到一个库。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">SERVICES</span>
+      <h2>十个业务服务 + MyCat 中间件</h2>
+      <p>公共库 <code>xftt-common / xftt-utils / xftt-apis / xftt-model</code> 单独抽出来，是因为十个服务都要用同一套 DTO 和工具，复制粘贴迟早会分叉。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="svc-table">
+        <thead>
+          <tr><th>服务</th><th>端口</th><th>职责</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>xftt-gateway</code></td><td>10000</td><td>统一入口</td></tr>
+          <tr><td><code>xftt-login</code></td><td>9001</td><td>登录注册</td></tr>
+          <tr><td><code>xftt-article</code></td><td>9003</td><td>文章</td></tr>
+          <tr><td><code>xftt-behavior</code></td><td>9004</td><td>行为采集</td></tr>
+          <tr><td><code>xftt-user</code></td><td>9005</td><td>用户</td></tr>
+          <tr><td><code>xftt-media</code></td><td>9006</td><td>自媒体</td></tr>
+          <tr><td><code>xftt-admin</code></td><td>9007</td><td>管理后台</td></tr>
+          <tr><td><code>xftt-crawler</code></td><td>9008</td><td>内容采集</td></tr>
+          <tr><td><code>xftt-images</code></td><td>9010</td><td>图片服务</td></tr>
+          <tr><td><code>xftt-migration</code></td><td>9012</td><td>数据迁移</td></tr>
+          <tr><td><code>xftt-mycat</code></td><td>8066</td><td>分库分表中间件</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      端口以 <code>xftt-common/src/main/resources/config/application.properties</code> 为准，README 里的数字只是方便对照。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="stack">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">STACK</span>
+      <h2>后端技术栈</h2>
+      <p>框架、消息、存储、检索各就各位；实名认证走 OCR + 人脸比对。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>层</th><th>选型</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>框架</td><td>Spring Boot 4.0.10 + Spring Cloud 2025.1.1 + Gateway + OpenFeign</td></tr>
+          <tr><td>注册配置</td><td>Nacos 3.3.0</td></tr>
+          <tr><td>消息</td><td>Kafka 4.4.0 + Kafka Stream</td></tr>
+          <tr><td>存储</td><td>MySQL 8.4.13（MyCat 分库分表）+ MongoDB + HBase</td></tr>
+          <tr><td>检索缓存</td><td>Elasticsearch 9.5.7 + Redis</td></tr>
+          <tr><td>其他</td><td>FastDFS + ZooKeeper + Quartz，实名认证走 OCR + 人脸比对</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      环境要求：JDK 25、Maven 3.9+、Node 26.13.1（LTS）。前端两个后台分别起在 <code>:8081</code>（wemedia）与 <code>:8082</code>（admin）；启动依赖 Nacos 单机、MySQL、Redis、Kafka、ZooKeeper、ES、FastDFS。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">STATUS</span>
+      <h2>当前现状，不是规划稿</h2>
+      <p>代码能跑，端口、配置集、分库规则都落在文档里；已知的一次翻车也记在下面。</p>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <h3>不是 demo</h3>
+        <p>每个服务都能单独起，网关统一收口，端口分配、Nacos 配置集、分库规则都写在文档里，而不是散在脑子里。</p>
+      </div>
+      <div class="card">
+        <h3>截图回到仓库</h3>
+        <p>三张功能截图原先挂在阿里云 OSS 的临时签名地址上，到期即失效；现已摘掉外链，改放 <code>docs/images/screenshots/</code>（<code>app.png</code> / <code>wemedia.png</code> / <code>admin.png</code>），不再引外部临时地址。</p>
+      </div>
+      <div class="card">
+        <h3>许可：Apache-2.0</h3>
+        <p>见仓库 <code>LICENSE</code>。文档入口是 <code>docs/README.md</code> 的文档中心，另有需求、架构、接口清单、数据库规范、部署运维与开发规范共 9 篇随仓库提供。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div>
+      仓库：<a href="https://gitee.com/itxinfei/xftt">gitee.com/itxinfei/xftt</a>
+      　文档入口见仓库 README
+    </div>
+    <div>作者：心飞为你飞（itxinfei） · Apache-2.0</div>
+  </div>
+</footer>
+
+</body>
+</html>
