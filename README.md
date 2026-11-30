@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="docs/brand/banner.png" alt="心飞头条 · XINFEI HEADLINES" width="100%">
   <h1>心飞头条</h1>
   <p>微服务 + 大数据的资讯平台，三端一体</p>
 
