@@ -21,8 +21,15 @@ public class CrawlerInitPageProcessor extends AbstractCrawlerPageProcessor {
     public void handelPage(Page page) {
         String initXpath = crawlerConfigProperty.getInitCrawlerXpath();
         List<String> helpUrl = page.getHtml().xpath(initXpath).links().all();
-        //导航页抽取结果直接决定后续 HELP/正文页能否入队，数量异常时必须能从日志一眼看出
-        log.info("初始化页面抽取HELP链接数量：{}，xpath:{}，url:{}", helpUrl.size(), initXpath, page.getUrl());
+        //导航页抽取结果直接决定后续 HELP/正文页能否入队；抽 0 时必须能区分“页面被降级/风控”
+        //与“页面结构变更”，否则只有一个 0 无法归因（2026-11-29 22:52 曾抽 0 且无任何现场信息）
+        String html = page.getHtml() == null ? null : page.getHtml().toString();
+        int htmlLen = html == null ? 0 : html.length();
+        boolean hasItemBox = html != null && html.contains("article-item-box");
+        boolean wafMark = html != null && (html.contains("acw_sc__v2") || html.contains("document.location.reload()"));
+        String title = page.getHtml() == null ? "null" : page.getHtml().xpath("//title/text()").toString();
+        log.info("初始化页面抽取HELP链接数量：{}，html长度：{}，itemBox：{}，waf标记：{}，title：{}，xpath:{}，url:{}",
+                helpUrl.size(), htmlLen, hasItemBox, wafMark, title, initXpath, page.getUrl());
         if (!helpUrl.isEmpty()) {
             log.info("初始化页面抽取样例：{}", helpUrl.subList(0, Math.min(3, helpUrl.size())));
         }

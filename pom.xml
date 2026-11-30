@@ -51,7 +51,7 @@
         <spring.boot.version>4.0.10</spring.boot.version>
         <!-- ES Java Client 对齐部署手册 §2：ES 服务端 9.5.7，客户端 elasticsearch-java 9.5.x -->
         <elasticsearch-client.version>9.5.7</elasticsearch-client.version>
-        <spring.cloud.version>2025.1.1</spring.cloud.version>
+        <spring.cloud.version>2025.1.5</spring.cloud.version>
         <spring.cloud.alibaba.version>2025.1.0.0</spring.cloud.alibaba.version>
 
         <commons.io.version>2.22.0</commons.io.version>
@@ -73,7 +73,7 @@
         <zookeeper.version>3.9.3</zookeeper.version>
         <!-- Hadoop 客户端：3.4.3 包含 HADOOP-19212（UGI 改用 Subject.current()），修复 JDK 25 下 getSubject is not supported -->
         <hadoop.version>3.4.3</hadoop.version>
-        <spring.boot.admin.version>4.1.4</spring.boot.admin.version>
+        <spring.boot.admin.version>4.1.5</spring.boot.admin.version>
         <baidu.version>4.16.27</baidu.version>
         <skipTests>true</skipTests>
     </properties>

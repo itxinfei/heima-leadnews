@@ -84,13 +84,24 @@ public class SeleniumClient {
         log.info("开始创建Chrome驱动");
         SeleniumDriver seleniumDriver = new SeleniumDriver();
         long currentTime = System.currentTimeMillis();
-        //创建service服务
-        ChromeDriverService chromeDriverService = new ChromeDriverService.Builder().usingDriverExecutable(new File(getChromeDriverPath())).usingAnyFreePort().build();
-        ChromeOptions chromeOptions = getChromeOptions(proxy);
-        //启动一个 chrome 实例
-        WebDriver webDriver = new ChromeDriver(chromeDriverService, chromeOptions);
-        seleniumDriver.setChromeDriverService(chromeDriverService);
-        seleniumDriver.setWebDriver(webDriver);
+        ChromeDriverService chromeDriverService = null;
+        try {
+            //创建service服务
+            chromeDriverService = new ChromeDriverService.Builder().usingDriverExecutable(new File(getChromeDriverPath())).usingAnyFreePort().build();
+            ChromeOptions chromeOptions = getChromeOptions(proxy);
+            //启动一个 chrome 实例
+            WebDriver webDriver = new ChromeDriver(chromeDriverService, chromeOptions);
+            seleniumDriver.setChromeDriverService(chromeDriverService);
+            seleniumDriver.setWebDriver(webDriver);
+        } catch (Exception e) {
+            // 驱动会话创建失败时 service 已启动却无人关闭：调用方拿到的 seleniumDriver 为 null，
+            // 不会走 closeChrome，残留的 chromedriver/chrome 会持续堆积（实测泄漏过 300+ 进程），
+            // 必须在此兜底关闭。
+            if (chromeDriverService != null && chromeDriverService.isRunning()) {
+                chromeDriverService.stop();
+            }
+            throw e;
+        }
         log.info("创建Chrome驱动完成，耗时：" + (System.currentTimeMillis() - currentTime));
 
         return seleniumDriver;
@@ -143,7 +154,8 @@ public class SeleniumClient {
                     chromeCallback.callBack(seleniumDriver.getWebDriver());
                 }
             } catch (Exception e) {
-                log.info("chrome调用失败：" + e.getMessage());
+                // 失败必须留栈，否则驱动创建/页面加载故障只剩一行 message，无法定位
+                log.warn("chrome调用失败：{}", e.getMessage(), e);
             } finally {
                 log.info("关闭chrome驱动");
                 closeChrome(seleniumDriver);

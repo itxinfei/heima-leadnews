@@ -45,9 +45,14 @@ public class CrawlerHelpPageProcessor extends AbstractCrawlerPageProcessor {
                 helpUrlList.addAll(docPageUrlList);
             }
         }
-        //帮助页抽取结果决定正文页能否入队，数量为 0 时必须能从日志直接定位是规则失效还是页面被风控
+        //帮助页抽取结果决定正文页能否入队；抽 0 时同样要能区分“页面降级/风控”与“结构变更”
+        String html = page.getHtml() == null ? null : page.getHtml().toString();
+        int htmlLen = html == null ? 0 : html.length();
+        boolean hasDetailLink = html != null && html.contains("/article/details/");
+        boolean wafMark = html != null && (html.contains("acw_sc__v2") || html.contains("document.location.reload()"));
         String title = page.getHtml() == null ? "null" : page.getHtml().xpath("//title/text()").toString();
-        log.info("帮助页抽取正文链接数量：{}，title:{}，url:{}", helpUrlList.size(), title, requestUrl);
+        log.info("帮助页抽取正文链接数量：{}，html长度：{}，detailLink：{}，waf标记：{}，title:{}，url:{}",
+                helpUrlList.size(), htmlLen, hasDetailLink, wafMark, title, requestUrl);
         if (!helpUrlList.isEmpty()) {
             log.info("帮助页抽取样例：{}", helpUrlList.subList(0, Math.min(3, helpUrlList.size())));
         }
