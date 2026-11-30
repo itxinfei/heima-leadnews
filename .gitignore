@@ -122,3 +122,17 @@ tools/
 /heima-leadnews-web/
 /heima-leadnews-portal-master/
 *.map
+# --- docs 内部文档不上传（仅保留 README / 架构图 / 截图 / 品牌物料 / 原型展示页）---
+/docs/**/*.md
+!/docs/README.md
+!/docs/README.en.md
+/docs/benchmarks/
+/docs/evidence/
+/docs/**/*.sql
+/docs/**/*.xlsx
+/docs/**/*.xls
+/docs/**/*.docx
+/docs/**/*.doc
+/docs/**/*.pdf
+/docs/**/*.txt
+/docs/**/*.log
