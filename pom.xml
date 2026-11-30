@@ -73,7 +73,7 @@
         <zookeeper.version>3.9.3</zookeeper.version>
         <!-- Hadoop 客户端：3.4.3 包含 HADOOP-19212（UGI 改用 Subject.current()），修复 JDK 25 下 getSubject is not supported -->
         <hadoop.version>3.4.3</hadoop.version>
-        <spring.boot.admin.version>4.1.5</spring.boot.admin.version>
+        <spring.boot.admin.version>4.0.4</spring.boot.admin.version>
         <baidu.version>4.16.27</baidu.version>
         <skipTests>true</skipTests>
     </properties>
