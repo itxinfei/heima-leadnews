@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>心飞头条 · XINFEI HEADLINES — 微服务 + 大数据的资讯平台，三端一体</title>
+<meta name="description" content="心飞头条（xftt）：微服务 + 大数据的资讯平台，APP / 自媒体 / 管理后台三端一体。Spring Boot 4.0.10 + Spring Cloud 微服务，Elasticsearch 9.5.7 检索，Kafka 4.4.0 行为流，MySQL 按业务拆五个库 + MyCat 分片。Apache-2.0。">
+<style>
+:root{
+  --brand:#D71920;
+  --brand-deep:#FF5A5F;
+  --bg:#0F0F12;
+  --surface:#17181C;
+  --panel:#1E2026;
+  --panel-2:#262931;
+  --ink:#F3F2EF;
+  --muted:#9B9BA3;
+  --line:#2A2C33;
+  --line-strong:#3A3D46;
+  --code-bg:#0A0A0C;
+  --code-ink:#E9E6DF;
+  --radius-lg:12px;
+  --radius-md:6px;
+  --radius-sm:4px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.7}
+img{max-width:100%;display:block}
+a{color:var(--brand-deep);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+code,pre,.mono{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+.container{width:100%;max-width:1120px;margin:0 auto;padding-left:var(--space-4);padding-right:var(--space-4)}
+:focus-visible{outline:3px solid var(--brand-deep);outline-offset:2px;border-radius:var(--radius-sm)}
+
+/* ---------- 顶栏 ---------- */
+.nav{position:sticky;top:0;z-index:20;background:rgba(15,15,18,.96);border-bottom:3px solid var(--brand)}
+.nav-inner{display:flex;align-items:center;gap:var(--space-4);min-height:64px;flex-wrap:wrap;padding-top:var(--space-2);padding-bottom:var(--space-2)}
+.brand{display:flex;align-items:center;gap:var(--space-3);font-weight:800;font-size:18px;color:var(--ink);letter-spacing:.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{flex:0 0 auto;width:28px;height:28px;background:var(--brand);
+  display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);
+  color:#FFFFFF;font-size:14px;font-weight:800}
+.brand-sub{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--brand-deep)}
+.nav-links{display:flex;gap:var(--space-4);margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--muted);font-size:15px}
+.nav-links a:hover{color:var(--ink);text-decoration:none}
+.nav-actions{display:flex;gap:var(--space-2)}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-4);border-radius:var(--radius-md);
+  font-size:15px;font-weight:700;line-height:1.4;border:1px solid transparent}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--brand);color:#FFFFFF}
+.btn-primary:hover{background:#B3141A}
+.btn-outline{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-outline:hover{background:var(--panel)}
+.btn-sm{padding:var(--space-1) var(--space-3);font-size:14px}
+
+/* ---------- Hero ---------- */
+.hero{border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:var(--space-12);align-items:center;
+  padding-top:var(--space-16);padding-bottom:var(--space-16)}
+.eyebrow{margin:0 0 var(--space-3);font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--brand-deep)}
+h1{margin:0 0 var(--space-4);font-size:38px;line-height:1.26;font-weight:900;letter-spacing:-.01em}
+.lead{margin:0 0 var(--space-6);font-size:17px;color:var(--muted);max-width:56ch}
+.badges{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-6)}
+.tag{display:inline-flex;align-items:center;gap:var(--space-1);font-size:13px;font-weight:600;
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:var(--space-1) var(--space-3)}
+.tag-accent{background:rgba(215,25,32,.14);border-color:#5A1A1E;color:var(--brand-deep)}
+.cta-row{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-8)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);
+  border-top:1px solid var(--line-strong);padding-top:var(--space-6)}
+.stat-num{font-size:32px;font-weight:900;line-height:1.1;color:var(--brand-deep)}
+.stat-lab{font-size:13px;color:var(--muted);margin-top:var(--space-1)}
+
+/* ---------- 版面网格样机 ---------- */
+.paper-flat{margin:0}
+.paper{background:#FBFAF7;color:#141414;border-radius:var(--radius-lg);overflow:hidden;
+  box-shadow:0 24px 48px rgba(0,0,0,.5)}
+.paper-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);
+  padding:var(--space-3) var(--space-4);border-bottom:2px solid #141414}
+.paper-mast{font-size:20px;font-weight:900;letter-spacing:.14em}
+.paper-date{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:11px;color:#5A5A5A}
+.paper-band{background:var(--brand);color:#FFFFFF;font-size:12px;font-weight:700;
+  letter-spacing:.2em;padding:var(--space-1) var(--space-4)}
+.paper-body{padding:var(--space-4);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--space-4)}
+.paper-lead{display:grid;gap:var(--space-2);margin-bottom:var(--space-4)}
+.bar{display:block;height:12px;background:#D9D5CC;border-radius:2px}
+.bar-h{height:20px;background:#141414}
+.bar-red{height:12px;background:var(--brand)}
+.w-100{width:100%}.w-90{width:90%}.w-80{width:80%}.w-70{width:70%}.w-60{width:60%}.w-50{width:50%}
+.paper-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);align-items:start}
+.paper-col{display:grid;gap:var(--space-2);border-top:2px solid #141414;padding-top:var(--space-2)}
+.paper-list{display:grid;gap:var(--space-2);border-left:1px solid #D9D5CC;padding-left:var(--space-3)}
+.paper-cap{margin:var(--space-3) 0 0;font-size:13px;color:var(--muted);text-align:center}
+
+/* ---------- 区块 ---------- */
+.section{padding-top:var(--space-16);padding-bottom:var(--space-16);border-bottom:1px solid var(--line)}
+.sec-head{max-width:720px;margin-bottom:var(--space-12)}
+.sec-eyebrow{margin:0 0 var(--space-2);font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--brand-deep)}
+.sec-head h2{margin:0 0 var(--space-3);font-size:28px;line-height:1.3;font-weight:900}
+.sec-head p{margin:0;color:var(--muted)}
+
+/* ---------- 能力卡 ---------- */
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-6)}
+.card h3{margin:0 0 var(--space-2);font-size:17px;font-weight:800;display:flex;align-items:center;gap:var(--space-2)}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.card-ico{flex:0 0 auto;width:20px;height:20px;color:var(--brand)}
+
+/* ---------- 链路 ---------- */
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4);counter-reset:step}
+.flow li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-4)}
+.flow li::before{counter-increment:step;content:counter(step);
+  display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
+  background:var(--brand);color:#FFFFFF;font-size:14px;font-weight:800;margin-bottom:var(--space-3)}
+.flow h3{margin:0 0 var(--space-2);font-size:15px;font-weight:800}
+.flow p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;padding:var(--space-3) var(--space-4);color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+th,td{text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+thead th{color:var(--brand-deep);font-size:13px;letter-spacing:.06em;background:var(--panel)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(215,25,32,.05)}
+td code{font-size:13px}
+.num-col{white-space:nowrap;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace}
+
+/* ---------- 徽章 ---------- */
+.stack{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.stack-group{width:100%;margin-top:var(--space-4)}
+.stack-group:first-child{margin-top:0}
+.stack-label{width:100%;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin-bottom:var(--space-2)}
+.stack-flat{margin:0}
+
+/* ---------- 代码块 ---------- */
+.codeblock{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-lg);margin-bottom:var(--space-4)}
+.codeblock:last-child{margin-bottom:0}
+.codeblock-bar{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--line)}
+.codeblock-title{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--brand-deep)}
+.copy-btn{margin-left:auto;background:var(--panel);color:var(--code-ink);border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);padding:var(--space-1) var(--space-3);font-size:13px;font-weight:700;cursor:pointer}
+.copy-btn:hover{background:var(--panel-2)}
+.copy-btn.is-copied{background:var(--brand);border-color:var(--brand);color:#FFFFFF}
+.codeblock pre{margin:0;padding:var(--space-4);overflow-x:auto}
+.codeblock code{font-size:13px;line-height:1.75;color:var(--code-ink);white-space:pre}
+.tok-c{color:#8A8A92}
+.tok-k{color:#FF8A8E}
+
+/* ---------- 提示 ---------- */
+.note{border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--panel);
+  padding:var(--space-4);font-size:14px;color:var(--muted)}
+.note strong{color:var(--ink)}
+.note-tight{margin-top:var(--space-6)}
+
+/* ---------- 页脚 ---------- */
+.footer{padding-top:var(--space-12);padding-bottom:var(--space-12);background:var(--surface);border-top:3px solid var(--brand)}
+.footer-grid{display:flex;flex-wrap:wrap;gap:var(--space-6);justify-content:space-between;align-items:flex-start}
+.footer h4{margin:0 0 var(--space-3);font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);font-size:14px}
+.footer a{color:var(--ink)}
+.footer a:hover{color:var(--brand-deep)}
+.footer-meta{margin-top:var(--space-8);padding-top:var(--space-6);border-top:1px solid var(--line);
+  font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1280px){
+  .hero-grid{gap:var(--space-8)}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:768px){
+  .nav-inner{min-height:auto}
+  .nav-links{margin-left:0;width:100%;order:3}
+  .nav-actions{margin-left:auto}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-8);padding-top:var(--space-12);padding-bottom:var(--space-12)}
+  h1{font-size:28px}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .card-grid{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .paper-body{grid-template-columns:minmax(0,1fr)}
+  .section{padding-top:var(--space-12);padding-bottom:var(--space-12)}
+  .sec-head{margin-bottom:var(--space-8)}
+  .footer-grid{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">头</span>
+      心飞头条<span class="brand-sub">XINFEI HEADLINES</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#cap">核心能力</a>
+      <a href="#chain">内容链路</a>
+      <a href="#stack">技术栈</a>
+      <a href="#start">快速开始</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-outline btn-sm" href="https://github.com/itxinfei/xftt" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://xftt.pages.dev/" target="_blank" rel="noopener">Cloudflare Pages</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 1. Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">MICROSERVICES + BIG DATA · CONTENT PLATFORM</p>
+        <h1>微服务 + 大数据的资讯平台<br>三端一体</h1>
+        <p class="lead">用户端看新闻、自媒体后台写稿、管理端审核发频道；后端是 Spring Cloud 微服务，检索走 Elasticsearch，行为数据走 Kafka，库按业务拆成五个。每个服务都能单独起，网关统一收口。</p>
+        <div class="badges">
+          <span class="tag tag-accent">Spring Boot 4.0.10</span>
+          <span class="tag tag-accent">JDK 25</span>
+          <span class="tag">10 个服务模块</span>
+          <span class="tag">Kafka 4.4.0</span>
+          <span class="tag">Elasticsearch 9.5.7</span>
+          <span class="tag">Apache-2.0</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://xftt.pages.dev/" target="_blank" rel="noopener">打开 Cloudflare Pages 站点</a>
+          <a class="btn btn-outline" href="https://github.com/itxinfei/xftt" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a class="btn btn-outline" href="https://itxinfei.github.io/xftt/">GitHub Pages 本站</a>
+        </div>
+        <div class="stats">
+          <div><div class="stat-num">10</div><div class="stat-lab">服务模块</div></div>
+          <div><div class="stat-num">3</div><div class="stat-lab">端（APP / 自媒体 / 管理端）</div></div>
+          <div><div class="stat-num">5</div><div class="stat-lab">业务库</div></div>
+        </div>
+      </div>
+      <figure class="paper paper-flat">
+        <div class="paper-top">
+          <span class="paper-mast">心飞头条</span>
+          <span class="paper-date">第 1 期 · 本地部署版</span>
+        </div>
+        <div class="paper-band">头 条</div>
+        <div class="paper-body">
+          <div class="paper-lead">
+            <span class="bar bar-h w-80"></span>
+            <span class="bar w-90"></span>
+            <span class="bar w-70"></span>
+            <div class="paper-cols">
+              <div class="paper-col"><span class="bar bar-h w-60"></span><span class="bar w-100"></span><span class="bar w-80"></span></div>
+              <div class="paper-col"><span class="bar bar-red w-100"></span><span class="bar w-90"></span><span class="bar w-60"></span></div>
+            </div>
+          </div>
+          <aside class="paper-list">
+            <span class="bar bar-h w-100"></span>
+            <span class="bar w-90"></span>
+            <span class="bar w-80"></span>
+            <span class="bar w-90"></span>
+            <span class="bar w-60"></span>
+          </aside>
+        </div>
+        <figcaption class="paper-cap">版面网格 × 头条条带：结构示意，非真实新闻内容</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. 核心能力 -->
+  <section class="section" id="cap">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">CAPABILITIES</p>
+        <h2>一套跑通的内容平台</h2>
+        <p>不是 demo：每个服务都能单独启动，端口分配、Nacos 配置集和分库规则都写在仓库文档里。</p>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M2 8h16M6 3v14" stroke="currentColor" stroke-width="2"/></svg>三端一体</h3>
+          <p>APP（uni-app）、自媒体（Vue 3 + Element Plus）、管理后台（Vue 3 + Element Plus）共用一套接口与视觉基线。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>检索走 Elasticsearch</h3>
+          <p>文章检索由 Elasticsearch 9.5.7 承担，写入侧与查询侧解耦，热点文章不压垮主库。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h11l3 4h-11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 10v4h14v-4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="16" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="16" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg>行为数据走 Kafka</h3>
+          <p>点赞、转发、阅读等行为日志写入 Behavior 库并经 Kafka 4.4.0 流转，写入量与主业务隔离。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><ellipse cx="10" cy="5" rx="7" ry="3" stroke="currentColor" stroke-width="2"/><path d="M3 5v10c0 1.7 3.1 3 7 3s7-1.3 7-3V5" stroke="currentColor" stroke-width="2"/><path d="M3 10c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="currentColor" stroke-width="2"/></svg>五库拆分 + MyCat 分片</h3>
+          <p>AppInfo / Behavior / WeMedia / Crawlers / Admin 五库分离，MyCat 做分库分表中间件，行为库可单独扩容。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2"/><path d="M3 10h14M10 3c2.5 2.2 2.5 11.8 0 14M10 3c-2.5 2.2-2.5 11.8 0 14" stroke="currentColor" stroke-width="1.6"/></svg>内容采集 crawler</h3>
+          <p>xftt-crawler 负责内容采集，落到 Crawlers 库，与编辑发布的文章分开存放。</p>
+        </article>
+        <article class="card">
+          <h3><svg class="card-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2l7 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10h6M10 7v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>实名认证</h3>
+          <p>APP 端实名走 OCR 与人脸比对，图片由 FastDFS 承接，后台用 MongoDB / HBase 存非结构化数据。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 内容链路 -->
+  <section class="section" id="chain">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">CONTENT FLOW</p>
+        <h2>一条内容的完整链路</h2>
+        <p>从采集或投稿开始，到行为数据回流结束，六步对应六个服务。</p>
+      </div>
+      <ol class="flow">
+        <li><h3>内容来源</h3><p>crawler 采集到 Crawlers 库，或自媒体在 wemedia 撰稿。</p></li>
+        <li><h3>提交审核</h3><p>稿件进入待审队列，管理后台可见。</p></li>
+        <li><h3>审核发频道</h3><p>管理端通过后发布，文章落到 AppInfo 库。</p></li>
+        <li><h3>用户端分发</h3><p>APP 按频道与推荐拉取，搜索请求打到 ES。</p></li>
+        <li><h3>行为回流</h3><p>阅读、点赞、转发写入 Behavior 库并上报 Kafka。</p></li>
+        <li><h3>数据迁移归档</h3><p>xftt-migration 处理历史数据迁移与归档。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. 技术栈 -->
+  <section class="section" id="stack">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">STACK</p>
+        <h2>技术栈</h2>
+        <p>版本取自 README 与仓库 pom.xml，端口以 xftt-common 的配置为准。</p>
+      </div>
+      <div class="stack">
+        <div class="stack-group">
+          <div class="stack-label">后端框架</div>
+          <div class="stack stack-flat">
+            <span class="tag tag-accent">JDK 25</span>
+            <span class="tag tag-accent">Spring Boot 4.0.10</span>
+            <span class="tag tag-accent">Spring Cloud 2025.1.5</span>
+            <span class="tag">Gateway + OpenFeign</span>
+            <span class="tag">Nacos 3.3.0</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-label">消息 / 存储 / 检索 / 缓存</div>
+          <div class="stack stack-flat">
+            <span class="tag">Kafka 4.4.0 + Kafka Stream</span>
+            <span class="tag">MySQL 8.4.13（MyCat 分库分表）</span>
+            <span class="tag">MongoDB</span>
+            <span class="tag">HBase</span>
+            <span class="tag">Elasticsearch 9.5.7</span>
+            <span class="tag">Redis</span>
+            <span class="tag">FastDFS</span>
+            <span class="tag">ZooKeeper</span>
+            <span class="tag">Quartz</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-label">三端前端</div>
+          <div class="stack stack-flat">
+            <span class="tag">uni-app 3 + Vue 3 + TS + Pinia + wot-design-uni</span>
+            <span class="tag">Vue 3 + Vite 5 + Element Plus（自媒体）</span>
+            <span class="tag">Vue 3 + Vite 5 + Element Plus（管理后台）</span>
+            <span class="tag">Node 26.13.1（LTS）</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-label">许可</div>
+          <div class="stack stack-flat">
+            <span class="tag">Apache-2.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 服务清单 -->
+  <section class="section" id="services">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">SERVICES</p>
+        <h2>十个服务模块</h2>
+        <p>README 的服务拆分表列了 10 个服务模块加 MyCat 中间件；公共库 xftt-common / utils / apis / model 单独抽出，供十个服务共用同一套 DTO 与工具。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>端口取自 xftt-common/src/main/resources/config/application.properties</caption>
+          <thead><tr><th>服务</th><th>端口</th><th>职责</th></tr></thead>
+          <tbody>
+            <tr><td><code>xftt-gateway</code></td><td class="num-col">8081</td><td>统一入口（配置中的 port.gateway）</td></tr>
+            <tr><td><code>xftt-login</code></td><td class="num-col">9001</td><td>登录注册</td></tr>
+            <tr><td><code>xftt-article</code></td><td class="num-col">9003</td><td>文章</td></tr>
+            <tr><td><code>xftt-behavior</code></td><td class="num-col">9004</td><td>行为采集</td></tr>
+            <tr><td><code>xftt-user</code></td><td class="num-col">9005</td><td>用户</td></tr>
+            <tr><td><code>xftt-media</code></td><td class="num-col">9006</td><td>自媒体</td></tr>
+            <tr><td><code>xftt-admin</code></td><td class="num-col">9007</td><td>管理后台</td></tr>
+            <tr><td><code>xftt-crawler</code></td><td class="num-col">9008</td><td>内容采集</td></tr>
+            <tr><td><code>xftt-images</code></td><td class="num-col">9010</td><td>图片服务</td></tr>
+            <tr><td><code>xftt-migration</code></td><td class="num-col">9012</td><td>数据迁移</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note note-tight">README 服务表把网关写作 10000，实际 <code>application.properties</code> 中 <code>port.gateway=8081</code>；README 已注明「端口以配置文件为准」，本页按配置文件填写。</p>
+    </div>
+  </section>
+
+  <!-- 5. 快速开始 -->
+  <section class="section" id="start">
+    <div class="container">
+      <div class="sec-head">
+        <p class="sec-eyebrow">GET STARTED</p>
+        <h2>本地跑起来</h2>
+        <p>依赖：Nacos 单机、MySQL、Redis、Kafka、ZooKeeper、ES、FastDFS；先在 Nacos 建 xftt 命名空间。</p>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-bar">
+          <span class="codeblock-title">后端</span>
+          <button type="button" class="copy-btn" data-copy="#xftt-code-1">复制</button>
+        </div>
+        <pre><code id="xftt-code-1">mysql -u root -p &lt; xftt.sql
+
+mvn -U clean compile
+mvn -pl xftt-gateway spring-boot:run    <span class="tok-c"># :8081</span>
+mvn -pl xftt-login   spring-boot:run    <span class="tok-c"># :9001</span>
+mvn -pl xftt-article spring-boot:run    <span class="tok-c"># :9003</span></code></pre>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-bar">
+          <span class="codeblock-title">三端前端</span>
+          <button type="button" class="copy-btn" data-copy="#xftt-code-2">复制</button>
+        </div>
+        <pre><code id="xftt-code-2">cd xftt-web/xftt-app     &amp;&amp; npm install &amp;&amp; npm run dev:h5   <span class="tok-c"># APP H5</span>
+cd xftt-web/xftt-wemedia &amp;&amp; npm install &amp;&amp; npm run dev      <span class="tok-c"># 自媒体 :8081</span>
+cd xftt-web/xftt-admin   &amp;&amp; npm install &amp;&amp; npm run dev      <span class="tok-c"># 管理端 :8082</span></code></pre>
+      </div>
+      <p class="note note-tight">中间件不少，一次全起对机器有要求。只想看前端效果的话，APP 端 H5 模式可以单独跑。环境要求：JDK 25、Maven 3.9+、Node 26.13.1（LTS）。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>REPOS</h4>
+        <ul>
+          <li><a href="https://gitee.com/itxinfei/xftt" target="_blank" rel="noopener">Gitee · gitee.com/itxinfei/xftt</a></li>
+          <li><a href="https://github.com/itxinfei/xftt" target="_blank" rel="noopener">GitHub · github.com/itxinfei/xftt</a></li>
+          <li><a href="https://gitee.com/itxinfei/xftt-portal" target="_blank" rel="noopener">前端仓库 · xftt-portal</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>SITES</h4>
+        <ul>
+          <li><a href="https://itxinfei.github.io/xftt/" target="_blank" rel="noopener">GitHub Pages · itxinfei.github.io/xftt</a></li>
+          <li><a href="https://xftt.pages.dev/" target="_blank" rel="noopener">Cloudflare Pages · xftt.pages.dev</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>LICENSE</h4>
+        <ul>
+          <li>Apache-2.0，见仓库 LICENSE</li>
+          <li>文档中心见仓库 docs/README.md</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>三端共用一套视觉基线与交互习惯</span>
+      <span>作者：心飞为你飞（itxinfei）</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function fallbackCopy(el, btn) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try { document.execCommand('copy'); markDone(btn); } catch (e) {}
+    finally { sel.removeAllRanges(); }
+  }
+  function markDone(btn) {
+    var old = btn.textContent;
+    btn.classList.add('is-copied');
+    btn.textContent = '已复制';
+    setTimeout(function () { btn.classList.remove('is-copied'); btn.textContent = old; }, 1600);
+  }
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.querySelector(btn.getAttribute('data-copy'));
+      if (!el) return;
+      var text = el.innerText;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { markDone(btn); }, function () { fallbackCopy(el, btn); });
+      } else {
+        fallbackCopy(el, btn);
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
