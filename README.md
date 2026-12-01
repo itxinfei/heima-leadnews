@@ -3,6 +3,16 @@
   <h1>心飞头条</h1>
   <p>微服务 + 大数据的资讯平台，三端一体</p>
 
+  <p>
+    <b>GitHub Pages</b>　
+    <a href="https://itxinfei.github.io/xftt/"><b>🌐 官网</b></a>
+  </p>
+  <p>
+    <b>Cloudflare</b>　
+    <a href="https://xftt.pages.dev/"><b>🌐 官网</b></a>
+  </p>
+  <p><sub>官网里讲了 APP / 自媒体 / 管理后台三端分别怎么用，点开就能看。</sub></p>
+
   <img alt="JDK" src="https://img.shields.io/badge/JDK-25.0.3-brightgreen">
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.0.10-brightgreen">
   <img alt="Spring Cloud" src="https://img.shields.io/badge/Spring%20Cloud-2025.1.4-orange">
