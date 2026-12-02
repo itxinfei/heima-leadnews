@@ -115,9 +115,43 @@
     scanEl = null;
   }
 
+  function pickSampleCode() {
+    var heads = root ? root.querySelectorAll('.m-card-head') : [];
+    for (var i = 0; i < heads.length; i++) {
+      var m = (heads[i].textContent || '').match(/(ASN|PK|HO|PD|SKU|XF)[-_A-Z0-9]{4,}/i);
+      if (m) return m[0];
+    }
+    return 'DEMO-20261202-001';
+  }
+
+  function locateCard(code) {
+    var key = String(code || '').toUpperCase();
+    if (!key || !root) return null;
+    var cards = root.querySelectorAll('.m-card');
+    var i;
+    for (i = 0; i < cards.length; i++) {
+      if ((cards[i].textContent || '').toUpperCase().indexOf(key) > -1) return cards[i];
+    }
+    var m = key.match(/(ASN|PK|HO|PD|SKU|XF)[-_A-Z0-9]{4,}/);
+    if (m) {
+      for (i = 0; i < cards.length; i++) {
+        if ((cards[i].textContent || '').toUpperCase().indexOf(m[0]) > -1) return cards[i];
+      }
+    }
+    return null;
+  }
+
   function scanReport(code) {
     scanStop();
-    demoToast(code ? '已识别 ' + code + '（演示环境，不建单）' : '已识别示例码（演示环境，不建单）');
+    var card = locateCard(code);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('demo-hit');
+      setTimeout(function () { card.classList.remove('demo-hit'); }, 2000);
+      demoToast('已识别 ' + code + ' · 已定位到对应单据');
+      return;
+    }
+    demoToast(code ? '已识别 ' + code + '（演示环境无此单据）' : '已识别示例码（演示环境无此单据）');
   }
 
   function scanTip(text) {
@@ -139,7 +173,8 @@
     document.body.appendChild(scanEl);
     document.body.classList.add('demo-scan-lock');
     scanEl.querySelector('.demo-scan-x').addEventListener('click', scanStop);
-    scanEl.querySelector('.demo-scan-demo').addEventListener('click', function () { scanReport(''); });
+    var sampleCode = pickSampleCode();
+    scanEl.querySelector('.demo-scan-demo').addEventListener('click', function () { scanReport(sampleCode); });
 
     var md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) {

@@ -239,5 +239,6 @@ body.demo-scan-lock{overflow:hidden}
 .demo-scan-tip{margin:0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.86);text-align:center}
 .demo-scan-demo{width:100%;max-width:320px;height:44px;border:0;border-radius:var(--radius-md);background:var(--brand);color:#fff;font:600 14px var(--font);cursor:pointer}
 .demo-scan-note{margin:0;font-size:11px;line-height:1.5;color:rgba(255,255,255,.5);text-align:center}
+.m-card.demo-hit{outline:2px solid var(--brand);outline-offset:2px}
 .demo-toast{position:fixed;left:50%;bottom:15%;z-index:9500;max-width:86vw;transform:translateX(-50%);padding:10px 16px;border-radius:var(--radius-md);background:rgba(17,19,23,.92);color:#fff;font-size:13px;line-height:1.5;text-align:center;transition:opacity .35s ease,transform .35s ease}
 .demo-toast.is-out{opacity:0;transform:translateX(-50%) translateY(6px)}
