@@ -9,7 +9,7 @@
   </p>
   <p>
     <b>Cloudflare</b>　
-    <a href="https://xftt.pages.dev/"><b>🌐 官网</b></a>
+    <a href="https://itxinfei-xftt.pages.dev/xftt/"><b>🌐 官网</b></a>
   </p>
   <p><sub>官网里讲了 APP / 自媒体 / 管理后台三端分别怎么用，点开就能看。</sub></p>
 
