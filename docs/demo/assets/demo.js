@@ -90,6 +90,95 @@
     paint();
   }
 
+  /* ---------- 演示扫码：真开摄像头取景；能识别报码，不能识别给示例码 ---------- */
+  var scanEl = null, scanVideo = null, scanStream = null, scanTimer = null, scanDetector = null, scanBusy = false;
+
+  function demoToast(msg) {
+    var t = document.createElement('div');
+    t.className = 'demo-toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('is-out'); }, 2200);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2800);
+  }
+
+  function scanStop() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    document.body.classList.remove('demo-scan-lock');
+    if (scanStream) {
+      scanStream.getTracks().forEach(function (x) { x.stop(); });
+      scanStream = null;
+    }
+    scanVideo = null;
+    scanDetector = null;
+    if (scanEl && scanEl.parentNode) scanEl.parentNode.removeChild(scanEl);
+    scanEl = null;
+  }
+
+  function scanReport(code) {
+    scanStop();
+    demoToast(code ? '已识别 ' + code + '（演示环境，不建单）' : '已识别示例码（演示环境，不建单）');
+  }
+
+  function scanTip(text) {
+    var t = scanEl && scanEl.querySelector('.demo-scan-tip');
+    if (t) t.textContent = text;
+  }
+
+  function openScan() {
+    if (scanEl) return;
+    scanEl = document.createElement('div');
+    scanEl.className = 'demo-scan';
+    scanEl.innerHTML =
+      '<div class="demo-scan-top"><b>扫码</b><button class="demo-scan-x" type="button">关闭</button></div>' +
+      '<div class="demo-scan-view"><video class="demo-scan-video" autoplay muted playsinline></video>' +
+      '<div class="demo-scan-frame"><i></i><i></i><i></i><i></i></div></div>' +
+      '<div class="demo-scan-bottom"><p class="demo-scan-tip">正在打开摄像头…</p>' +
+      '<button class="demo-scan-demo" type="button">用示例码演示</button>' +
+      '<p class="demo-scan-note">演示环境：识别到的码只做提示，不建单、不上传画面</p></div>';
+    document.body.appendChild(scanEl);
+    document.body.classList.add('demo-scan-lock');
+    scanEl.querySelector('.demo-scan-x').addEventListener('click', scanStop);
+    scanEl.querySelector('.demo-scan-demo').addEventListener('click', function () { scanReport(''); });
+
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) {
+      scanTip('这个浏览器不支持摄像头调用，点下方用示例码');
+      return;
+    }
+    scanVideo = scanEl.querySelector('.demo-scan-video');
+    var req = md.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('TIMEOUT')); }, 6000); });
+    Promise.race([req, timeout]).then(function (s) {
+      scanStream = s;
+      scanVideo.srcObject = s;
+      scanVideo.play().catch(function () {});
+      scanTip('把条码放进框里，识别后自动提示');
+      var BD = window.BarcodeDetector;
+      if (!BD) {
+        scanTip('这个浏览器不能自动识别条码，点下方用示例码');
+        return;
+      }
+      try {
+        scanDetector = new BD({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code'] });
+      } catch (e) {
+        scanDetector = new BD();
+      }
+      scanTimer = setInterval(function () {
+        if (scanBusy || !scanVideo || scanVideo.readyState < 2) return;
+        scanBusy = true;
+        scanDetector.detect(scanVideo).then(function (codes) {
+          if (codes && codes.length) scanReport(String(codes[0].rawValue || ''));
+        }).catch(function () {}).then(function () { scanBusy = false; });
+      }, 320);
+    }).catch(function (e) {
+      var n = (e && e.name) || '';
+      if (n === 'TIMEOUT') scanTip('等摄像头授权超时：点地址栏允许，或直接用示例码');
+      else if (n === 'NotAllowedError') scanTip('没拿到摄像头权限，点下方用示例码');
+      else scanTip('摄像头打不开，点下方用示例码');
+    });
+  }
+
   function renderMobile() {
     var cards = d.cards || [];
     var tabs = d.tabs || [];
@@ -140,6 +229,12 @@
           });
           var g = root.querySelector('.m-group[data-g="' + active + '"]');
           if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        Array.prototype.forEach.call(root.querySelectorAll('.tabbar > div'), function (el) {
+          if ((el.textContent || '').replace(/\s/g, '') === '扫码') el.addEventListener('click', openScan);
+        });
+        Array.prototype.forEach.call(root.querySelectorAll('.m-btn'), function (el) {
+          if ((el.textContent || '').indexOf('扫') > -1) el.addEventListener('click', openScan);
         });
       });
     }
