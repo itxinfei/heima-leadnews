@@ -12,8 +12,11 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function glyph(cls) {
-    return '<div class="glyph ' + (cls || '') + '">' + esc(d.glyph || d.project.slice(0, 2).toUpperCase()) + '</div>';
+  function glyph(extra) {
+    var g = d.glyph || d.project.slice(0, 2).toUpperCase();
+    var len = g.length;
+    var cls = len >= 6 ? 'g6' : len === 5 ? 'g5' : len === 4 ? 'g4' : '';
+    return '<div class="glyph ' + cls + ' ' + (extra || '') + '">' + esc(g) + '</div>';
   }
   function badge(v) {
     if (v && typeof v === 'object') {
