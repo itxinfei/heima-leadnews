@@ -13,7 +13,7 @@
   </p>
   <p><sub>官网里讲了 APP / 自媒体 / 管理后台三端分别怎么用，点开就能看。</sub></p>
 
-  <img alt="JDK" src="https://img.shields.io/badge/JDK-25.0.3-brightgreen">
+  <img alt="JDK" src="https://img.shields.io/badge/JDK-25.0.5.1-brightgreen">
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.0.10-brightgreen">
   <img alt="Spring Cloud" src="https://img.shields.io/badge/Spring%20Cloud-2025.1.4-orange">
   <img alt="Kafka" src="https://img.shields.io/badge/Kafka-4.4.0-red">
