@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApArticleContentMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.article.pojos.ApArticleContent" >
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApArticleContentMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.article.pojos.ApArticleContent" >
         <id column="id" property="id"  />
         <result column="article_id" property="articleId"/>
         <result column="content" property="content"  />
@@ -21,7 +21,7 @@
         where article_id = #{articleId}
     </select>
 
-    <insert id="insert" parameterType="com.xftt.model.article.pojos.ApArticleContent">
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.article.pojos.ApArticleContent">
     insert into ap_article_content (article_id,content) values (#{articleId},#{content})
 </insert>
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApUserRealnameMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.user.pojos.ApUserRealname">
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApUserRealnameMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.user.pojos.ApUserRealname">
         <id column="id" property="id"/>
         <result column="user_id" property="userId"/>
         <result column="name" property="name"/>
@@ -34,7 +34,7 @@
         select max(id) from ap_user_realname
     </select>
 
-    <insert id="insert" parameterType="com.xftt.model.user.pojos.ApUserRealname">
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.user.pojos.ApUserRealname">
         insert into ap_user_realname
         (id, user_id, name, idno, font_image, back_image, hold_image, live_image,
          status, reason, created_time, submited_time, updated_time)
@@ -43,7 +43,7 @@
          #{status}, #{reason}, #{createdTime}, #{submitedTime}, #{updatedTime})
     </insert>
 
-    <update id="updateForSubmit" parameterType="com.xftt.model.user.pojos.ApUserRealname">
+    <update id="updateForSubmit" parameterType="com.itxinfei.xftt.model.user.pojos.ApUserRealname">
         update ap_user_realname
         <set>
             <if test="name != null">name = #{name},</if>

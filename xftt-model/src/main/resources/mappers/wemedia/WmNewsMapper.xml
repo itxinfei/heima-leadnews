@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.wemedia.WmNewsMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.wemedia.WmNewsMapper">
 
-	<resultMap id="BaseResultMap" type="com.xftt.model.media.pojos.WmNews" >
+	<resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.media.pojos.WmNews" >
 		<id column="id"  property="id"/>
 		<result column="user_id" property="userId"/>
 		<result column="title" property="title"/>
@@ -17,7 +17,7 @@
 		<result column="article_id" property="articleId"/>
 		<result column="content" property="content" jdbcType="LONGVARCHAR" javaType="java.lang.String" />
 	</resultMap>
-	<resultMap id="ResultMapWithBLOBs" type="com.xftt.model.media.pojos.WmNews" >
+	<resultMap id="ResultMapWithBLOBs" type="com.itxinfei.xftt.model.media.pojos.WmNews" >
 		<id column="id"  property="id"/>
 		<result column="user_id" property="userId"/>
 		<result column="title" property="title"/>
@@ -38,7 +38,7 @@
     id, user_id,content, title, type, channel_id, labels, created_time, submited_time, status,
     publish_time, reason, article_id, images
   </sql>
-	<update id="updateByPrimaryKey" parameterType="com.xftt.model.media.pojos.WmNews" >
+	<update id="updateByPrimaryKey" parameterType="com.itxinfei.xftt.model.media.pojos.WmNews" >
 
     update wm_news
     set user_id = #{userId},
@@ -68,7 +68,7 @@
   </insert>
 
 	<select id="selectBySelective"
-			resultType="com.xftt.model.media.pojos.WmNews">
+			resultType="com.itxinfei.xftt.model.media.pojos.WmNews">
 		select
 		<include refid="Base_Column_List"/>
 		from wm_news
@@ -117,7 +117,7 @@
 	</select>
 
 	<select id="selectNewsDetailByPrimaryKey"
-			resultType="com.xftt.model.media.pojos.WmNews">
+			resultType="com.itxinfei.xftt.model.media.pojos.WmNews">
 		select <include refid="Base_Column_List"/>
 		from wm_news
 		where id = #{id}
@@ -128,7 +128,7 @@
     where id = #{id}
   </delete>
 
-	<update id="updateByPrimaryKeySelective" parameterType="com.xftt.model.media.pojos.WmNews" >
+	<update id="updateByPrimaryKeySelective" parameterType="com.itxinfei.xftt.model.media.pojos.WmNews" >
 
 		update wm_news
 		<set >
@@ -172,7 +172,7 @@
 		where id = #{id}
 	</update>
 
-	<select id="selectReviewList" resultType="com.xftt.model.media.pojos.WmNews">
+	<select id="selectReviewList" resultType="com.itxinfei.xftt.model.media.pojos.WmNews">
 		select
 		<include refid="Base_Column_List"/>
 		from wm_news
@@ -206,7 +206,7 @@
 		</where>
 	</select>
 
-	<select id="selectScheduledPublishList" resultType="com.xftt.model.media.pojos.WmNews">
+	<select id="selectScheduledPublishList" resultType="com.itxinfei.xftt.model.media.pojos.WmNews">
 		select
 		<include refid="Base_Column_List"/>
 		from wm_news

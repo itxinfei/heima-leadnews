@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApHotWordsMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApHotWordsMapper">
 
-    <resultMap id="BaseResultMap" type="com.xftt.model.article.pojos.ApHotWords" >
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.article.pojos.ApHotWords" >
         <id column="id" property="id"/>
         <result column="hot_words" property="hotWords"/>
         <result column="type" property="type"/>

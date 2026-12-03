@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.xftt.model.mappers.crawerls.ClNewsMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.crawler.pojos.ClNews">
+<mapper namespace="com.itxinfei.xftt.model.mappers.crawerls.ClNewsMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.crawler.pojos.ClNews">
         <id column="id" property="id"/>
         <result column="task_id" property="taskId"/>
         <result column="title" property="title"/>
@@ -19,7 +19,7 @@
         <result column="article_id" property="articleId"/>
         <result column="no" property="no"/>
     </resultMap>
-    <resultMap id="ResultMapWithBLOBs" type="com.xftt.model.crawler.pojos.ClNews"
+    <resultMap id="ResultMapWithBLOBs" type="com.itxinfei.xftt.model.crawler.pojos.ClNews"
                extends="BaseResultMap">
         <result column="content" property="content" jdbcType="LONGVARCHAR"/>
     </resultMap>
@@ -79,7 +79,7 @@
     delete from cl_news
     where id = #{url}
   </delete>
-    <insert id="insert" parameterType="com.xftt.model.crawler.pojos.ClNews" useGeneratedKeys="true"
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNews" useGeneratedKeys="true"
             keyProperty="id">
     insert into cl_news (id, task_id,title,
       name, type, channel_id,
@@ -94,7 +94,7 @@
       #{reason}, #{articleId}, #{no},
       #{content,jdbcType=LONGVARCHAR})
   </insert>
-    <insert id="insertSelective" parameterType="com.xftt.model.crawler.pojos.ClNews"
+    <insert id="insertSelective" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNews"
             keyProperty="id" useGeneratedKeys="true">
         insert into cl_news
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -205,7 +205,7 @@
             </if>
         </trim>
     </insert>
-    <update id="updateStatus" parameterType="com.xftt.model.crawler.pojos.ClNews">
+    <update id="updateStatus" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNews">
         update cl_news
         <set>
             <if test="submitedTime != null">
@@ -226,7 +226,7 @@
         </set>
         where id = #{id}
     </update>
-    <update id="updateByPrimaryKeySelective" parameterType="com.xftt.model.crawler.pojos.ClNews">
+    <update id="updateByPrimaryKeySelective" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNews">
         update cl_news
         <set>
             <if test="taskId != null">
@@ -280,7 +280,7 @@
         </set>
         where id = #{id}
     </update>
-    <update id="updateByPrimaryKeyWithBLOBs" parameterType="com.xftt.model.crawler.pojos.ClNews">
+    <update id="updateByPrimaryKeyWithBLOBs" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNews">
     update cl_news
     set task_id = #{taskId},
       title = #{title},
@@ -300,7 +300,7 @@
       content = #{content,jdbcType=LONGVARCHAR}
     where id = #{id}
   </update>
-    <update id="updateByPrimaryKey" parameterType="com.xftt.model.crawler.pojos.ClNews">
+    <update id="updateByPrimaryKey" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNews">
     update cl_news
     set task_id = #{taskId},
       url = #{url},

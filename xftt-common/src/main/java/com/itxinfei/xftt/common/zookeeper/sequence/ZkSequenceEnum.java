@@ -1,0 +1,5 @@
+package com.itxinfei.xftt.common.zookeeper.sequence;
+
+public enum ZkSequenceEnum {
+    AP_LIKES,AP_READ_BEHAVIOR,AP_COLLECTION,AP_USER_FOLLOW,AP_USER_FAN,AP_BEHAVIOR_ENTRY,AP_UNLIKES,AP_FOLLOW_BEHAVIOR,AP_SHOW_BEHAVIOR,AP_USER_MESSAGE
+}

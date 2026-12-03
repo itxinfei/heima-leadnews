@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.wemedia.WmMaterialMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.wemedia.WmMaterialMapper">
 
-	<resultMap id="BaseResultMap" type="com.xftt.model.media.pojos.WmMaterial" >
+	<resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.media.pojos.WmMaterial" >
 		<id column="id" />
 		<result column="user_id" />
 		<result column="url"/>
@@ -14,7 +14,7 @@
     id, user_id, url, type, is_collection, created_time
 </sql>
 
-	<insert id="insert" parameterType="com.xftt.model.media.pojos.WmMaterial" useGeneratedKeys="true" keyProperty="id">
+	<insert id="insert" parameterType="com.itxinfei.xftt.model.media.pojos.WmMaterial" useGeneratedKeys="true" keyProperty="id">
 	insert into wm_material (user_id, url,
 	type, is_collection, created_time
 	)
@@ -24,7 +24,7 @@
 	</insert>
 
 	<select id="selectByPrimaryKey"
-			resultType="com.xftt.model.media.pojos.WmMaterial"
+			resultType="com.itxinfei.xftt.model.media.pojos.WmMaterial"
 			parameterType="java.lang.Integer" >
 		select
 		<include refid="Base_Column_List" />
@@ -37,7 +37,7 @@
 </delete>
 
 	<select id="findListByUidAndStatus"
-			resultType="com.xftt.model.media.pojos.WmMaterial">
+			resultType="com.itxinfei.xftt.model.media.pojos.WmMaterial">
 		select
 		<include refid="Base_Column_List" />
 		from wm_material
@@ -61,7 +61,7 @@
 </update>
 
 	<select id="findMaterialByUidAndimgUrls"
-			resultType="com.xftt.model.media.pojos.WmMaterial">
+			resultType="com.itxinfei.xftt.model.media.pojos.WmMaterial">
 		select id, url
 		from wm_material
 		where user_id = #{uid}

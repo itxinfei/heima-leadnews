@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.admin.AdRoleAuthMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.admin.AdRoleAuthMapper">
 
 	<select id="selectEntryIds" resultType="java.lang.Integer">
 		select entry_id from ad_role_auth

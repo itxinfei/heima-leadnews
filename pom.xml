@@ -4,10 +4,10 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.xftt</groupId>
+    <groupId>com.itxinfei</groupId>
     <artifactId>xftt</artifactId>
     <packaging>pom</packaging>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>xftt</name>
     <description>心飞头条 - 微服务资讯平台</description>
 
@@ -30,11 +30,11 @@
         <module>xftt-mycat</module>
     </modules>
 
-    <!-- 继承 Spring Boot 4 工程（JDK 25） -->
+    <!-- 继承心飞系列统一父 POM（内部已继承 Spring Boot 4.0.10 / JDK 25） -->
     <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.10</version>
+        <groupId>com.itxinfei</groupId>
+        <artifactId>xinfei-parent</artifactId>
+        <version>1.0.0</version>
         <relativePath/>
     </parent>
 
@@ -98,22 +98,22 @@
             <!--内部依赖工程-->
             <dependency>
                 <artifactId>xftt-apis</artifactId>
-                <groupId>com.xftt</groupId>
+                <groupId>com.itxinfei</groupId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <artifactId>xftt-common</artifactId>
-                <groupId>com.xftt</groupId>
+                <groupId>com.itxinfei</groupId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <artifactId>xftt-model</artifactId>
-                <groupId>com.xftt</groupId>
+                <groupId>com.itxinfei</groupId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <artifactId>xftt-utils</artifactId>
-                <groupId>com.xftt</groupId>
+                <groupId>com.itxinfei</groupId>
                 <version>${project.version}</version>
             </dependency>
 

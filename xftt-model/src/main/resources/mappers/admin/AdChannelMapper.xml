@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.admin.AdChannelMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.admin.AdChannelMapper">
 
-	<resultMap id="BaseResultMap" type="com.xftt.model.admin.pojos.AdChannel">
+	<resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.admin.pojos.AdChannel">
 		<id column="id" property="id"/>
 		<result column="name" property="name"/>
 		<result column="description" property="description"/>
@@ -34,7 +34,7 @@
 		</where>
 	</sql>
 	<!--查询所有频道-->
-	<select id="selectAll" resultType="com.xftt.model.admin.pojos.AdChannel">
+	<select id="selectAll" resultType="com.itxinfei.xftt.model.admin.pojos.AdChannel">
 		select
 		<include refid="Base_Column_List"/>
 		from ad_channel
@@ -63,7 +63,7 @@
 		select count(*) from ap_article where channel_id = #{id}
 	</select>
 
-	<insert id="insertSelective" parameterType="com.xftt.model.admin.pojos.AdChannel">
+	<insert id="insertSelective" parameterType="com.itxinfei.xftt.model.admin.pojos.AdChannel">
 		insert into ad_channel
 		<trim prefix="(" suffix=")" suffixOverrides=",">
 			<if test="id != null">id,</if>
@@ -85,7 +85,7 @@
 		</trim>
 	</insert>
 
-	<update id="updateByPrimaryKeySelective" parameterType="com.xftt.model.admin.pojos.AdChannel">
+	<update id="updateByPrimaryKeySelective" parameterType="com.itxinfei.xftt.model.admin.pojos.AdChannel">
 		update ad_channel
 		<set>
 			<if test="name != null">name = #{name},</if>
