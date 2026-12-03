@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.xftt.model.mappers.crawerls.ClNewsAdditionalMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.crawler.pojos.ClNewsAdditional">
+<mapper namespace="com.itxinfei.xftt.model.mappers.crawerls.ClNewsAdditionalMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.crawler.pojos.ClNewsAdditional">
         <id column="id" property="id"/>
         <result column="news_id" property="newsId"/>
         <result column="url" property="url"/>
@@ -64,7 +64,7 @@
     delete from cl_news_additional
     where id = #{id}
   </delete>
-    <insert id="insert" parameterType="com.xftt.model.crawler.pojos.ClNewsAdditional"
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNewsAdditional"
             keyProperty="id" useGeneratedKeys="true">
     insert into cl_news_additional (id, news_id, url,
       read_count, likes, comment,
@@ -77,7 +77,7 @@
       #{createdTime}, #{count}, #{updatedTime},#{updateNum},#{nextUpdateTime}
       )
   </insert>
-    <insert id="insertSelective" parameterType="com.xftt.model.crawler.pojos.ClNewsAdditional"
+    <insert id="insertSelective" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNewsAdditional"
             keyProperty="id" useGeneratedKeys="true">
 
         insert into cl_news_additional
@@ -173,7 +173,7 @@
         </trim>
     </insert>
     <update id="updateByPrimaryKeySelective"
-            parameterType="com.xftt.model.crawler.pojos.ClNewsAdditional">
+            parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNewsAdditional">
         update cl_news_additional
         <set>
             <if test="newsId != null">
@@ -218,7 +218,7 @@
         </set>
         where id = #{id}
     </update>
-    <update id="updateByPrimaryKey" parameterType="com.xftt.model.crawler.pojos.ClNewsAdditional">
+    <update id="updateByPrimaryKey" parameterType="com.itxinfei.xftt.model.crawler.pojos.ClNewsAdditional">
     update cl_news_additional
     set news_id = #{newsId},
       url = #{url},

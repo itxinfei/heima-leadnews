@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.xftt.model.mappers.admin.AdChannelLabelMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.admin.pojos.AdChannelLabel">
+<mapper namespace="com.itxinfei.xftt.model.mappers.admin.AdChannelLabelMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.admin.pojos.AdChannelLabel">
         <id column="id" property="id"/>
         <result column="channel_id" property="channelId"/>
         <result column="label_id" property="labelId"/>
@@ -26,13 +26,13 @@
     delete from ad_channel_label
     where id = #{id}
   </delete>
-    <insert id="insert" parameterType="com.xftt.model.admin.pojos.AdChannelLabel">
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.admin.pojos.AdChannelLabel">
     insert into ad_channel_label (id, channel_id, label_id,
       ord)
     values (#{id}, #{channelId}, #{labelId},
       #{ord})
   </insert>
-    <insert id="insertSelective" parameterType="com.xftt.model.admin.pojos.AdChannelLabel">
+    <insert id="insertSelective" parameterType="com.itxinfei.xftt.model.admin.pojos.AdChannelLabel">
         insert into ad_channel_label
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">
@@ -64,7 +64,7 @@
         </trim>
     </insert>
     <update id="updateByPrimaryKeySelective"
-            parameterType="com.xftt.model.admin.pojos.AdChannelLabel">
+            parameterType="com.itxinfei.xftt.model.admin.pojos.AdChannelLabel">
         update ad_channel_label
         <set>
             <if test="channelId != null">
@@ -79,7 +79,7 @@
         </set>
         where id = #{id}
     </update>
-    <update id="updateByPrimaryKey" parameterType="com.xftt.model.admin.pojos.AdChannelLabel">
+    <update id="updateByPrimaryKey" parameterType="com.itxinfei.xftt.model.admin.pojos.AdChannelLabel">
     update ad_channel_label
     set channel_id = #{channelId},
       label_id = #{labelId},

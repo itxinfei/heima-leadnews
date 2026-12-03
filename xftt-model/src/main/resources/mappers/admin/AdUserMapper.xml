@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.admin.AdUserMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.admin.AdUserMapper">
 
-	<resultMap id="BaseResultMap" type="com.xftt.model.admin.pojos.AdUser" >
+	<resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.admin.pojos.AdUser" >
 		<id column="id" />
 		<result column="name"/>
 		<result column="password"/>
@@ -20,7 +20,7 @@
 
     id, name, password, salt, nickname, image, phone, status, email, login_time, created_time
   </sql>
-	<select id="selectByName" resultType="com.xftt.model.admin.pojos.AdUser">
+	<select id="selectByName" resultType="com.itxinfei.xftt.model.admin.pojos.AdUser">
 		select <include refid="Base_Column_List" />
 		from ad_user where name = #{name} limit 1
 	</select>

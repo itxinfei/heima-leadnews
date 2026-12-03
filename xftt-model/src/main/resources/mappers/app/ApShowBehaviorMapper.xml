@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApShowBehaviorMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApShowBehaviorMapper">
 
-    <resultMap id="BaseResultMap" type="com.xftt.model.behavior.pojos.ApShowBehavior" >
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.behavior.pojos.ApShowBehavior" >
         <id column="id" property="id" />
         <result column="entry_id" property="entryId" />
         <result column="article_id" property="articleId" />
@@ -23,7 +23,7 @@
         )
     </select>
 
-    <insert id="insert" parameterType="com.xftt.model.behavior.pojos.ApShowBehavior">
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.behavior.pojos.ApShowBehavior">
         insert into ap_show_behavior (id, entry_id, article_id, is_click, show_time, created_time)
         values (#{id}, #{entryId}, #{articleId}, 0, now(), now())
     </insert>

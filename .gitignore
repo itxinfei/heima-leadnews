@@ -186,3 +186,6 @@ deploy/_*
 !/docs/
 !/docs/demo/
 !/docs/demo/**
+
+# Maven flatten 产物
+.flattened-pom.xml

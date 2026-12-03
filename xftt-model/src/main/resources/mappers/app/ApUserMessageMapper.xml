@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApUserMessageMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApUserMessageMapper">
 
     <sql id="Base_Column_List">
         id, user_id, sender_id, sender_name, content, type, is_read, created_time, read_time
     </sql>
 
-    <resultMap id="BaseResultMap" type="com.xftt.model.user.pojos.ApUserMessage" >
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.user.pojos.ApUserMessage" >
         <result column="id" property="id"/>
         <result column="user_id" property="userId"/>
         <result column="sender_id" property="senderId"/>
@@ -39,7 +39,7 @@
         where user_id = #{userId} and (is_read = 0 or is_read is null)
     </update>
 
-    <insert id="insertSelective" parameterType="com.xftt.model.user.pojos.ApUserMessage" >
+    <insert id="insertSelective" parameterType="com.itxinfei.xftt.model.user.pojos.ApUserMessage" >
         insert into ap_user_message
         <trim prefix="(" suffix=")" suffixOverrides="," >
             <if test="id != null" >

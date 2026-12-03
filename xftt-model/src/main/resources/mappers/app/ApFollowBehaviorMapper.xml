@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApFollowBehaviorMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApFollowBehaviorMapper">
 
-    <resultMap id="BaseResultMap" type="com.xftt.model.behavior.pojos.ApFollowBehavior" >
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.behavior.pojos.ApFollowBehavior" >
         <id column="id" property="id" />
         <result column="entry_id" property="entryId"/>
         <result column="article_id" property="articleId"/>
@@ -12,7 +12,7 @@
     <sql id="Base_Column_List" >
     id, entry_id, article_id, follow_id, created_time
   </sql>
-    <insert id="insert" parameterType="com.xftt.model.behavior.pojos.ApFollowBehavior" >
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.behavior.pojos.ApFollowBehavior" >
     insert into ap_follow_behavior (id, entry_id, article_id, follow_id, created_time)
     values (#{id}, #{entryId}, #{articleId}, #{followId}, #{createdTime})
   </insert>

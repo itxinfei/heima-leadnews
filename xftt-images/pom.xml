@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
         <artifactId>xftt</artifactId>
-        <groupId>com.xftt</groupId>
-        <version>1.0-SNAPSHOT</version>
+        <groupId>com.itxinfei</groupId>
+        <version>1.0.0</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -14,11 +14,11 @@
     <dependencies>
         <!-- 引入依赖模块 -->
         <dependency>
-            <groupId>com.xftt</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xftt-model</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.xftt</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xftt-common</artifactId>
             <!-- 排除默认的logback日志，使用log4j-->
             <exclusions>
@@ -37,7 +37,7 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>com.xftt</groupId>
+            <groupId>com.itxinfei</groupId>
             <artifactId>xftt-apis</artifactId>
         </dependency>
         <!-- Spring boot starter -->

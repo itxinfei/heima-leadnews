@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApUserMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.user.pojos.ApUser" >
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApUserMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.user.pojos.ApUser" >
         <id column="id" property="id" />
         <result column="salt" property="salt"/>
         <result column="name" property="name"/>
@@ -29,7 +29,7 @@
     </select>
 
     <!-- APP-F12：资料编辑，仅允许改昵称/头像/性别 -->
-    <update id="updateProfile" parameterType="com.xftt.model.user.pojos.ApUser">
+    <update id="updateProfile" parameterType="com.itxinfei.xftt.model.user.pojos.ApUser">
         update ap_user
         <set>
             <if test="name != null and name != ''">
@@ -46,7 +46,7 @@
     </update>
 
     <!-- AD-F09：实名认证审核列表项（不暴露 password/salt） -->
-    <select id="selectAuthList" resultType="com.xftt.model.admin.dtos.AuthUserItem">
+    <select id="selectAuthList" resultType="com.itxinfei.xftt.model.admin.dtos.AuthUserItem">
         select id, name, phone, is_certification as isCertification
         from ap_user
         <where>

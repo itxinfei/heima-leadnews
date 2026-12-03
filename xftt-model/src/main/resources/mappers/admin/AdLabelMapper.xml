@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.xftt.model.mappers.admin.AdLabelMapper">
-    <resultMap id="BaseResultMap" type="com.xftt.model.admin.pojos.AdLabel">
+<mapper namespace="com.itxinfei.xftt.model.mappers.admin.AdLabelMapper">
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.admin.pojos.AdLabel">
         <id column="id" property="id"/>
         <result column="name" property="name"/>
         <result column="type" property="type"/>
@@ -38,7 +38,7 @@
     delete from ad_label
     where id = #{id}
   </delete>
-    <insert id="insert" parameterType="com.xftt.model.admin.pojos.AdLabel">
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.admin.pojos.AdLabel">
         <selectKey resultType="java.lang.Integer" order="AFTER" keyColumn="id" keyProperty="id">
             select last_insert_id()
         </selectKey>
@@ -47,7 +47,7 @@
     values (#{name}, #{type}, #{createdTime}
       )
   </insert>
-    <insert id="insertSelective" parameterType="com.xftt.model.admin.pojos.AdLabel">
+    <insert id="insertSelective" parameterType="com.itxinfei.xftt.model.admin.pojos.AdLabel">
         insert into ad_label
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">
@@ -78,7 +78,7 @@
             </if>
         </trim>
     </insert>
-    <update id="updateByPrimaryKeySelective" parameterType="com.xftt.model.admin.pojos.AdLabel">
+    <update id="updateByPrimaryKeySelective" parameterType="com.itxinfei.xftt.model.admin.pojos.AdLabel">
         update ad_label
         <set>
             <if test="name != null">
@@ -93,7 +93,7 @@
         </set>
         where id = #{id}
     </update>
-    <update id="updateByPrimaryKey" parameterType="com.xftt.model.admin.pojos.AdLabel">
+    <update id="updateByPrimaryKey" parameterType="com.itxinfei.xftt.model.admin.pojos.AdLabel">
     update ad_label
     set name = #{name},
       type = #{type},

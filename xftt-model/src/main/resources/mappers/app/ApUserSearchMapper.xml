@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.xftt.model.mappers.app.ApUserSearchMapper">
+<mapper namespace="com.itxinfei.xftt.model.mappers.app.ApUserSearchMapper">
 
-    <resultMap id="BaseResultMap" type="com.xftt.model.user.pojos.ApUserSearch" >
+    <resultMap id="BaseResultMap" type="com.itxinfei.xftt.model.user.pojos.ApUserSearch" >
         <id column="id" property="id" />
         <result column="entry_id" property="entryId" />
         <result column="keyword" property="keyword" />
@@ -36,7 +36,7 @@
     where entry_id = #{entryId} and status = 1
 </update>
 
-    <insert id="insert" parameterType="com.xftt.model.user.pojos.ApUserSearch" >
+    <insert id="insert" parameterType="com.itxinfei.xftt.model.user.pojos.ApUserSearch" >
     insert into ap_user_search (entry_id, keyword, status,created_time)
     values (#{entryId}, #{keyword}, #{status},#{createdTime})
 </insert>
