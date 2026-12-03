@@ -24,10 +24,9 @@
 - [x] @vitejs/plugin-vue ^5.1.4 -> **^6.1.1**
 - [x] typescript ^5.6.3 -> **^6.0.3**（tsconfig 同步 ignoreDeprecations: 6.0）
 - [x] vite ^5.4.10 -> **^8.4.1**（跨 3 个大版本）
-- [ ] vue-tsc：未声明（build 无类型检查脚本，留专项接入 3.3.14）
-- [ ] eslint ^9.x -> 10.16.0（跨大版本，留专项）
-- [ ] stylelint ^14.16.1 -> 18.2.0（跨大版本，留专项）
-- [ ] sass ^1.x -> 1.108.2（留专项）
+- [x] vue-tsc ^2.1.10 -> **^3.3.14**（build 脚本 `vue-tsc --noEmit && vite build` 实测通过；tsconfig 同步加 `ignoreDeprecations: 6.0`）
+- [x] stylelint ^14.16.1 -> **^18.2.0**（同 admin：移除停更的 config-prettier 依赖与 extends，postcss-html -> 2.0.1、declaration-strict-value -> 1.13.0、stylelint-less ^5.0.0 保留（peer ^18 兼容）；stylelint 直跑实测 0 violation）
+- [x] eslint / sass：实测本应用均无该依赖，台账该项不适用
 
 ## 三、升级铁律
 

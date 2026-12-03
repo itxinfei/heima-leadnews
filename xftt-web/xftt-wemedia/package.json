@@ -20,16 +20,15 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.1",
-    "postcss-html": "^0.36.0",
+    "postcss-html": "^2.0.1",
     "postcss-less": "^8.1.0",
     "postcss-scss": "^4.0.9",
     "postcss-syntax": "^0.36.2",
-    "stylelint": "^14.16.1",
-    "stylelint-config-prettier": "^9.0.5",
-    "stylelint-declaration-strict-value": "^1.10.11",
+    "stylelint": "^18.2.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
     "stylelint-less": "^5.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.1",
-    "vue-tsc": "^2.1.10"
+    "vue-tsc": "^3.3.14"
   }
 }

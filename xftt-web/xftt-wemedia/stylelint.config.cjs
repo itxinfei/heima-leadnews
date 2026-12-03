@@ -5,7 +5,6 @@
  */
 module.exports = {
   defaultSeverity: "error",
-  extends: ["stylelint-config-prettier"],
   // 工程内只有 .vue（内部 css），无独立 .less；vue 需 postcss-html 解析
   customSyntax: "postcss-html",
   plugins: ["stylelint-declaration-strict-value"],

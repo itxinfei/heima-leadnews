@@ -5,7 +5,6 @@
  */
 module.exports = {
   defaultSeverity: "error",
-  extends: ["stylelint-config-prettier"],
   customSyntax: "postcss-html",
   plugins: ["stylelint-declaration-strict-value"],
   rules: {

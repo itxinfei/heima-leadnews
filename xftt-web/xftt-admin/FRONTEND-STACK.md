@@ -25,9 +25,8 @@
 - [x] typescript ^5.6.3 -> **^6.0.3**（tsconfig 同步 ignoreDeprecations: 6.0）
 - [x] vite ^5.4.10 -> **^8.4.1**（跨 3 个大版本）
 - [x] vue-tsc ^2.1.10 -> **^3.3.14**（2->3 跨大版本）
-- [ ] eslint ^9.x -> 10.16.0（跨大版本，留专项）
-- [ ] stylelint ^14.16.1 -> 18.2.0（跨大版本，留专项：配置 breaking）
-- [ ] sass ^1.x -> 1.108.2（留专项）
+- [x] stylelint ^14.16.1 -> **^18.2.0**（跨大版本：stylelint-config-prettier 9.0.5 peer 封顶 <15 不可用，依赖与配置 extends 一并移除——该包已停更、stylelint 18 不再需要它关格式冲突；postcss-html ^0.36.0 -> **^2.0.1**、stylelint-declaration-strict-value ^1.10.11 -> **^1.13.0**（peer ≥16 ≤18 实测兼容）；`lint:style` 实测 0 violation）
+- [x] eslint / sass：实测本应用均无该依赖，台账该项不适用
 
 ## 三、升级铁律
 
