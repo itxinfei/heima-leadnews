@@ -12,6 +12,15 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function stamp(raw) {
+    // 数据快照时间按浏览器本地时间动态生成，避免写死日期跨天后显示过期
+    if (!raw) return '';
+    if (String(raw).indexOf('数据截至') !== 0) return esc(raw);
+    var now = new Date();
+    var hh = ('0' + now.getHours()).slice(-2);
+    var mm = ('0' + now.getMinutes()).slice(-2);
+    return esc('数据截至 今日 ' + hh + ':' + mm);
+  }
   function glyph(extra) {
     var g = d.glyph || d.project.slice(0, 2).toUpperCase();
     var len = g.length;
@@ -76,7 +85,7 @@
         '<div class="topbar">' + glyph() + '<div class="topbar-title">' + esc(d.name) + ' · ' + esc(d.module || '管理后台') + '</div>' +
         '<div class="topbar-right"><span class="env-tag">演示环境</span><span class="avatar">A</span></div></div>' +
         '<div class="main"><div class="page-head"><div><h1>' + esc(v.title || d.title) + '</h1>' +
-        '<div class="sub">' + esc(v.sub || '') + '</div></div><span class="page-note">' + esc(d.updated || '') + '</span></div>' +
+        '<div class="sub">' + esc(v.sub || '') + '</div></div><span class="page-note">' + stamp(d.updated || '') + '</span></div>' +
         kpis(v.kpis || []) +
         '<div class="panels">' + chart(v.chart) + lines(v.lines) + table(v.table) + '</div></div></div></div>' +
         '<div class="watermark">演示环境 · 心飞软件</div>';
