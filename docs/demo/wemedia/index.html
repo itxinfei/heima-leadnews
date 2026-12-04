@@ -7,10 +7,64 @@
 <meta name="description" content="心飞头条自媒体工作台演示：作品管理、数据分析、收益。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="../assets/demo.css">
+<style id="demo-login-gate-style">
+  .demo-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:#f5f7fb;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .demo-gate-card{width:100%;max-width:368px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:26px 24px;box-shadow:0 18px 44px -30px rgba(15,23,42,.35);box-sizing:border-box}
+  .demo-gate-brand{display:flex;align-items:center;gap:10px;color:var(--demo-brand);font-weight:700;font-size:15px}
+  .demo-gate-brand i{display:inline-flex;width:32px;height:32px;border-radius:9px;background:var(--demo-brand);color:#fff;align-items:center;justify-content:center;font-style:normal;font-size:11px;letter-spacing:.02em}
+  .demo-gate h1{margin:18px 0 6px;font-size:21px;line-height:1.32;color:#0f172a}
+  .demo-gate p{margin:0;color:#64748b;font-size:13px;line-height:1.7}
+  .demo-gate .field{display:block;margin-top:14px}
+  .demo-gate .field span{display:block;font-size:12px;color:#475569;margin-bottom:6px}
+  .demo-gate input{width:100%;box-sizing:border-box;height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px;color:#0f172a;background:#fff}
+  .demo-gate input:focus{outline:2px solid var(--demo-brand);outline-offset:1px;border-color:var(--demo-brand)}
+  .demo-gate button{width:100%;height:44px;margin-top:18px;border:0;border-radius:9px;background:var(--demo-brand);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .demo-gate button:active{transform:scale(.985)}
+  .demo-gate .err{min-height:18px;margin-top:8px;color:#dc2626;font-size:12px}
+  .demo-gate .note{margin-top:12px;color:#94a3b8;font-size:12px;line-height:1.7}
+</style>
 </head>
 <body>
 <div id="app"></div>
 <script id="demo-data" type="application/json">{"mode":"admin","project":"xftt","name":"心飞头条 · 自媒体","glyph":"NEWS","brand":"#D71920","subtitle":"创作者中心 · 演示","module":"自媒体工作台","updated":"数据截至 12-02 10:20","menu":["数据概览","作品管理","收益中心"],"views":[{"title":"数据概览","sub":"科技前线 · 已认证科技领域创作者","kpis":[{"label":"昨日阅读","value":"12.8","unit":"万","delta":"较前日 +18%","tone":"up"},{"label":"粉丝总数","value":"86,420","unit":"人","delta":"昨日 +286","tone":"up"},{"label":"昨日收益","value":"286.40","unit":"元","delta":"较前日 +42","tone":"up"},{"label":"作品总数","value":"1,286","unit":"篇"}],"chart":{"title":"近 7 日阅读量","note":"单位：万","bars":[{"l":"周一","v":8.2},{"l":"周二","v":9.6},{"l":"周三","v":11.4},{"l":"周四","v":9.8},{"l":"周五","v":13.2},{"l":"周六","v":15.6},{"l":"周日","v":12.8}]},"lines":{"title":"待办","note":"3 项","items":[{"title":"草稿待发布","meta":"2 篇","time":"昨天"},{"title":"评论待回复","meta":"26 条","time":"2 小时前"},{"title":"收益可提现","meta":"¥2,860.40","time":"今天"}]},"table":{"title":"近期作品","note":"最近 6 篇","cols":["标题","发布时间","阅读","评论","收益","状态"],"rows":[["国产大模型再迎突破","12-02 08:20","12.8 万","286","¥86.40",{"t":"已发布","tone":"ok"}],["开源社区年度报告","12-01 18:40","6.4 万","128","¥42.60",{"t":"已发布","tone":"ok"}],["AI 编程工具横评","12-01 10:12","8.6 万","186","¥56.80",{"t":"已发布","tone":"ok"}],["芯片制程路线之争","11-30 16:26","5.2 万","96","¥32.40",{"t":"已发布","tone":"ok"}],["下周选题：端侧 AI","11-30 09:00","—","—","—",{"t":"草稿","tone":"mute"}],["数据中心能耗调查","11-29 14:38","4.8 万","86","¥28.60",{"t":"已发布","tone":"ok"}]]}},{"title":"作品管理","sub":"共 1,286 篇 · 已发布 1,248 篇","kpis":[{"label":"已发布","value":"1,248","unit":"篇"},{"label":"草稿","value":"32","unit":"篇"},{"label":"审核中","value":"4","unit":"篇"},{"label":"被驳回","value":"2","unit":"篇","delta":"标题不规范","tone":"warn"}],"table":{"title":"作品列表","note":"按更新时间","cols":["标题","分类","阅读","点赞","更新时间","状态"],"rows":[["国产大模型再迎突破","科技","12.8 万","1,286","今天 08:20",{"t":"已发布","tone":"ok"}],["开源社区年度报告","科技","6.4 万","642","昨天 18:40",{"t":"已发布","tone":"ok"}],["AI 编程工具横评","科技","8.6 万","986","昨天 10:12",{"t":"已发布","tone":"ok"}],["下周选题：端侧 AI","科技","—","—","昨天 09:00",{"t":"草稿","tone":"mute"}],["芯片制程路线之争","科技","5.2 万","428","11-30 16:26",{"t":"已发布","tone":"ok"}],["标题党测试稿","科技","—","—","11-30 11:02",{"t":"被驳回","tone":"warn"}]]}},{"title":"收益中心","sub":"本月收益 ¥3,286.40 · 可提现 ¥2,860.40","kpis":[{"label":"本月收益","value":"3,286.40","unit":"元","delta":"同比 +42%","tone":"up"},{"label":"可提现","value":"2,860.40","unit":"元"},{"label":"千次阅读单价","value":"2.24","unit":"元"},{"label":"结算日","value":"12-10","unit":""}],"table":{"title":"收益明细","note":"最近 6 天","cols":["日期","阅读量","广告收益","打赏","合计"],"rows":[["12-01","12.8 万","¥268.80","¥17.60","¥286.40"],["11-30","11.4 万","¥239.40","¥12.00","¥251.40"],["11-29","9.8 万","¥205.80","¥8.60","¥214.40"],["11-28","13.2 万","¥277.20","¥22.40","¥299.60"],["11-27","8.2 万","¥172.20","¥6.80","¥179.00"],["11-26","9.6 万","¥201.60","¥10.20","¥211.80"]]}}]}</script>
-<script src="../assets/demo.js"></script>
+<div class="demo-gate" id="demo-login-gate" style="--demo-brand:#D71920">
+  <div class="demo-gate-card">
+    <div class="demo-gate-brand"><i>NEWS</i>心飞头条 · 自媒体 · 自媒体工作台</div>
+    <h1>登录演示环境</h1>
+    <p>演示站需要先登录，账号密码已预填，直接点「立即登录」进入。</p>
+    <label class="field"><span>账号</span><input id="demo-gate-user" value="admin" autocomplete="username"></label>
+    <label class="field"><span>密码</span><input id="demo-gate-pass" type="password" value="123456" autocomplete="current-password"></label>
+    <button id="demo-gate-btn" type="button">立即登录</button>
+    <div class="err" id="demo-gate-err"></div>
+    <p class="note">演示环境 · 心飞软件；数据全部本地虚构，不写入任何后端。</p>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'xftt:wemedia:authed';
+  var gate = document.getElementById('demo-login-gate');
+  function load() {
+    if (document.getElementById('demo-app-js')) return;
+    var s = document.createElement('script');
+    s.id = 'demo-app-js';
+    s.src = '../assets/demo.js';
+    document.body.appendChild(s);
+  }
+  function login() {
+    var u = document.getElementById('demo-gate-user').value.trim();
+    var p = document.getElementById('demo-gate-pass').value;
+    if (u === 'admin' && p === '123456') {
+      sessionStorage.setItem(KEY, '1');
+      gate.style.display = 'none';
+      load();
+      return;
+    }
+    document.getElementById('demo-gate-err').textContent = '账号或密码不对，演示账号 admin / 123456';
+  }
+  document.getElementById('demo-gate-btn').addEventListener('click', login);
+  gate.addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  if (sessionStorage.getItem(KEY) === '1') { gate.style.display = 'none'; load(); }
+})();
+</script>
 </body>
 </html>
