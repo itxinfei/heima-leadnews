@@ -1,0 +1,6 @@
+# Cloudflare Pages 路径前缀映射（GitHub Pages 自带 /xftt/，CF 站点根无前缀）
+# 顺序敏感：以下两条必须在其他规则之前，首条命中即生效。
+/xftt/       /            200
+/xftt/*      /:splat       200
+
+
