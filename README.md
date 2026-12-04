@@ -40,8 +40,8 @@
 | 端 | 技术 | 干什么 |
 |---|---|---|
 | APP | uni-app 3 + Vue 3 + TS + Pinia + wot-design-uni | 看文章、搜内容、收藏关注、实名认证 |
-| 自媒体（wemedia） | Vue 3 + Vite 5 + Element Plus | 写稿、发布、管评论、看数据 |
-| 管理后台（admin） | Vue 3 + Vite 5 + Element Plus | 审内容、管用户、配频道、看大盘 |
+| 自媒体（wemedia） | Vue 3 + Vite 8 + Element Plus | 写稿、发布、管评论、看数据 |
+| 管理后台（admin） | Vue 3 + Vite 8 + Element Plus | 审内容、管用户、配频道、看大盘 |
 
 三端共用一套视觉基线，主色 `#ED4040`，交互习惯对齐主流资讯产品——不是为了像谁，是因为用户看新闻的手势已经定型了，改反而增加成本。
 
