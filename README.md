@@ -5,11 +5,17 @@
 
   <p>
     <b>GitHub Pages</b>　
-    <a href="https://itxinfei.github.io/xftt/"><b>🌐 官网</b></a>
+    <a href="https://itxinfei.github.io/xftt/"><b>🌐 官网</b></a> ·
+    <a href="https://itxinfei.github.io/xftt/demo/admin/"><b>🖥 后台演示</b></a> ·
+    <a href="https://itxinfei.github.io/xftt/demo/app/"><b>📱 读者端</b></a> ·
+    <a href="https://itxinfei.github.io/xftt/demo/wemedia/"><b>✍️ 自媒体工作台</b></a>
   </p>
   <p>
     <b>Cloudflare</b>　
-    <a href="https://itxinfei-xftt.pages.dev/xftt/"><b>🌐 官网</b></a>
+    <a href="https://itxinfei-xftt.pages.dev/xftt/"><b>🌐 官网</b></a> ·
+    <a href="https://itxinfei-xftt.pages.dev/xftt/demo/admin/"><b>🖥 后台演示</b></a> ·
+    <a href="https://itxinfei-xftt.pages.dev/xftt/demo/app/"><b>📱 读者端</b></a> ·
+    <a href="https://itxinfei-xftt.pages.dev/xftt/demo/wemedia/"><b>✍️ 自媒体工作台</b></a>
   </p>
   <p><sub>官网里讲了 APP / 自媒体 / 管理后台三端分别怎么用，点开就能看。</sub></p>
 
